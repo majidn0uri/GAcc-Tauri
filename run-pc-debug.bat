@@ -38,15 +38,19 @@ echo [debug 3b] Windows proxy (browsers use it, curl and rustup do not) ...
 powershell -NoProfile -Command "$p=Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings' -ErrorAction SilentlyContinue; Write-Host ('  ProxyEnable=' + $p.ProxyEnable + '  ProxyServer=' + $p.ProxyServer)"
 netsh winhttp show proxy
 echo.
-echo [debug 3c] Rust download server reachable? IPv4, then default ...
-curl -sS -4 -o nul -w "  ipv4 http=%{http_code} err=%{errormsg}
-" --connect-timeout 8 --max-time 20 "https://static.rust-lang.org/dist/channel-rust-stable.toml"
-curl -sS    -o nul -w "  auto http=%{http_code} err=%{errormsg}
-" --connect-timeout 8 --max-time 20 "https://static.rust-lang.org/dist/channel-rust-stable.toml"
+set "DBGPROXY="
+for /f "delims=" %%p in ('powershell -NoProfile -Command "$p=Get-ItemProperty ''HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings''; if($p.ProxyEnable -eq 1){ if($p.ProxyServer -match ''https=([^;]+)''){$matches[1]} else {$p.ProxyServer} }" 2^>nul') do set "DBGPROXY=%%p"
+if defined DBGPROXY echo   proxy captured: %DBGPROXY%
 echo.
-echo [debug 3d] mirror reachable? aliyun ...
-curl -sS -4 -o nul -w "  ipv4 http=%{http_code} err=%{errormsg}
-" --connect-timeout 8 --max-time 20 "https://mirrors.aliyun.com/rustup/dist/channel-rust-stable.toml"
+echo [debug 3c] Rust download server - through the proxy, then direct ...
+curl -sS -4 -x "http://%DBGPROXY%" -o nul -w "  official via proxy http=%{http_code}" --connect-timeout 8 --max-time 20 "https://static.rust-lang.org/dist/channel-rust-stable.toml"
+curl -sS -4 --noproxy "*" -o nul -w "  official direct    http=%{http_code}" --connect-timeout 8 --max-time 20 "https://static.rust-lang.org/dist/channel-rust-stable.toml"
+echo.
+echo [debug 3d] mirror reachable? aliyun (direct) ...
+curl -sS -4 --noproxy "*" -o nul -w "  ipv4 http=%{http_code}" --connect-timeout 8 --max-time 20 "https://mirrors.aliyun.com/rustup/dist/channel-rust-stable.toml"
+echo.
+echo [debug 3e] cargo registry, needed by cargo test ...
+curl -sS -4 -x "http://%DBGPROXY%" -o nul -w "  crates.io via proxy http=%{http_code}" --connect-timeout 8 --max-time 20 "https://index.crates.io/config.json"
 echo.
 echo [debug 4] Visual Studio C++ toolset (vswhere - lists EVERY edition, 2017 to 2026) ...
 set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"

@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================================
-rem  GAcc 2 | fix-rust.bat   v2026-12-04.10
+rem  GAcc 2 | fix-rust.bat   v2026-12-04.11
 rem  Installs the Rust toolchain on machines where the download fails.
 rem
 rem  Two proven root causes are handled automatically:
@@ -35,7 +35,7 @@ set "SYS_PROXY="
 set "AUTO="
 if /i "%~1"=="/auto" set "AUTO=1"
 >>"%LOG%" echo.
->>"%LOG%" echo ==== %DATE% %TIME% fix-rust v2026-12-04.10 start
+>>"%LOG%" echo ==== %DATE% %TIME% fix-rust v2026-12-04.11 start
 
 echo.
 echo  ============================================================
@@ -101,6 +101,13 @@ goto :no_source
 :have_source
 echo.
 echo [4/5] installing %RSCH% from %MIRRORNAME% ...
+rem the toolchain may already be present from an earlier partial run
+set "RCVER="
+for /f "tokens=*" %%v in ('rustc --version 2^>nul') do set "RCVER=%%v"
+if not defined RCVER goto :do_install
+echo       already active: %RCVER% - skipping the download
+goto :after_install
+:do_install
 if /i not "%MIRROR%"=="https://static.rust-lang.org" set "RUSTUP_DIST_SERVER=%MIRROR%"
 if /i "%MIRRORNAME%"=="rsproxy" set "RUSTUP_UPDATE_ROOT=https://rsproxy.cn/rustup"
 if defined PROXYUSED set "HTTPS_PROXY=http://%PROXYUSED%"
@@ -115,12 +122,18 @@ if not "%RC%"=="0" goto :install_failed
 call "%RUSTUP%" default "%RSCH%" >>"%LOG%" 2>&1
 >>"%LOG%" echo [auto] rustup default exit %ERRORLEVEL%
 
+:after_install
 set "RCVER="
 for /f "tokens=*" %%v in ('rustc --version 2^>nul') do set "RCVER=%%v"
 if not defined RCVER goto :install_failed
 echo       OK: %RCVER%
 >>"%LOG%" echo [auto] toolchain ready: %RCVER%
 call "%RUSTUP%" set auto-self-update disable >nul 2>&1
+if not defined SYS_PROXY goto :after_proxy_hint
+echo.
+echo       Cargo needs this proxy too - writing ~/.cargo/config.toml ...
+call :write_proxy
+:after_proxy_hint
 
 rem ---------- 5) crates.io ----------
 echo.
@@ -158,6 +171,7 @@ if defined SYS_PROXY echo   Your browser works because of this proxy but curl/ru
 if defined SYS_PROXY echo   read the Windows setting. Keep it for cargo too:
 if defined SYS_PROXY echo       setx HTTPS_PROXY http://%SYS_PROXY%
 if defined SYS_PROXY echo       setx HTTP_PROXY  http://%SYS_PROXY%
+if defined SYS_PROXY echo       http.proxy is already in ~/.cargo/config.toml, so cargo works too
 if /i not "%MIRROR%"=="https://static.rust-lang.org" echo   Keep the mirror after a reboot:
 if /i not "%MIRROR%"=="https://static.rust-lang.org" echo       setx RUSTUP_DIST_SERVER %MIRROR%
 if /i "%MIRRORNAME%"=="rsproxy" echo       setx RUSTUP_UPDATE_ROOT https://rsproxy.cn/rustup
@@ -207,6 +221,15 @@ if defined SYS_PROXY set "PRX=http://%SYS_PROXY%"
 for /f "delims=" %%c in ('curl -sS -4 -o nul -w "%%{http_code}" --connect-timeout 8 --max-time 15 --proxy "%PRX%" "%~1" 2^>nul') do set "CODE=%%c"
 if "%CODE%"=="200" exit /b 0
 for /f "delims=" %%c in ('curl -sS -4 -o nul -w "%%{http_code}" --connect-timeout 8 --max-time 15 --noproxy "*" "%~1" 2^>nul') do set "CODE=%%c"
+exit /b 0
+
+:write_proxy
+if not exist "%USERPROFILE%\.cargo" mkdir "%USERPROFILE%\.cargo" >nul 2>&1
+if exist "%USERPROFILE%\.cargo\config.toml" copy /y "%USERPROFILE%\.cargo\config.toml" "%USERPROFILE%\.cargo\config.toml.bak" >nul 2>&1
+>>"%USERPROFILE%\.cargo\config.toml" echo [http]
+>>"%USERPROFILE%\.cargo\config.toml" echo proxy = "http://%SYS_PROXY%"
+>>"%LOG%" echo [auto] cargo proxy written: http://%SYS_PROXY%
+echo       done - old file kept as config.toml.bak
 exit /b 0
 
 :write_cargo
