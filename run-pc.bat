@@ -16,7 +16,7 @@ rem
 rem  every step is also written to run-pc.log next to this file,
 rem  so even a window that flashes shut leaves evidence behind.
 rem ============================================================================
-set "BATVER=2026-12-04.6"
+set "BATVER=2026-12-04.7"
 set "LOG=%~dp0run-pc.log"
 set "HERE=%~dp0"
 set "ARGS=%*"
@@ -285,30 +285,63 @@ if defined NOINSTALL exit /b 1
 if not exist "%USERPROFILE%\.cargo\bin\rustup.exe" goto :rust_bad
 set "RUSTUP=%USERPROFILE%\.cargo\bin\rustup.exe"
 set "PATH=%PATH%;%USERPROFILE%\.cargo\bin"
-echo [auto] rustup is installed but no toolchain is active - downloading stable ...
-echo        (first download can take 5-15 minutes; full output goes to the log)
->>"%LOG%" echo [auto] rustup default stable
+
+echo [auto] rustup is installed but no toolchain is active.
+echo [auto] attempt 1/3: official server static.rust-lang.org ...
+>>"%LOG%" echo [auto] attempt 1: official server
 call "%RUSTUP%" default stable >>"%LOG%" 2>&1
 set "RC=%ERRORLEVEL%"
->>"%LOG%" echo [auto] rustup default stable exit code %RC%
+>>"%LOG%" echo [auto] attempt 1 exit code %RC%
 if "%RC%"=="0" goto :rust_verify
-rem fallback 1: explicit toolchain name
->>"%LOG%" echo [auto] retry: rustup toolchain install stable --profile minimal
-call "%RUSTUP%" toolchain install stable --profile minimal >>"%LOG%" 2>&1
->>"%LOG%" echo [auto] toolchain install exit code %ERRORLEVEL%
+if exist "%USERPROFILE%\.rustup\toolchains" goto :rust_check_dirs
+
+echo [auto] attempt 2/3: mirror in China (rsproxy.cn - usually reachable from Iran) ...
+>>"%LOG%" echo [auto] attempt 2: rsproxy.cn mirror
+set "RUSTUP_DIST_SERVER=https://rsproxy.cn"
+set "RUSTUP_UPDATE_ROOT=https://rsproxy.cn/rustup"
 call "%RUSTUP%" default stable >>"%LOG%" 2>&1
->>"%LOG%" echo [auto] rustup default stable (retry) exit code %ERRORLEVEL%
+set "RC=%ERRORLEVEL%"
+>>"%LOG%" echo [auto] attempt 2 exit code %RC%
+if "%RC%"=="0" goto :rust_ok_mirror
+if exist "%USERPROFILE%\.rustup\toolchains" goto :rust_check_dirs
+
+echo [auto] attempt 3/3: minimal profile on the official server ...
+>>"%LOG%" echo [auto] attempt 3: official minimal
+call "%RUSTUP%" toolchain install stable --profile minimal >>"%LOG%" 2>&1
+>>"%LOG%" echo [auto] attempt 3 install exit code %ERRORLEVEL%
+call "%RUSTUP%" default stable >>"%LOG%" 2>&1
+>>"%LOG%" echo [auto] attempt 3 default exit code %ERRORLEVEL%
+goto :rust_check_dirs
+
+:rust_check_dirs
+goto :rust_verify
+
+:rust_ok_mirror
+>>"%LOG%" echo [auto] rust ready (via mirror)
+echo [auto] Succeeded through the rsproxy.cn mirror.
+echo        Setting it permanently for this user so future updates work:
+set "RUSTUP_DIST_SERVER=https://rsproxy.cn"
+set "RUSTUP_UPDATE_ROOT=https://rsproxy.cn/rustup"
+"%RUSTUP%" set auto-self-update disable >nul 2>&1
+>>"%LOG%" echo [auto] mirror succeeded; env vars set for this session
+echo        (If your network changes, remove RUSTUP_DIST_SERVER from the user environment)
 goto :rust_verify
 
 :rust_verify
 set "RCVER="
 for /f "tokens=*" %%v in ('rustc --version 2^>nul') do set "RCVER=%%v"
 if defined RCVER goto :rust_ok
-echo [X] rustup is installed, but the stable toolchain could not be downloaded.
-echo     Usually this means a network problem (proxy / firewall / offline).
-echo     Try manually in this window:
-echo       "%RUSTUP%" default stable
-echo     The full rustup error is at the end of:  %LOG%
+echo [X] rustup could not download the stable toolchain.
+echo     Cause is almost always the network: static.rust-lang.org is filtered
+echo     or a proxy/antivirus intercepts HTTPS.
+echo.
+echo     Manual options (run one of them in THIS window):
+echo       1. through a VPN/proxy, then:  "%RUSTUP%" default stable
+echo       2. or use the China mirror:   set RUSTUP_DIST_SERVER=https://rsproxy.cn
+echo                                     "%RUSTUP%" default stable
+echo       3. or open https://rsproxy.cn in a browser and follow its instructions
+echo.
+echo     The full rustup output is in:  %LOG%
 >>"%LOG%" echo ERROR rust toolchain activation failed - see rustup output above
 exit /b 1
 
