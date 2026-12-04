@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================================
-rem  GAcc 2 | run-web.bat   v2026-12-04.1
+rem  GAcc 2 | run-web.bat   v2026-12-04.2
 rem  Runs the WEB version (React + Vite + PWA).
 rem  Requirements: Node.js 20+ (winget install OpenJS.NodeJS.LTS)
 rem
@@ -14,7 +14,7 @@ rem
 rem  every step is also written to run-web.log next to this file,
 rem  so even a window that flashes shut leaves evidence behind.
 rem ============================================================================
-set "BATVER=2026-12-04.1"
+set "BATVER=2026-12-04.2"
 set "LOG=%~dp0run-web.log"
 set "ARGS=%*"
 
@@ -102,28 +102,28 @@ if %NODEMAJOR% LSS 20 (
 )
 set "NPMVER="
 for /f "tokens=*" %%v in ('npm --version 2^>nul') do set "NPMVER=%%v"
-echo [2/5] Node.js %NODEVER%  ·  npm %NPMVER%
+echo [2/5] Node.js %NODEVER%  -  npm %NPMVER%
 >>"%LOG%" echo [2/5] node=%NODEVER% npm=%NPMVER%
 
 if defined CHECK (
     if not exist "%ROOT%\node_modules" (
-        echo [check] node_modules missing — first run will install dependencies.
+        echo [check] node_modules missing - first run will install dependencies.
     ) else (
         echo [check] node_modules present.
     )
     echo [check] All prerequisites OK. Nothing was built.
-    >>"%LOG%" echo [check] ok — no build
+    >>"%LOG%" echo [check] ok - no build
     exit /b 0
 )
 
 rem ---------- 3) install dependencies when needed ----------
 if defined FORCE_INSTALL (
-    echo [3/5] Forced install: npm install …
+    echo [3/5] Forced install: npm install ...
     >>"%LOG%" echo [3/5] npm install (forced)
     call npm install --no-audit --no-fund
     if errorlevel 1 goto :fail
 ) else if not exist "%ROOT%\node_modules" (
-    echo [3/5] First run: npm install …
+    echo [3/5] First run: npm install ...
     >>"%LOG%" echo [3/5] npm install (first run)
     call npm install --no-audit --no-fund
     if errorlevel 1 goto :fail
@@ -134,7 +134,7 @@ if defined FORCE_INSTALL (
 
 rem ---------- 4) optional production build ----------
 if defined PROD (
-    echo [4/5] Production build: lint + typecheck + vite build …
+    echo [4/5] Production build: lint + typecheck + vite build ...
     >>"%LOG%" echo [4/5] build start
     call npm run lint --workspace web
     if errorlevel 1 goto :fail
@@ -142,7 +142,7 @@ if defined PROD (
     if errorlevel 1 goto :fail
     >>"%LOG%" echo [4/5] build OK
 ) else (
-    echo [4/5] Dev mode — skipped production build
+    echo [4/5] Dev mode - skipped production build
     >>"%LOG%" echo [4/5] dev mode
 )
 

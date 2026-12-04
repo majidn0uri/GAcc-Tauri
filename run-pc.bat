@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================================
-rem  GAcc 2 | run-pc.bat   v2026-12-04.1
+rem  GAcc 2 | run-pc.bat   v2026-12-04.2
 rem  Builds and runs the WINDOWS app (Tauri 2 + Rust core).
 rem  Requirements:
 rem    - Node.js 20+         (winget install OpenJS.NodeJS.LTS)
@@ -17,7 +17,7 @@ rem
 rem  every step is also written to run-pc.log next to this file,
 rem  so even a window that flashes shut leaves evidence behind.
 rem ============================================================================
-set "BATVER=2026-12-04.1"
+set "BATVER=2026-12-04.2"
 set "LOG=%~dp0run-pc.log"
 set "ARGS=%*"
 
@@ -111,13 +111,13 @@ set "RUSTVER="
 for /f "tokens=*" %%v in ('rustc --version 2^>nul') do set "RUSTVER=%%v"
 set "CARGOVER="
 for /f "tokens=*" %%v in ('cargo --version 2^>nul') do set "CARGOVER=%%v"
-echo [2/6] Node.js %NODEVER%  ·  %RUSTVER%  ·  %CARGOVER%
+echo [2/6] Node.js %NODEVER%  -  %RUSTVER%  -  %CARGOVER%
 >>"%LOG%" echo [2/6] node=%NODEVER% rust=%RUSTVER% cargo=%CARGOVER%
 
-rem MSVC linker must resolve for `cargo build`
+rem MSVC linker must resolve for "cargo build"
 where link.exe >nul 2>nul
 if errorlevel 1 (
-    echo [warn] link.exe is not on PATH — if the build fails, install
+    echo [warn] link.exe is not on PATH - if the build fails, install
     echo        "Desktop development with C++" from Visual Studio Build Tools:
     echo        winget install Microsoft.VisualStudio.2022.BuildTools
     >>"%LOG%" echo WARN link.exe not on PATH
@@ -133,23 +133,23 @@ if errorlevel 1 (
 
 if defined CHECK (
     if not exist "%ROOT%\node_modules" (
-        echo [check] node_modules missing — first run will install dependencies.
+        echo [check] node_modules missing - first run will install dependencies.
     ) else (
         echo [check] node_modules present.
     )
     echo [check] All prerequisites OK. Nothing was built.
-    >>"%LOG%" echo [check] ok — no build
+    >>"%LOG%" echo [check] ok - no build
     exit /b 0
 )
 
 rem ---------- 3) install JS dependencies when needed ----------
 if defined FORCE_INSTALL (
-    echo [3/6] Forced install: npm install …
+    echo [3/6] Forced install: npm install ...
     >>"%LOG%" echo [3/6] npm install (forced)
     call npm install --no-audit --no-fund
     if errorlevel 1 goto :fail
 ) else if not exist "%ROOT%\node_modules" (
-    echo [3/6] First run: npm install …
+    echo [3/6] First run: npm install ...
     >>"%LOG%" echo [3/6] npm install (first run)
     call npm install --no-audit --no-fund
     if errorlevel 1 goto :fail
@@ -159,7 +159,7 @@ if defined FORCE_INSTALL (
 )
 
 rem ---------- 4) Rust core self-test ----------
-echo [4/6] Rust core: cargo test …
+echo [4/6] Rust core: cargo test ...
 >>"%LOG%" echo [4/6] cargo test start
 pushd "%ROOT%\src-tauri"
 cargo test --quiet
@@ -169,7 +169,7 @@ if not "%TESTFAIL%"=="0" goto :fail
 >>"%LOG%" echo [4/6] cargo test OK
 
 rem ---------- 5) build the frontend bundle ----------
-echo [5/6] Frontend production build …
+echo [5/6] Frontend production build ...
 >>"%LOG%" echo [5/6] frontend build start
 call npm run build --workspace web
 if errorlevel 1 goto :fail
@@ -177,7 +177,7 @@ if errorlevel 1 goto :fail
 
 rem ---------- 6) run Tauri ----------
 if defined BUNDLE (
-    echo [6/6] Tauri bundle ^(NSIS/MSI^) — این ممکن است چند دقیقه طول بکشد…
+    echo [6/6] Tauri bundle ^(NSIS/MSI^) - this may take a few minutes ...
     >>"%LOG%" echo [6/6] tauri build start
     call npm run tauri:build
     if errorlevel 1 goto :fail
@@ -189,7 +189,7 @@ if defined BUNDLE (
     if not defined NOOPEN explorer "%ROOT%\src-tauri\target\release\bundle"
     exit /b 0
 ) else (
-    echo [6/6] Tauri dev — اجرای اپ ویندوز ^(Ctrl+C برای توقف^)
+    echo [6/6] Tauri dev - starting the desktop app ^(Ctrl+C to stop^)
     >>"%LOG%" echo [6/6] tauri dev start
     call npm run tauri:dev
     if errorlevel 1 goto :fail
