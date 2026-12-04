@@ -52,7 +52,7 @@ npm run tauri:build    # نصب‌کنندهٔ NSIS/MSI
 | `run-pc.bat` | **نصب خودکار پیش‌نیازها** (Node/Rust/C++ Build Tools/WebView2) → `cargo test` → بیلد فرانت → Tauri dev یا نصب‌کننده | `--check` (فقط بررسی) · `--no-install` (بدون نصب خودکار) · `--setup` · `--install` · `--build` (NSIS/MSI) · `--no-open` |
 | `run-web.sh` | همان run-web برای لینوکس/مک | `--check` · `--install` · `--build` · `--port=N` · `--no-open` |
 | `run-pc-debug.bat` | **اگر run-pc فوری بسته شد**: اجرای گام‌به‌گام با pause بعد از هر مرحله + لاگ `run-pc-debug.log` | — |
-| `fix-rust.bat` | **اگر دانلود Rust شکست خورد**: تست IPv4 + اسکن ۵ آیینهٔ Rust (aliyun/tuna/ustc/sjtu/rsproxy) → نصب toolchain از اولین منبعی که جواب دهد؛ در صورت لزوم آیینهٔ crates.io. لاگ: `fix-rust.log` | `/auto` (بدون pause، برای فراخوانی از run-pc) |
+| `fix-rust.bat` | **اگر دانلود Rust شکست خورد**: تشخیص **پروکسی سیستم ویندوز** (دلیل اصلی «مرورگر باز می‌کند ولی curl تایم‌اوت می‌دهد») + تست IPv4 + اسکن ۵ آیینهٔ Rust (aliyun/tuna/ustc/sjtu/rsproxy) → نصب toolchain با `rustup toolchain install` از اولین منبعی که جواب دهد؛ در صورت لزوم آیینهٔ crates.io. لاگ: `fix-rust.log` | `/auto` (بدون pause، برای فراخوانی از run-pc) |
 
 هر اجرا به‌صورت کامل در `run-web.log` / `run-pc.log` کنار همان فایل ثبت می‌شود — حتی اگر پنجره بلافاصله بسته شود.
 

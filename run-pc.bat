@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================================
-rem  GAcc 2 | run-pc.bat   v2026-12-04.9
+rem  GAcc 2 | run-pc.bat   v2026-12-04.10
 rem  Builds and runs the WINDOWS app (Tauri 2 + Rust core).
 rem  Missing prerequisites are installed AUTOMATICALLY with winget:
 rem    Node.js LTS, Rustup (cargo), VS 2026/2022 C++ toolset, WebView2 Runtime
@@ -16,7 +16,7 @@ rem
 rem  every step is also written to run-pc.log next to this file,
 rem  so even a window that flashes shut leaves evidence behind.
 rem ============================================================================
-set "BATVER=2026-12-04.9"
+set "BATVER=2026-12-04.10"
 set "LOG=%~dp0run-pc.log"
 set "HERE=%~dp0"
 set "ARGS=%*"
@@ -285,125 +285,54 @@ if defined NOINSTALL exit /b 1
 if not exist "%USERPROFILE%\.cargo\bin\rustup.exe" goto :rust_bad
 set "RUSTUP=%USERPROFILE%\.cargo\bin\rustup.exe"
 set "PATH=%PATH%;%USERPROFILE%\.cargo\bin"
-set "RUSTLOG=%HERE%rustup-diag.log"
-set "RSURL=https://static.rust-lang.org/dist/channel-rust-stable.toml"
-set "RSCH=stable-x86_64-pc-windows-msvc"
 
 echo [auto] rustup is installed but no toolchain is active.
->>"%LOG%" echo [auto] rustup detected at %RUSTUP%
-call "%RUSTUP%" --version >"%RUSTLOG%" 2>&1
-call "%RUSTUP%" show >>"%RUSTLOG%" 2>&1
->>"%RUSTLOG%" echo ---- probe %RSURL%
-
-rem ---- prove the network BEFORE downloading 300 MB ----
-rem curl ships with Windows 10 1803+, so it is always present.
-set "NETOK=?"
-set "NETRC=skipped"
-where curl >nul 2>nul
-if errorlevel 1 goto :rust_dl
-curl -sS -o nul -w "http=%%{http_code} err=%%{errormsg}\n" --max-time 25 "%RSURL%" >"%HERE%rustup-net.txt" 2>&1
-set "NETRC=%ERRORLEVEL%"
->>"%RUSTLOG%" type "%HERE%rustup-net.txt"
->>"%RUSTLOG%" echo ---- curl exit %NETRC%
-set "NETOK=no"
-if "%NETRC%"=="0" set "NETOK=yes"
-if "%NETOK%"=="no" goto :rust_net_bad
-goto :rust_dl
-
-:rust_dl
-echo [auto] static.rust-lang.org is reachable - downloading stable toolchain ...
->>"%LOG%" echo [auto] probe OK - download start
-call "%RUSTUP%" -v default "%RSCH%" --profile minimal --no-self-update >>"%LOG%" 2>&1
-set "RC=%ERRORLEVEL%"
->>"%LOG%" echo [auto] download exit code %RC%
-if "%RC%"=="0" goto :rust_verify
-if exist "%USERPROFILE%\.rustup\toolchains" goto :rust_check_dirs
-goto :rust_retry
-
-:rust_net_bad
->>"%LOG%" echo [auto] probe FAILED - official server did not answer
->>"%LOG%" type "%HERE%rustup-net.txt"
-echo [auto] official server did not answer from this pc.
-echo        Browsers hide this: they try IPv4 and IPv6 in parallel, curl and
-echo        rustup do not. Most often it is a dead IPv6 route or a stale proxy.
-echo        Running fix-rust.bat - tests IPv4 plus five Rust mirrors ...
+>>"%LOG%" echo [auto] rustup detected, no toolchain - handing over to fix-rust.bat
+echo [auto] running fix-rust.bat - it detects the Windows proxy, tries IPv4,
+echo        then scans five Rust mirrors. This can take a few minutes ...
 echo.
-if defined NOINSTALL goto :rust_net_help
-if not exist "%HERE%fix-rust.bat" goto :rust_net_help
+if not exist "%HERE%fix-rust.bat" goto :rust_no_helper
 call "%HERE%fix-rust.bat" /auto
+set "FRC=%ERRORLEVEL%"
+>>"%LOG%" echo [auto] fix-rust.bat exit %FRC%
 set "RCVER="
 for /f "tokens=*" %%v in ('rustc --version 2^>nul') do set "RCVER=%%v"
 if defined RCVER goto :rust_ok
+goto :rust_help
 
-:rust_net_help
+:rust_no_helper
+echo [X] fix-rust.bat is missing next to this file - cannot repair Rust.
+>>"%LOG%" echo ERROR fix-rust.bat not found
+goto :rust_help
+
+:rust_help
 echo.
-echo     Manual options, in order of success:
-echo       1. mirror (aliyun):  set RUSTUP_DIST_SERVER=https://mirrors.aliyun.com/rustup
-echo                            "%RUSTUP%" default stable
-echo       2. mirror (tuna):    set RUSTUP_DIST_SERVER=https://mirrors.tuna.tsinghua.edu.cn/rustup
-echo                            "%RUSTUP%" default stable
-echo       3. rsproxy.cn:       set RUSTUP_DIST_SERVER=https://rsproxy.cn
-echo                            set RUSTUP_UPDATE_ROOT=https://rsproxy.cn/rustup
-echo                            "%RUSTUP%" default stable
-echo       4. network reset:    netsh winhttp reset proxy   and   ipconfig /flushdns
-echo                            then set the adapter DNS to 1.1.1.1
+echo [X] Could not activate a Rust toolchain automatically.
 echo.
-echo     Evidence: %RUSTLOG%
-echo               %HERE%rustup-net.txt
-echo               %HERE%fix-rust.log
->>"%LOG%" echo ERROR official rust server unreachable - see rustup-net.txt
-exit /b 1
-
-:rust_retry
-echo [auto] download failed (exit %RC%) - retry 1: same server, clean env ...
->>"%LOG%" echo [auto] retry 1: official, clean env
-call "%RUSTUP%" -v default "%RSCH%" --profile minimal --no-self-update >>"%LOG%" 2>&1
-set "RC=%ERRORLEVEL%"
->>"%LOG%" echo [auto] retry 1 exit code %RC%
-if "%RC%"=="0" goto :rust_verify
-
-echo [auto] retry 2: rsproxy.cn mirror ...
->>"%LOG%" echo [auto] retry 2: rsproxy.cn
-set "RUSTUP_DIST_SERVER=https://rsproxy.cn"
-set "RUSTUP_UPDATE_ROOT=https://rsproxy.cn/rustup"
-call "%RUSTUP%" -v default "%RSCH%" --profile minimal --no-self-update >>"%LOG%" 2>&1
-set "RC=%ERRORLEVEL%"
->>"%LOG%" echo [auto] retry 2 exit code %RC%
-if "%RC%"=="0" goto :rust_ok_mirror
-
-echo [auto] retry 3: clearing partial state and installing the full profile ...
->>"%LOG%" echo [auto] retry 3: clear partial toolchain, full profile
-set "RUSTUP_DIST_SERVER="
-set "RUSTUP_UPDATE_ROOT="
-call "%RUSTUP%" toolchain uninstall stable >nul 2>&1
-call "%RUSTUP%" -v default "%RSCH%" >>"%LOG%" 2>&1
->>"%LOG%" echo [auto] retry 3 exit code %ERRORLEVEL%
-goto :rust_check_dirs
-
-:rust_check_dirs
-goto :rust_verify
-
-:rust_ok_mirror
->>"%LOG%" echo [auto] rust ready (via mirror)
-echo [auto] Succeeded through the rsproxy.cn mirror.
-echo        Make it permanent so future updates also work:
-echo          setx RUSTUP_DIST_SERVER https://rsproxy.cn
-echo          setx RUSTUP_UPDATE_ROOT https://rsproxy.cn/rustup
-set "RUSTUP_DIST_SERVER=https://rsproxy.cn"
-set "RUSTUP_UPDATE_ROOT=https://rsproxy.cn/rustup"
-call "%RUSTUP%" set auto-self-update disable >nul 2>&1
-goto :rust_verify
-
-:rust_verify
-set "RCVER="
-for /f "tokens=*" %%v in ('rustc --version 2^>nul') do set "RCVER=%%v"
-if defined RCVER goto :rust_ok
-echo [X] Toolchain still not active after 4 attempts.
-echo     Probe said network=%NETOK%  (curl exit %NETRC%)
-echo     Open %LOG% right after "[auto] download exit code" - the rustup
-echo     error line there names the exact host that failed.
-echo     Evidence: %RUSTLOG%
->>"%LOG%" echo ERROR rust activation failed after retries
+echo     Do NOT guess - one command tells us what is wrong. Run this in a
+echo     NEW window and send the output:
+echo.
+echo       curl -sS -4 -o nul -w "http=%%{http_code} err=%%{errormsg}\n" --max-time 20 https://static.rust-lang.org/dist/channel-rust-stable.toml
+echo.
+echo     Then try the mirrors by hand, one at a time:
+echo       set RUSTUP_DIST_SERVER=https://mirrors.aliyun.com/rustup
+echo       "%RUSTUP%" toolchain install stable-x86_64-pc-windows-msvc --profile minimal
+echo.
+echo       set RUSTUP_DIST_SERVER=https://mirrors.tuna.tsinghua.edu.cn/rustup
+echo       "%RUSTUP%" toolchain install stable-x86_64-pc-windows-msvc --profile minimal
+echo.
+echo       set RUSTUP_DIST_SERVER=https://rsproxy.cn
+echo       set RUSTUP_UPDATE_ROOT=https://rsproxy.cn/rustup
+echo       "%RUSTUP%" toolchain install stable-x86_64-pc-windows-msvc --profile minimal
+echo.
+echo     If the browser opens these addresses but these commands time out,
+echo     the Windows proxy is the cause. Set it for the command line:
+echo       set HTTPS_PROXY=http://127.0.0.1:PORT
+echo       set HTTP_PROXY=http://127.0.0.1:PORT
+echo.
+echo     Evidence: %HERE%fix-rust.log
+echo               %LOG%
+>>"%LOG%" echo ERROR rust toolchain could not be activated
 exit /b 1
 
 :rust_bad

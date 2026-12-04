@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================================
-rem  GAcc 2 | run-pc-debug.bat   v2026-12-04.9
+rem  GAcc 2 | run-pc-debug.bat   v2026-12-04.10
 rem  If run-pc.bat closes immediately, run THIS file instead.
 rem  It never exits early: every step pauses so you can read the error,
 rem  and the full transcript goes to run-pc-debug.log.
@@ -34,9 +34,19 @@ where rustc
 rustup show 2>nul
 rustc --version
 echo.
-echo [debug 3b] Rust download server reachable? ...
-curl -sS -o nul -w "  http=%%{http_code} err=%%{errormsg}\n" --max-time 25 "https://static.rust-lang.org/dist/channel-rust-stable.toml"
-echo   (curl exit %ERRORLEVEL% - 0 means the server answers from this pc)
+echo [debug 3b] Windows proxy (browsers use it, curl and rustup do not) ...
+powershell -NoProfile -Command "$p=Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings' -ErrorAction SilentlyContinue; Write-Host ('  ProxyEnable=' + $p.ProxyEnable + '  ProxyServer=' + $p.ProxyServer)"
+netsh winhttp show proxy
+echo.
+echo [debug 3c] Rust download server reachable? IPv4, then default ...
+curl -sS -4 -o nul -w "  ipv4 http=%{http_code} err=%{errormsg}
+" --connect-timeout 8 --max-time 20 "https://static.rust-lang.org/dist/channel-rust-stable.toml"
+curl -sS    -o nul -w "  auto http=%{http_code} err=%{errormsg}
+" --connect-timeout 8 --max-time 20 "https://static.rust-lang.org/dist/channel-rust-stable.toml"
+echo.
+echo [debug 3d] mirror reachable? aliyun ...
+curl -sS -4 -o nul -w "  ipv4 http=%{http_code} err=%{errormsg}
+" --connect-timeout 8 --max-time 20 "https://mirrors.aliyun.com/rustup/dist/channel-rust-stable.toml"
 echo.
 echo [debug 4] Visual Studio C++ toolset (vswhere - lists EVERY edition, 2017 to 2026) ...
 set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
