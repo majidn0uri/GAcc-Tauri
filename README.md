@@ -51,6 +51,7 @@ npm run tauri:build    # نصب‌کنندهٔ NSIS/MSI
 | `run-web.bat` | **نصب خودکار Node** در صورت نبود → نصب وابستگی → سرور توسعه (`http://localhost:5173/login`) | `--check` · `--no-install` · `--setup` · `--install` · `--build` (بیلد تولیدی + preview) · `--port=N` · `--no-open` |
 | `run-pc.bat` | **نصب خودکار پیش‌نیازها** (Node/Rust/C++ Build Tools/WebView2) → `cargo test` → بیلد فرانت → Tauri dev یا نصب‌کننده | `--check` (فقط بررسی) · `--no-install` (بدون نصب خودکار) · `--setup` · `--install` · `--build` (NSIS/MSI) · `--no-open` |
 | `run-web.sh` | همان run-web برای لینوکس/مک | `--check` · `--install` · `--build` · `--port=N` · `--no-open` |
+| `run-pc-debug.bat` | **اگر run-pc فوری بسته شد**: اجرای گام‌به‌گام با pause بعد از هر مرحله + لاگ `run-pc-debug.log` | — |
 
 هر اجرا به‌صورت کامل در `run-web.log` / `run-pc.log` کنار همان فایل ثبت می‌شود — حتی اگر پنجره بلافاصله بسته شود.
 
