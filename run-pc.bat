@@ -3,7 +3,7 @@ rem ============================================================================
 rem  GAcc 2 | run-pc.bat   v2026-12-04.4
 rem  Builds and runs the WINDOWS app (Tauri 2 + Rust core).
 rem  Missing prerequisites are installed AUTOMATICALLY with winget:
-rem    Node.js LTS, Rustup (cargo), VS C++ Build Tools, WebView2 Runtime
+rem    Node.js LTS, Rustup (cargo), VS 2026/2022 C++ toolset, WebView2 Runtime
 rem
 rem  switches:
 rem    --check       verify the toolchain only (no installs, no build)
@@ -281,28 +281,53 @@ call :find_msvc
 if defined MSVC goto :msvc_ok
 if defined CHECK exit /b 1
 if defined NOINSTALL exit /b 1
-echo [auto] C++ Build Tools are missing - installing Visual Studio Build Tools...
->>"%LOG%" echo [auto] winget install Microsoft.VisualStudio.2022.BuildTools
+echo [auto] No VS C++ toolset found - installing Visual Studio 2026 Build Tools ...
+>>"%LOG%" echo [auto] winget install Microsoft.VisualStudio.BuildTools (VS 2026)
 where winget >nul 2>nul
 if errorlevel 1 goto :msvc_bad
+winget install --id Microsoft.VisualStudio.BuildTools -e --silent --accept-source-agreements --accept-package-agreements --override "--wait --passive --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
+>>"%LOG%" echo [auto] winget exit code %ERRORLEVEL% for VS2026 BuildTools
+call :find_msvc
+if defined MSVC goto :msvc_ok
+echo [auto] 2026 not detected - trying Visual Studio 2022 Build Tools ...
+>>"%LOG%" echo [auto] winget install Microsoft.VisualStudio.2022.BuildTools (fallback)
 winget install --id Microsoft.VisualStudio.2022.BuildTools -e --silent --accept-source-agreements --accept-package-agreements --override "--wait --passive --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
->>"%LOG%" echo [auto] winget exit code %ERRORLEVEL% for BuildTools
+>>"%LOG%" echo [auto] winget exit code %ERRORLEVEL% for VS2022 BuildTools
 call :find_msvc
 if defined MSVC goto :msvc_ok
 goto :msvc_bad
 :msvc_bad
-echo [X] MSVC C++ Build Tools are required to build Rust on Windows.
-echo     Manual:   winget install Microsoft.VisualStudio.2022.BuildTools
-echo     In the installer pick the workload: Desktop development with C++
+echo [X] No Visual Studio C++ toolset was found, and auto-install did not finish.
+echo     If you already have Visual Studio 2022/2026, open the Visual Studio Installer,
+echo     choose Modify and tick the workload: Desktop development with C++
+echo     Or install Build Tools 2026 from a terminal:
+echo       winget install --id Microsoft.VisualStudio.BuildTools -e
 >>"%LOG%" echo ERROR msvc missing
 exit /b 1
 :msvc_ok
-echo [ok] MSVC C++ toolset found.
+echo [ok] MSVC C++ toolset found ^(any Visual Studio 2017-2026^).
 exit /b 0
 
 :find_msvc
+rem Finds ANY Visual Studio installation (2017-2026) that has the C++ toolset.
+rem vswhere is the official probe and supports VS 2026 (18.x) with -prerelease.
 set "MSVC="
-if exist "%ProgramFiles%\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC" set "MSVC=1"
+set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
+if not exist "%VSWHERE%" goto :find_msvc_paths
+for /f "usebackq delims=" %%p in (`"%VSWHERE%" -all -prerelease -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do (
+    if exist "%%p\VC\Tools\MSVC" set "MSVC=1"
+)
+if defined MSVC exit /b 0
+goto :find_msvc_paths
+
+:find_msvc_paths
+rem Fallback: known install folders, newest first (VS 2026 = 18, then 2022, then 2019)
+if not defined MSVC if exist "%ProgramFiles%\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC" set "MSVC=1"
+if not defined MSVC if exist "%ProgramFiles%\Microsoft Visual Studio\18\Community\VC\Tools\MSVC" set "MSVC=1"
+if not defined MSVC if exist "%ProgramFiles%\Microsoft Visual Studio\18\Professional\VC\Tools\MSVC" set "MSVC=1"
+if not defined MSVC if exist "%ProgramFiles%\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC" set "MSVC=1"
+if not defined MSVC if exist "%ProgramFiles%\Microsoft Visual Studio\18\Insiders\VC\Tools\MSVC" set "MSVC=1"
+if not defined MSVC if exist "%ProgramFiles%\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC" set "MSVC=1"
 if not defined MSVC if exist "%ProgramFiles%\Microsoft Visual Studio\2022\Community\VC\Tools\MSVC" set "MSVC=1"
 if not defined MSVC if exist "%ProgramFiles%\Microsoft Visual Studio\2022\Professional\VC\Tools\MSVC" set "MSVC=1"
 if not defined MSVC if exist "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC" set "MSVC=1"

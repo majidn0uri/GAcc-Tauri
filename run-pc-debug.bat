@@ -32,10 +32,29 @@ echo [debug 3] Rust ...
 where cargo
 cargo --version
 echo.
-echo [debug 4] MSVC C++ toolset ...
-if exist "%ProgramFiles%\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC" echo FOUND: BuildTools 2022
-if exist "%ProgramFiles%\Microsoft Visual Studio\2022\Community\VC\Tools\MSVC" echo FOUND: Community 2022
-if not exist "%ProgramFiles%\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC" if not exist "%ProgramFiles%\Microsoft Visual Studio\2022\Community\VC\Tools\MSVC" echo NOT FOUND: Visual Studio C++ tools
+echo [debug 4] Visual Studio C++ toolset (vswhere - lists EVERY edition, 2017 to 2026) ...
+set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
+if exist "%VSWHERE%" goto :dbg_vswhere
+echo   vswhere.exe not found - checking known folders instead
+goto :dbg_paths
+:dbg_vswhere
+set "VCCOUNT=0"
+for /f "usebackq delims=" %%p in (`"%VSWHERE%" -all -prerelease -products * -property installationPath`) do (
+    echo   VS instance: %%p
+    set /a VCCOUNT+=1
+)
+if "%VCCOUNT%"=="0" echo   vswhere found no Visual Studio at all
+"%VSWHERE%" -all -prerelease -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath >"%TEMP%\gacc_vc.txt"
+for %%A in ("%TEMP%\gacc_vc.txt") do if %%~zA==0 (echo   No instance has the C++ toolset workload - tick "Desktop development with C++") else (echo   C++ toolset PRESENT ^(see list above^))
+del "%TEMP%\gacc_vc.txt" >nul 2>nul
+goto :dbg_done
+:dbg_paths
+if exist "%ProgramFiles%\Microsoft Visual Studio\18\Community\VC\Tools\MSVC" echo   FOUND: VS 2026 Community
+if exist "%ProgramFiles%\Microsoft Visual Studio\18\Insiders\VC\Tools\MSVC" echo   FOUND: VS 2026 Insiders
+if exist "%ProgramFiles%\Microsoft Visual Studio\2022\Community\VC\Tools\MSVC" echo   FOUND: VS 2022 Community
+if exist "%ProgramFiles%\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC" echo   FOUND: VS 2022 BuildTools
+goto :dbg_done
+:dbg_done
 echo.
 echo [debug 5] WebView2 ...
 reg query "HKLM\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" /v pv
