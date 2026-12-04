@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================================
-rem  GAcc 2 | run-pc.bat   v2026-12-04.8
+rem  GAcc 2 | run-pc.bat   v2026-12-04.9
 rem  Builds and runs the WINDOWS app (Tauri 2 + Rust core).
 rem  Missing prerequisites are installed AUTOMATICALLY with winget:
 rem    Node.js LTS, Rustup (cargo), VS 2026/2022 C++ toolset, WebView2 Runtime
@@ -16,7 +16,7 @@ rem
 rem  every step is also written to run-pc.log next to this file,
 rem  so even a window that flashes shut leaves evidence behind.
 rem ============================================================================
-set "BATVER=2026-12-04.8"
+set "BATVER=2026-12-04.9"
 set "LOG=%~dp0run-pc.log"
 set "HERE=%~dp0"
 set "ARGS=%*"
@@ -321,31 +321,37 @@ if exist "%USERPROFILE%\.rustup\toolchains" goto :rust_check_dirs
 goto :rust_retry
 
 :rust_net_bad
-echo [X] static.rust-lang.org is NOT reachable from THIS pc.
->>"%LOG%" echo [auto] probe FAILED - not a rust problem
+>>"%LOG%" echo [auto] probe FAILED - official server did not answer
 >>"%LOG%" type "%HERE%rustup-net.txt"
-echo     So the domain may well be open in general - but it is blocked HERE.
-echo     Check it yourself in this window:
-echo       curl -I https://static.rust-lang.org/dist/channel-rust-stable.toml
-echo       ping static.rust-lang.org
-echo       nslookup static.rust-lang.org
+echo [auto] official server did not answer from this pc.
+echo        Browsers hide this: they try IPv4 and IPv6 in parallel, curl and
+echo        rustup do not. Most often it is a dead IPv6 route or a stale proxy.
+echo        Running fix-rust.bat - tests IPv4 plus five Rust mirrors ...
 echo.
-echo     Usual local causes:
-echo       a. hosts file or proxy pointing the domain at 127.0.0.1
-echo       b. DNS server in use returns a black-holed address
-echo       c. antivirus/firewall TLS interception breaking the certificate
-echo       d. TLS 1.2/1.3 disabled in Internet Options
+if defined NOINSTALL goto :rust_net_help
+if not exist "%HERE%fix-rust.bat" goto :rust_net_help
+call "%HERE%fix-rust.bat" /auto
+set "RCVER="
+for /f "tokens=*" %%v in ('rustc --version 2^>nul') do set "RCVER=%%v"
+if defined RCVER goto :rust_ok
+
+:rust_net_help
 echo.
-echo     Fixes to try here, one by one:
-echo       1. netsh winhttp reset proxy     then   ipconfig /flushdns
-echo       2. ipconfig /all - note the DNS server - set 1.1.1.1 or 8.8.8.8
-echo       3. set RUSTUP_DIST_SERVER=https://rsproxy.cn
-echo          set RUSTUP_UPDATE_ROOT=https://rsproxy.cn/rustup
-echo          "%RUSTUP%" default stable
+echo     Manual options, in order of success:
+echo       1. mirror (aliyun):  set RUSTUP_DIST_SERVER=https://mirrors.aliyun.com/rustup
+echo                            "%RUSTUP%" default stable
+echo       2. mirror (tuna):    set RUSTUP_DIST_SERVER=https://mirrors.tuna.tsinghua.edu.cn/rustup
+echo                            "%RUSTUP%" default stable
+echo       3. rsproxy.cn:       set RUSTUP_DIST_SERVER=https://rsproxy.cn
+echo                            set RUSTUP_UPDATE_ROOT=https://rsproxy.cn/rustup
+echo                            "%RUSTUP%" default stable
+echo       4. network reset:    netsh winhttp reset proxy   and   ipconfig /flushdns
+echo                            then set the adapter DNS to 1.1.1.1
 echo.
-echo     Evidence:  %RUSTLOG%
-echo                %HERE%rustup-net.txt
->>"%LOG%" echo ERROR static.rust-lang.org unreachable here
+echo     Evidence: %RUSTLOG%
+echo               %HERE%rustup-net.txt
+echo               %HERE%fix-rust.log
+>>"%LOG%" echo ERROR official rust server unreachable - see rustup-net.txt
 exit /b 1
 
 :rust_retry

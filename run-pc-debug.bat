@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================================
-rem  GAcc 2 | run-pc-debug.bat   v2026-12-04.8
+rem  GAcc 2 | run-pc-debug.bat   v2026-12-04.9
 rem  If run-pc.bat closes immediately, run THIS file instead.
 rem  It never exits early: every step pauses so you can read the error,
 rem  and the full transcript goes to run-pc-debug.log.
