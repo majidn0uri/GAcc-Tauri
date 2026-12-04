@@ -63,6 +63,8 @@ npm run tauri:build    # نصب‌کنندهٔ NSIS/MSI
 > ```bat
 > rustup default stable
 > ```
+>
+> **اگر دانلود toolchain شکست خورد:** `run-pc.bat` **قبل از** دانلود ۳۰۰ مگابایتی یک تست شبکه انجام می‌دهد (`curl` روی `channel-rust-stable.toml`) و نتیجه را در `rustup-net.txt` و `rustup-diag.log` می‌نویسد. اگر تست موفق بود ولی دانلود شکست خورد، متن خطای کامل rustup (با `rustup -v`) داخل `run-pc.log` بعد از خط `[auto] download exit code` است. اگر تست هم شکست خورد، مشکل شبکه/سیستم محلی است (پروکسی، hosts، DNS، آنتی‌ویروس) و اسکریپت دقیقاً همان را می‌گوید.
 
 ### حساب‌های نمونه (حالت دمو)
 
