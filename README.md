@@ -44,7 +44,15 @@ npm run tauri:dev
 npm run tauri:build    # نصب‌کنندهٔ NSIS/MSI
 ```
 
-روی ویندوز: `run-web.bat` و `run-pc.bat` معادل اسکریپت‌های نسخهٔ قبلی‌اند.
+روی ویندوز: `run-pc.bat` و `run-web.bat` (بازسازی‌شدهٔ نسخهٔ قبلی با همان سطح امکانات: لاگ قدم‌به‌قدم `run-web.log` / `run-pc.log`، سوییچ‌های بررسی و بیلد).
+
+| اسکریپت | کار | سوییچ‌ها |
+|---|---|---|
+| `run-web.bat` | بررسی Node → نصب وابستگی → سرور توسعه (`http://localhost:5173/login`) | `--check` · `--install` · `--build` (بیلد تولیدی + preview) · `--port=N` · `--no-open` |
+| `run-pc.bat` | بررسی Node/Rust/WebView2 → `cargo test` → بیلد فرانت → Tauri dev یا نصب‌کننده | `--check` · `--install` · `--build` (NSIS/MSI) · `--no-open` |
+| `run-web.sh` | همان run-web برای لینوکس/مک | `--check` · `--install` · `--build` · `--port=N` · `--no-open` |
+
+هر اجرا به‌صورت کامل در `run-web.log` / `run-pc.log` کنار همان فایل ثبت می‌شود — حتی اگر پنجره بلافاصله بسته شود.
 
 ### حساب‌های نمونه (حالت دمو)
 
