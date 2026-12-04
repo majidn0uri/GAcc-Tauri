@@ -90,8 +90,10 @@ set "RUSTVER="
 for /f "tokens=*" %%v in ('rustc --version 2^>nul') do set "RUSTVER=%%v"
 set "CARGOVER="
 for /f "tokens=*" %%v in ('cargo --version 2^>nul') do set "CARGOVER=%%v"
+if not defined RUSTVER goto :e_notoolchain
+if not defined CARGOVER goto :e_notoolchain
 echo [2/6] Node.js %NODEVER%  -  %RUSTVER%  -  %CARGOVER%
->>"%LOG%" echo [2/6] node=%NODEVER% rust=%RUSTVER% cargo=%CARGOVER%
+>"%LOG%" echo [2/6] node=%NODEVER% rust=[%RUSTVER%] cargo=[%CARGOVER%]
 
 rem ---------- 3) install JS dependencies when needed ----------
 if defined FORCE_INSTALL goto :npm_install
@@ -192,6 +194,15 @@ echo [X] Tauri project not found: "%ROOT%\src-tauri\tauri.conf.json"
 >>"%LOG%" echo ERROR src-tauri\tauri.conf.json missing under %ROOT%
 goto :stop
 
+:e_notoolchain
+echo [X] rustup is installed, but the Rust compiler (rustc) is not active yet.
+echo     This is NORMAL right after the first rustup install.
+echo     Do ONE of these and run this file again:
+echo       a. close this window and open a NEW terminal, then:  run-pc.bat
+echo       b. or run here:  "%USERPROFILE%\.cargo\bin\rustup.exe" default stable
+>>"%LOG%" echo ERROR no active rust toolchain
+goto :stop
+
 :e_nodOld
 echo [X] Node.js %NODEVER% is too old. Version 20 or newer is required.
 echo     Update:  winget upgrade OpenJS.NodeJS.LTS
@@ -245,35 +256,57 @@ echo [auto] Node.js installed.
 exit /b 0
 
 :ensure_rust
+rem cargo present but no toolchain is exactly what a fresh rustup shim looks like,
+rem so we test BOTH rustc and cargo before declaring Rust ready.
 where cargo >nul 2>nul
-if not errorlevel 1 exit /b 0
+if errorlevel 1 goto :rust_missing
+where rustc >nul 2>nul
+if errorlevel 1 goto :rust_toolchain
+exit /b 0
+
+:rust_missing
 if defined CHECK exit /b 1
 if defined NOINSTALL exit /b 1
 echo [auto] Rust is missing - installing rustup ...
 >>"%LOG%" echo [auto] winget install Rustlang.Rustup
 call :winget_install "Rustlang.Rustup" "Rust (rustup)"
 set "PATH=%PATH%;%USERPROFILE%\.cargo\bin"
-where cargo >nul 2>nul
-if not errorlevel 1 goto :rust_ok
-if exist "%USERPROFILE%\.cargo\bin\rustup.exe" goto :rust_toolchain
-goto :rust_bad
+where rustc >nul 2>nul
+if errorlevel 1 goto :rust_try_toolchain
+goto :rust_ok
+
 :rust_toolchain
-echo [auto] rustup found - installing the stable toolchain once ...
+if defined CHECK exit /b 1
+if defined NOINSTALL exit /b 1
+if not exist "%USERPROFILE%\.cargo\bin\rustup.exe" goto :rust_bad
+echo [auto] rustup is installed but no toolchain is active - installing stable ...
 >>"%LOG%" echo [auto] rustup default stable
 call "%USERPROFILE%\.cargo\bin\rustup.exe" default stable
+>>"%LOG%" echo [auto] rustup exit code %ERRORLEVEL%
 set "PATH=%PATH%;%USERPROFILE%\.cargo\bin"
-where cargo >nul 2>nul
-if not errorlevel 1 goto :rust_ok
+set "RCVER="
+for /f "tokens=*" %%v in ('rustc --version 2^>nul') do set "RCVER=%%v"
+if defined RCVER goto :rust_ok
+echo [X] rustup is installed, but the stable toolchain could not be activated.
+echo     Fix: open a NEW terminal and install Rust with the default options:
+echo          winget install Rustlang.Rustup
+echo          rustup default stable
+>>"%LOG%" echo ERROR rust toolchain activation failed
+exit /b 1
+
+:rust_try_toolchain
+if exist "%USERPROFILE%\.cargo\bin\rustup.exe" goto :rust_toolchain
 goto :rust_bad
+
 :rust_bad
 echo [X] Rust is required but could not be installed automatically.
 echo     Manual:   winget install Rustlang.Rustup    then reopen this window
 echo     Download: https://rustup.rs
 >>"%LOG%" echo ERROR rust install failed
 exit /b 1
+
 :rust_ok
-echo [auto] Rust installed.
->>"%LOG%" echo [auto] cargo OK after install
+>>"%LOG%" echo [auto] rust ready
 exit /b 0
 
 :ensure_msvc
@@ -282,17 +315,20 @@ if defined MSVC goto :msvc_ok
 if defined CHECK exit /b 1
 if defined NOINSTALL exit /b 1
 echo [auto] No VS C++ toolset found - installing Visual Studio 2026 Build Tools ...
+echo        (this is the C++ compiler + Windows SDK, not the full IDE; ~3 GB)
 >>"%LOG%" echo [auto] winget install Microsoft.VisualStudio.BuildTools (VS 2026)
 where winget >nul 2>nul
 if errorlevel 1 goto :msvc_bad
 winget install --id Microsoft.VisualStudio.BuildTools -e --silent --accept-source-agreements --accept-package-agreements --override "--wait --passive --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
->>"%LOG%" echo [auto] winget exit code %ERRORLEVEL% for VS2026 BuildTools
+set "WGEXIT=%ERRORLEVEL%"
+>>"%LOG%" echo [auto] winget exit code %WGEXIT% for VS2026 BuildTools
 call :find_msvc
 if defined MSVC goto :msvc_ok
-echo [auto] 2026 not detected - trying Visual Studio 2022 Build Tools ...
+echo [auto] 2026 toolset still not detected - trying Visual Studio 2022 Build Tools ...
 >>"%LOG%" echo [auto] winget install Microsoft.VisualStudio.2022.BuildTools (fallback)
 winget install --id Microsoft.VisualStudio.2022.BuildTools -e --silent --accept-source-agreements --accept-package-agreements --override "--wait --passive --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
->>"%LOG%" echo [auto] winget exit code %ERRORLEVEL% for VS2022 BuildTools
+set "WGEXIT=%ERRORLEVEL%"
+>>"%LOG%" echo [auto] winget exit code %WGEXIT% for VS2022 BuildTools
 call :find_msvc
 if defined MSVC goto :msvc_ok
 goto :msvc_bad
@@ -365,7 +401,13 @@ exit /b 0
 where winget >nul 2>nul
 if errorlevel 1 goto :no_winget
 winget install --id %~1 -e --silent --accept-source-agreements --accept-package-agreements
->>"%LOG%" echo [auto] winget exit code %ERRORLEVEL% for %~1
+set "WGEXIT=%ERRORLEVEL%"
+>>"%LOG%" echo [auto] winget exit code %WGEXIT% for %~1
+rem 0                    = installed
+rem -1978335226 / 0x8A150006 etc = already installed / no applicable update -> not an error
+if "%WGEXIT%"=="0" exit /b 0
+if "%WGEXIT%"=="-1978335226" exit /b 0
+if "%WGEXIT%"=="-1978335189" exit /b 0
 exit /b 0
 :no_winget
 echo [X] winget is not available - cannot auto-install %~2.

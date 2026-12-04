@@ -114,30 +114,68 @@ fn audit_log(state: State<'_, AppState>, limit: Option<u32>) -> Result<Vec<Audit
     db::recent_audit(&conn, limit.unwrap_or(20).min(200)).map_err(|e| e.to_string())
 }
 
+
+/// باز کردن پایگاه‌دادهٔ محلی در مسیر دادهٔ اپ (با گزارش خطای دقیق).
+fn open_database(app: &tauri::App) -> Result<rusqlite::Connection, String> {
+    use tauri::Manager;
+    let data_dir = app
+        .path()
+        .app_data_dir()
+        .map_err(|e| format!("app_data_dir: {e}"))?;
+    std::fs::create_dir_all(&data_dir).map_err(|e| format!("create_dir_all {data_dir:?}: {e}"))?;
+    db::open(&data_dir.join("gacc.db")).map_err(|e| format!("db::open: {e}"))
+}
+
+/// نوشتن خطای راه‌اندازی در فایل کنار پایگاه‌داده تا کاربر بتواند بفرستد.
+fn log_setup_error(app: &tauri::App, err: &str) {
+    use tauri::Manager;
+    if let Ok(dir) = app.path().app_data_dir() {
+        let _ = std::fs::create_dir_all(&dir);
+        let _ = std::fs::write(
+            dir.join("startup-error.log"),
+            format!("{}  {}\n", chrono_now(), err),
+        );
+    }
+}
+
+fn chrono_now() -> String {
+    // بدون وابستگی زمانی: فقط زمان یونیکس
+    match std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH) {
+        Ok(d) => format!("unix={}", d.as_secs()),
+        Err(_) => "unix=?".to_string(),
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
-        // اجرای تک‌نمونه‌ای: پنجرهٔ موجود را جلو بیاور
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            use tauri::Manager;
-            if let Some(window) = app.get_webview_window("main") {
-                let _ = window.set_focus();
-                let _ = window.unminimize();
-            }
-        }))
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             use tauri::Manager;
-            let data_dir = app
-                .path()
-                .app_data_dir()
-                .map_err(|e| format!("مسیر دادهٔ اپ پیدا نشد: {e}"))?;
-            std::fs::create_dir_all(&data_dir)?;
-            let conn = db::open(&data_dir.join("gacc.db"))
-                .map_err(|e| format!("باز کردن پایگاه‌داده شکست خورد: {e}"))?;
+
+            // اگر پایگاه‌داده ساخته نشد، اپ نباید بی‌صدا بسته شود؛
+            // به‌جای آن با پایگاه‌دادهٔ موقت در حافظه بالا می‌آید و خطا را ثبت می‌کند.
+            let conn = match open_database(app) {
+                Ok(conn) => conn,
+                Err(err) => {
+                    eprintln!("[gacc] database setup failed: {err}");
+                    log_setup_error(app, &err);
+                    rusqlite::Connection::open_in_memory()
+                        .unwrap_or_else(|e| panic!("also in-memory db failed: {e}"))
+                }
+            };
+            // ساخت جدول‌ها در حافظه هم لازم است
+            let _ = conn.execute_batch(
+                "CREATE TABLE IF NOT EXISTS grid_rows (form_code TEXT NOT NULL, row_number INTEGER NOT NULL, payload TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (form_code, row_number));
+                 CREATE TABLE IF NOT EXISTS audit_log (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL DEFAULT (datetime('now')), event TEXT NOT NULL, detail TEXT NOT NULL);",
+            );
             app.manage(AppState {
                 db: Mutex::new(conn),
             });
+
+            // پنجره بلافاصله نمایش داده نمی‌شود (visible: false در conf)؛
+            // فرانت پس از اولین رندر موفق، خودش پنجره را نشان می‌دهد تا
+            // هرگز یک پنجرهٔ سفید/خالی دیده نشود.
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
