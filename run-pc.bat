@@ -16,7 +16,7 @@ rem
 rem  every step is also written to run-pc.log next to this file,
 rem  so even a window that flashes shut leaves evidence behind.
 rem ============================================================================
-set "BATVER=2026-12-04.5"
+set "BATVER=2026-12-04.6"
 set "LOG=%~dp0run-pc.log"
 set "HERE=%~dp0"
 set "ARGS=%*"
@@ -256,13 +256,18 @@ echo [auto] Node.js installed.
 exit /b 0
 
 :ensure_rust
-rem cargo present but no toolchain is exactly what a fresh rustup shim looks like,
-rem so we test BOTH rustc and cargo before declaring Rust ready.
+rem IMPORTANT: after 'winget install Rustlang.Rustup' the shims
+rem (~/.cargo/bin/cargo.exe and rustc.exe) exist immediately, but WITHOUT any
+rem toolchain. 'where rustc' therefore SUCCEEDS while rustc is unusable.
+rem Only a successful 'rustc --version' proves that Rust is actually ready.
+set "RUSTCVER="
+for /f "tokens=*" %%v in ('rustc --version 2^>nul') do set "RUSTCVER=%%v"
+if defined RUSTCVER exit /b 0
+
+if exist "%USERPROFILE%\.cargo\bin\rustup.exe" goto :rust_toolchain
 where cargo >nul 2>nul
-if errorlevel 1 goto :rust_missing
-where rustc >nul 2>nul
-if errorlevel 1 goto :rust_toolchain
-exit /b 0
+if not errorlevel 1 goto :rust_toolchain
+goto :rust_missing
 
 :rust_missing
 if defined CHECK exit /b 1
@@ -271,9 +276,8 @@ echo [auto] Rust is missing - installing rustup ...
 >>"%LOG%" echo [auto] winget install Rustlang.Rustup
 call :winget_install "Rustlang.Rustup" "Rust (rustup)"
 set "PATH=%PATH%;%USERPROFILE%\.cargo\bin"
-where rustc >nul 2>nul
-if errorlevel 1 goto :rust_try_toolchain
-goto :rust_ok
+if not exist "%USERPROFILE%\.cargo\bin\rustup.exe" goto :rust_bad
+goto :rust_toolchain
 
 :rust_toolchain
 if defined CHECK exit /b 1
@@ -307,10 +311,6 @@ echo       "%RUSTUP%" default stable
 echo     The full rustup error is at the end of:  %LOG%
 >>"%LOG%" echo ERROR rust toolchain activation failed - see rustup output above
 exit /b 1
-
-:rust_try_toolchain
-if exist "%USERPROFILE%\.cargo\bin\rustup.exe" goto :rust_toolchain
-goto :rust_bad
 
 :rust_bad
 echo [X] Rust is required but could not be installed automatically.
