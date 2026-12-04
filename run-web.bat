@@ -1,20 +1,24 @@
 @echo off
 rem ============================================================================
-rem  GAcc 2 | run-web.bat   v2026-12-04.2
+rem  GAcc 2 | run-web.bat   v2026-12-04.3
 rem  Runs the WEB version (React + Vite + PWA).
-rem  Requirements: Node.js 20+ (winget install OpenJS.NodeJS.LTS)
+rem
+rem  Missing prerequisites are installed AUTOMATICALLY with winget:
+rem    Node.js LTS
 rem
 rem  switches:
-rem    --check     verify Node.js/npm and project files only, no build
-rem    --install   force (re)install dependencies
-rem    --build     production build + preview server
-rem    --port=N    dev/preview port (default: 5173 dev / 4173 preview)
-rem    --no-open   do not open the browser
+rem    --check       verify the toolchain only (no installs, no build)
+rem    --no-install  never install automatically; print manual links instead
+rem    --setup       install missing prerequisites, then stop
+rem    --install     force (re)install dependencies
+rem    --build       production build + preview server
+rem    --port=N      dev/preview port (default: 5173 dev / 4173 preview)
+rem    --no-open     do not open the browser
 rem
 rem  every step is also written to run-web.log next to this file,
 rem  so even a window that flashes shut leaves evidence behind.
 rem ============================================================================
-set "BATVER=2026-12-04.2"
+set "BATVER=2026-12-04.3"
 set "LOG=%~dp0run-web.log"
 set "ARGS=%*"
 
@@ -27,17 +31,19 @@ cd /d "%~dp0"
 
 rem ---------- parse switches ----------
 set "CHECK="
+set "NOINSTALL="
+set "SETUP="
 set "FORCE_INSTALL="
 set "PROD="
 set "NOOPEN="
 set "PORT="
-set "SETUP="
 for %%a in (%ARGS%) do (
-    if /i "%%a"=="--check"   set "CHECK=1"
-    if /i "%%a"=="--install" set "FORCE_INSTALL=1"
-    if /i "%%a"=="--build"   set "PROD=1"
-    if /i "%%a"=="--no-open" set "NOOPEN=1"
-    if /i "%%a"=="--setup"   set "SETUP=1"
+    if /i "%%a"=="--check"      set "CHECK=1"
+    if /i "%%a"=="--no-install" set "NOINSTALL=1"
+    if /i "%%a"=="--setup"      set "SETUP=1"
+    if /i "%%a"=="--install"    set "FORCE_INSTALL=1"
+    if /i "%%a"=="--build"      set "PROD=1"
+    if /i "%%a"=="--no-open"    set "NOOPEN=1"
     echo %%a| findstr /b /i /c:"--port=" >nul && set "PORT=%%a"
 )
 if defined PORT set "PORT=%PORT:--port=%"
@@ -46,41 +52,13 @@ if not defined PORT set "PORT=5173"
 
 echo [0/5] run-web.bat v%BATVER%
 echo       log: %LOG%
->>"%LOG%" echo [0/5] bat=v%BATVER% mode=%PROD%
+>>"%LOG%" echo [0/5] bat=v%BATVER% mode=%PROD% check=%CHECK% noinstall=%NOINSTALL%
 
 if /i not "%OS%"=="Windows_NT" (
     echo [X] This script is for Windows. On Linux/macOS run:  ./run-web.sh
     >>"%LOG%" echo ERROR not Windows
     pause
     exit /b 1
-)
-
-rem ---------- optional: install Node.js via winget ----------
-if defined SETUP (
-    echo [setup] Installing prerequisites with winget ...
-    >>"%LOG%" echo [setup] start
-    where winget >nul 2>nul
-    if errorlevel 1 (
-        echo [X] winget was not found. Install "App Installer" from the Microsoft Store,
-        echo     or install Node.js manually: https://nodejs.org/
-        >>"%LOG%" echo ERROR winget missing
-        pause
-        exit /b 1
-    )
-    where node >nul 2>nul
-    if errorlevel 1 (
-        echo [setup] Node.js LTS ...
-        >>"%LOG%" echo [setup] winget Node.js LTS
-        winget install --id OpenJS.NodeJS.LTS -e --accept-source-agreements --accept-package-agreements
-    ) else (
-        echo [setup] Node.js already present - skipped
-    )
-    echo.
-    echo [setup] Finished. Close this window, open a NEW terminal, then run:
-    echo         run-web.bat --check
-    >>"%LOG%" echo [setup] done
-    pause
-    exit /b 0
 )
 
 rem ---------- 1) find the project root ----------
@@ -110,17 +88,11 @@ if not exist "%ROOT%\web\package.json" (
     exit /b 1
 )
 
-rem ---------- 2) check Node.js / npm ----------
-where node >nul 2>nul
-if errorlevel 1 (
-    echo [X] Node.js was not found on PATH.
-    echo     Easy fix:  run-web.bat --setup
-    echo     Or manual: winget install OpenJS.NodeJS.LTS
-    echo     Or download: https://nodejs.org/  ^(LTS^)
-    >>"%LOG%" echo ERROR node not on PATH
-    pause
-    exit /b 1
-)
+rem ---------- 2) check Node.js / npm, install when missing ----------
+echo [2/5] Checking Node.js ^(installed automatically when missing^) ...
+call :ensure_node
+if errorlevel 1 goto :fail
+
 set "NODEVER="
 for /f "tokens=*" %%v in ('node --version 2^>nul') do set "NODEVER=%%v"
 set "NODEMAJOR=%NODEVER:~1,2%"
@@ -144,6 +116,15 @@ if defined CHECK (
     )
     echo [check] All prerequisites OK. Nothing was built.
     >>"%LOG%" echo [check] ok - no build
+    exit /b 0
+)
+
+if defined SETUP (
+    echo.
+    echo [setup] Finished. If Node.js was just installed, close this window,
+    echo         open a NEW terminal and run:  run-web.bat --check
+    >>"%LOG%" echo [setup] done
+    pause
     exit /b 0
 )
 
@@ -193,13 +174,55 @@ if errorlevel 1 goto :fail
 >>"%LOG%" echo server stopped
 exit /b 0
 
+rem ============================================================================
+rem  subroutines - install the missing prerequisite automatically
+rem ============================================================================
+
+:ensure_node
+where node >nul 2>nul
+if not errorlevel 1 exit /b 0
+if defined CHECK goto :err_node
+if defined NOINSTALL goto :err_node
+echo [auto] Node.js is missing - installing Node.js LTS ...
+>>"%LOG%" echo [auto] winget install OpenJS.NodeJS.LTS
+call :winget_install "OpenJS.NodeJS.LTS" "Node.js LTS"
+set "PATH=%PATH%;%ProgramFiles%\nodejs;%ProgramFiles(x86)%\nodejs"
+where node >nul 2>nul
+if not errorlevel 1 (
+    echo [auto] Node.js installed.
+    >>"%LOG%" echo [auto] node OK after install
+    exit /b 0
+)
+:err_node
+echo [X] Node.js 20+ is required but was not found.
+echo     Auto-install: rerun this file without --check / --no-install
+echo     Manual:       winget install OpenJS.NodeJS.LTS    then reopen this window
+echo     Download:     https://nodejs.org/
+>>"%LOG%" echo ERROR node missing
+exit /b 1
+
+:winget_install
+set "WG_ID=%~1"
+set "WG_NAME=%~2"
+where winget >nul 2>nul
+if errorlevel 1 (
+    echo [X] winget is not available - cannot auto-install %WG_NAME%.
+    echo     Install "App Installer" from the Microsoft Store, then rerun this file.
+    >>"%LOG%" echo ERROR winget missing for %WG_ID%
+    exit /b 1
+)
+winget install --id %WG_ID% -e --silent --accept-source-agreements --accept-package-agreements
+>>"%LOG%" echo [auto] winget exit code %ERRORLEVEL% for %WG_ID%
+exit /b 0
+
 :fail
 echo.
 echo [X] The web server failed. The messages above say why.
 echo     Usual causes:
-echo       - Node.js 20+ missing          ^(winget install OpenJS.NodeJS.LTS^)
+echo       - a prerequisite could not be installed automatically
+echo         ^(winget needs internet and may ask for a UAC approval^)
 echo       - no internet for npm install
-echo       - folder is read-only / path has odd characters
+echo       - folder is read-only or the path has odd characters
 >>"%LOG%" echo FAIL step failed
 echo.
 echo     The app is NOT running. Read the log first:

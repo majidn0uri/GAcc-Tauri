@@ -1,23 +1,23 @@
 @echo off
 rem ============================================================================
-rem  GAcc 2 | run-pc.bat   v2026-12-04.2
+rem  GAcc 2 | run-pc.bat   v2026-12-04.3
 rem  Builds and runs the WINDOWS app (Tauri 2 + Rust core).
-rem  Requirements:
-rem    - Node.js 20+         (winget install OpenJS.NodeJS.LTS)
-rem    - Rust (rustup)       https://rustup.rs
-rem    - MS C++ Build Tools  (Desktop development with C++)
-rem    - WebView2 Runtime    (preinstalled on Windows 10/11)
+rem
+rem  Missing prerequisites are installed AUTOMATICALLY with winget:
+rem    Node.js LTS, Rustup (cargo), VS C++ Build Tools, WebView2 Runtime
 rem
 rem  switches:
-rem    --check     verify Node/Rust/WebView2 and project files only, no build
-rem    --install   force (re)install JS dependencies
-rem    --build     signed installer bundle (NSIS/MSI) instead of dev run
-rem    --no-open   do not open DevTools / Explorer
+rem    --check       verify the toolchain only (no installs, no build)
+rem    --no-install  never install automatically; print manual links instead
+rem    --setup       install missing prerequisites, then stop
+rem    --install     force (re)install JS dependencies
+rem    --build       installer bundle (NSIS/MSI) instead of dev run
+rem    --no-open     do not open DevTools / Explorer window
 rem
 rem  every step is also written to run-pc.log next to this file,
 rem  so even a window that flashes shut leaves evidence behind.
 rem ============================================================================
-set "BATVER=2026-12-04.2"
+set "BATVER=2026-12-04.3"
 set "LOG=%~dp0run-pc.log"
 set "ARGS=%*"
 
@@ -30,21 +30,23 @@ cd /d "%~dp0"
 
 rem ---------- parse switches ----------
 set "CHECK="
+set "NOINSTALL="
+set "SETUP="
 set "FORCE_INSTALL="
 set "BUNDLE="
 set "NOOPEN="
-set "SETUP="
 for %%a in (%ARGS%) do (
-    if /i "%%a"=="--check"   set "CHECK=1"
-    if /i "%%a"=="--install" set "FORCE_INSTALL=1"
-    if /i "%%a"=="--build"   set "BUNDLE=1"
-    if /i "%%a"=="--no-open" set "NOOPEN=1"
-    if /i "%%a"=="--setup"   set "SETUP=1"
+    if /i "%%a"=="--check"      set "CHECK=1"
+    if /i "%%a"=="--no-install" set "NOINSTALL=1"
+    if /i "%%a"=="--setup"      set "SETUP=1"
+    if /i "%%a"=="--install"    set "FORCE_INSTALL=1"
+    if /i "%%a"=="--build"      set "BUNDLE=1"
+    if /i "%%a"=="--no-open"    set "NOOPEN=1"
 )
 
 echo [0/6] run-pc.bat v%BATVER%
 echo       log: %LOG%
->>"%LOG%" echo [0/6] bat=v%BATVER% mode=%BUNDLE%
+>>"%LOG%" echo [0/6] bat=v%BATVER% bundle=%BUNDLE% check=%CHECK% noinstall=%NOINSTALL%
 
 if /i not "%OS%"=="Windows_NT" (
     echo [X] The desktop app is Tauri for Windows: it runs on Windows only.
@@ -52,67 +54,6 @@ if /i not "%OS%"=="Windows_NT" (
     >>"%LOG%" echo ERROR not Windows
     pause
     exit /b 1
-)
-
-rem ---------- optional: install prerequisites via winget ----------
-if defined SETUP (
-    echo [setup] Installing prerequisites with winget ...
-    >>"%LOG%" echo [setup] start
-    where winget >nul 2>nul
-    if errorlevel 1 (
-        echo [X] winget was not found. Install "App Installer" from the Microsoft Store,
-        echo     or install the tools manually; URLs are printed below.
-        >>"%LOG%" echo ERROR winget missing
-        echo     Node.js   : https://nodejs.org/
-        echo     Rust      : https://rustup.rs
-        echo     BuildTools: https://v2.tauri.app/start/prerequisites/
-        echo     WebView2  : https://developer.microsoft.com/microsoft-edge/webview2/
-        pause
-        exit /b 1
-    )
-
-    where node >nul 2>nul
-    if errorlevel 1 (
-        echo [setup] Node.js LTS ...
-        >>"%LOG%" echo [setup] winget Node.js LTS
-        winget install --id OpenJS.NodeJS.LTS -e --accept-source-agreements --accept-package-agreements
-    ) else (
-        echo [setup] Node.js already present - skipped
-    )
-
-    where cargo >nul 2>nul
-    if errorlevel 1 (
-        echo [setup] Rust (rustup) ...
-        >>"%LOG%" echo [setup] winget Rustlang.Rustup
-        winget install --id Rustlang.Rustup -e --accept-source-agreements --accept-package-agreements
-    ) else (
-        echo [setup] Rust already present - skipped
-    )
-
-    where link.exe >nul 2>nul
-    if errorlevel 1 (
-        echo [setup] Visual Studio Build Tools with the C++ workload ^(UAC prompt^) ...
-        >>"%LOG%" echo [setup] winget VS BuildTools VCTools
-        winget install --id Microsoft.VisualStudio.2022.BuildTools -e --accept-source-agreements --accept-package-agreements --override "--wait --passive --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
-    ) else (
-        echo [setup] MSVC linker already present - skipped
-    )
-
-    reg query "HKLM\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" /v pv >nul 2>nul
-    if errorlevel 1 (
-        echo [setup] WebView2 Runtime ...
-        >>"%LOG%" echo [setup] winget WebView2
-        winget install --id Microsoft.EdgeWebView2Runtime -e --accept-source-agreements --accept-package-agreements
-    ) else (
-        echo [setup] WebView2 already present - skipped
-    )
-
-    echo.
-    echo [setup] Finished. Close this window, open a NEW terminal, then run:
-    echo         run-pc.bat --check
-    >>"%LOG%" echo [setup] done
-    pause
-    exit /b 0
 )
 
 rem ---------- 1) find the project root ----------
@@ -142,35 +83,51 @@ if not exist "%ROOT%\src-tauri\tauri.conf.json" (
     exit /b 1
 )
 
-rem ---------- 2) check toolchain ----------
-where node >nul 2>nul
-if errorlevel 1 (
-    echo [X] Node.js was not found on PATH.
-    echo     Easy fix:  run-pc.bat --setup
-    echo     Or manual: winget install OpenJS.NodeJS.LTS
-    >>"%LOG%" echo ERROR node not on PATH
-    pause
-    exit /b 1
+rem ---------- 2) toolchain: check, install missing automatically ----------
+echo [2/6] Checking toolchain ^(missing items are installed automatically^) ...
+set "MISSING=0"
+call :ensure_node
+if errorlevel 1 set "MISSING=1"
+call :ensure_rust
+if errorlevel 1 set "MISSING=1"
+call :ensure_msvc
+if errorlevel 1 set "MISSING=1"
+call :ensure_webview2
+if errorlevel 1 set "MISSING=1"
+
+if defined CHECK (
+    if "%MISSING%"=="1" (
+        echo.
+        echo [check] Some prerequisites are missing - see the messages above.
+        echo [check] Run without --check to install them automatically.
+        >>"%LOG%" echo [check] missing
+        pause
+        exit /b 1
+    )
+    echo [check] All prerequisites OK. Nothing was built.
+    >>"%LOG%" echo [check] ok - no build
+    exit /b 0
 )
+
+if "%MISSING%"=="1" goto :fail
+
+if defined SETUP (
+    echo.
+    echo [setup] Finished. If anything was just installed, close this window,
+    echo         open a NEW terminal and run:  run-pc.bat --check
+    >>"%LOG%" echo [setup] done
+    pause
+    exit /b 0
+)
+
 set "NODEVER="
 for /f "tokens=*" %%v in ('node --version 2^>nul') do set "NODEVER=%%v"
 set "NODEMAJOR=%NODEVER:~1,2%"
 if %NODEMAJOR% LSS 20 (
     echo [X] Node.js %NODEVER% is too old. Version 20 or newer is required.
+    echo     Update:  winget upgrade OpenJS.NodeJS.LTS
     >>"%LOG%" echo ERROR node too old: %NODEVER%
-    pause
-    exit /b 1
-)
-
-where cargo >nul 2>nul
-if errorlevel 1 (
-    echo [X] Rust was not found on PATH.
-    echo     Easy fix:  run-pc.bat --setup    ^(auto-installs Node, Rust, Build Tools, WebView2^)
-    echo     Or manual: winget install Rustlang.Rustup   ^(then restart the terminal^)
-    echo     Docs: https://v2.tauri.app/start/prerequisites/
-    >>"%LOG%" echo ERROR cargo not on PATH
-    pause
-    exit /b 1
+    goto :fail
 )
 set "RUSTVER="
 for /f "tokens=*" %%v in ('rustc --version 2^>nul') do set "RUSTVER=%%v"
@@ -178,34 +135,6 @@ set "CARGOVER="
 for /f "tokens=*" %%v in ('cargo --version 2^>nul') do set "CARGOVER=%%v"
 echo [2/6] Node.js %NODEVER%  -  %RUSTVER%  -  %CARGOVER%
 >>"%LOG%" echo [2/6] node=%NODEVER% rust=%RUSTVER% cargo=%CARGOVER%
-
-rem MSVC linker must resolve for "cargo build"
-where link.exe >nul 2>nul
-if errorlevel 1 (
-    echo [warn] link.exe is not on PATH - if the build fails, install
-    echo        "Desktop development with C++" from Visual Studio Build Tools:
-    echo        winget install Microsoft.VisualStudio.2022.BuildTools
-    >>"%LOG%" echo WARN link.exe not on PATH
-)
-
-rem WebView2 runtime (Evergreen)
-reg query "HKLM\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" /v pv >nul 2>nul
-if errorlevel 1 (
-    echo [warn] WebView2 Runtime not detected. Windows 10/11 usually ships it;
-    echo        install from: https://developer.microsoft.com/microsoft-edge/webview2/
-    >>"%LOG%" echo WARN webview2 not detected
-)
-
-if defined CHECK (
-    if not exist "%ROOT%\node_modules" (
-        echo [check] node_modules missing - first run will install dependencies.
-    ) else (
-        echo [check] node_modules present.
-    )
-    echo [check] All prerequisites OK. Nothing was built.
-    >>"%LOG%" echo [check] ok - no build
-    exit /b 0
-)
 
 rem ---------- 3) install JS dependencies when needed ----------
 if defined FORCE_INSTALL (
@@ -262,14 +191,169 @@ if defined BUNDLE (
     exit /b 0
 )
 
+rem ============================================================================
+rem  subroutines - each one installs the missing prerequisite automatically
+rem ============================================================================
+
+:ensure_node
+where node >nul 2>nul
+if not errorlevel 1 exit /b 0
+if defined CHECK goto :err_node
+if defined NOINSTALL goto :err_node
+echo [auto] Node.js is missing - installing Node.js LTS ...
+>>"%LOG%" echo [auto] winget install OpenJS.NodeJS.LTS
+call :winget_install "OpenJS.NodeJS.LTS" "Node.js LTS"
+set "PATH=%PATH%;%ProgramFiles%\nodejs;%ProgramFiles(x86)%\nodejs"
+where node >nul 2>nul
+if not errorlevel 1 (
+    echo [auto] Node.js installed.
+    >>"%LOG%" echo [auto] node OK after install
+    exit /b 0
+)
+:err_node
+echo [X] Node.js 20+ is required but was not found.
+echo     Auto-install: rerun this file without --check / --no-install
+echo     Manual:       winget install OpenJS.NodeJS.LTS    then reopen this window
+>>"%LOG%" echo ERROR node missing
+exit /b 1
+
+:ensure_rust
+where cargo >nul 2>nul
+if not errorlevel 1 exit /b 0
+if defined CHECK goto :err_rust
+if defined NOINSTALL goto :err_rust
+echo [auto] Rust is missing - installing rustup ...
+>>"%LOG%" echo [auto] winget install Rustlang.Rustup
+call :winget_install "Rustlang.Rustup" "Rust (rustup)"
+set "PATH=%PATH%;%USERPROFILE%\.cargo\bin"
+where cargo >nul 2>nul
+if not errorlevel 1 (
+    echo [auto] Rust installed.
+    >>"%LOG%" echo [auto] cargo OK after install
+    exit /b 0
+)
+if exist "%USERPROFILE%\.cargo\bin\rustup.exe" (
+    echo [auto] rustup found - installing the stable toolchain once ...
+    >>"%LOG%" echo [auto] rustup default stable
+    call "%USERPROFILE%\.cargo\bin\rustup.exe" default stable
+)
+where cargo >nul 2>nul
+if not errorlevel 1 (
+    echo [auto] Rust installed.
+    >>"%LOG%" echo [auto] cargo OK after toolchain setup
+    exit /b 0
+)
+:err_rust
+echo [X] Rust is required but was not found.
+echo     Auto-install: rerun this file without --check / --no-install
+echo     Manual:       winget install Rustlang.Rustup    then reopen this window
+echo     Download:     https://rustup.rs
+>>"%LOG%" echo ERROR rust missing
+exit /b 1
+
+:ensure_msvc
+set "MSVC="
+call :find_msvc
+if defined MSVC (
+    echo [ok] MSVC C++ toolset found.
+    exit /b 0
+)
+if defined CHECK goto :err_msvc
+if defined NOINSTALL goto :err_msvc
+echo [auto] C++ Build Tools are missing - installing Visual Studio Build Tools...
+>>"%LOG%" echo [auto] winget install Microsoft.VisualStudio.2022.BuildTools
+call :winget_install_bt
+call :find_msvc
+if defined MSVC (
+    echo [auto] C++ Build Tools installed.
+    >>"%LOG%" echo [auto] msvc OK after install
+    exit /b 0
+)
+:err_msvc
+echo [X] MSVC C++ Build Tools are required to build Rust on Windows.
+echo     Auto-install: rerun this file without --check / --no-install
+echo     Manual:       winget install Microsoft.VisualStudio.2022.BuildTools
+echo     In the installer pick the workload: Desktop development with C++
+>>"%LOG%" echo ERROR msvc missing
+exit /b 1
+
+:find_msvc
+set "MSVC="
+if exist "%ProgramFiles%\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC" set "MSVC=1"
+if not defined MSVC if exist "%ProgramFiles%\Microsoft Visual Studio\2022\Community\VC\Tools\MSVC" set "MSVC=1"
+if not defined MSVC if exist "%ProgramFiles%\Microsoft Visual Studio\2022\Professional\VC\Tools\MSVC" set "MSVC=1"
+if not defined MSVC if exist "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Tools\MSVC" set "MSVC=1"
+if not defined MSVC if exist "%ProgramFiles(x86)%\Microsoft Visual Studio\2019\BuildTools\VC\Tools\MSVC" set "MSVC=1"
+if not defined MSVC if exist "%ProgramFiles(x86)%\Microsoft Visual Studio\2019\Community\VC\Tools\MSVC" set "MSVC=1"
+exit /b 0
+
+:ensure_webview2
+set "WV2="
+call :find_webview2
+if defined WV2 (
+    echo [ok] WebView2 Runtime found.
+    exit /b 0
+)
+if defined CHECK goto :err_webview2
+if defined NOINSTALL goto :err_webview2
+echo [auto] WebView2 Runtime is missing - installing ...
+>>"%LOG%" echo [auto] winget install Microsoft.EdgeWebView2Runtime
+call :winget_install "Microsoft.EdgeWebView2Runtime" "WebView2 Runtime"
+call :find_webview2
+if defined WV2 (
+    echo [auto] WebView2 installed.
+    >>"%LOG%" echo [auto] webview2 OK after install
+    exit /b 0
+)
+:err_webview2
+echo [X] WebView2 Runtime is required by the desktop app.
+echo     Auto-install: rerun this file without --check / --no-install
+echo     Manual:       winget install Microsoft.EdgeWebView2Runtime
+echo     Or: https://developer.microsoft.com/microsoft-edge/webview2/
+>>"%LOG%" echo ERROR webview2 missing
+exit /b 1
+
+:find_webview2
+set "WV2="
+reg query "HKLM\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" /v pv >nul 2>nul && set "WV2=1"
+if not defined WV2 reg query "HKLM\SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" /v pv >nul 2>nul && set "WV2=1"
+if not defined WV2 reg query "HKCU\SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" /v pv >nul 2>nul && set "WV2=1"
+exit /b 0
+
+:winget_install
+set "WG_ID=%~1"
+set "WG_NAME=%~2"
+where winget >nul 2>nul
+if errorlevel 1 (
+    echo [X] winget is not available - cannot auto-install %WG_NAME%.
+    echo     Install "App Installer" from the Microsoft Store, then rerun this file.
+    >>"%LOG%" echo ERROR winget missing for %WG_ID%
+    exit /b 1
+)
+winget install --id %WG_ID% -e --silent --accept-source-agreements --accept-package-agreements
+>>"%LOG%" echo [auto] winget exit code %ERRORLEVEL% for %WG_ID%
+exit /b 0
+
+:winget_install_bt
+where winget >nul 2>nul
+if errorlevel 1 (
+    echo [X] winget is not available - cannot auto-install Build Tools.
+    echo     Install "App Installer" from the Microsoft Store, then rerun this file.
+    >>"%LOG%" echo ERROR winget missing for BuildTools
+    exit /b 1
+)
+winget install --id Microsoft.VisualStudio.2022.BuildTools -e --silent --accept-source-agreements --accept-package-agreements --override "--wait --passive --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
+>>"%LOG%" echo [auto] winget exit code %ERRORLEVEL% for BuildTools
+exit /b 0
+
 :fail
 echo.
 echo [X] The desktop build failed. The messages above say why.
 echo     Usual causes:
-echo       - Rust missing                ^(winget install Rustlang.Rustup^)
-echo       - MSVC Build Tools missing    ^(winget install Microsoft.VisualStudio.2022.BuildTools^)
-echo       - WebView2 Runtime missing    ^(https://developer.microsoft.com/microsoft-edge/webview2/^)
-echo       - no internet for crates.io/npm
+echo       - a prerequisite could not be installed automatically
+echo         ^(winget needs internet; MSVC needs an admin/UAC approval^)
+echo       - no internet for crates.io / npm
+echo       - folder is read-only or the path has odd characters
 >>"%LOG%" echo FAIL step failed
 echo.
 echo     The app is NOT running. Read the log first:

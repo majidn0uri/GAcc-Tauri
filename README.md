@@ -48,13 +48,15 @@ npm run tauri:build    # نصب‌کنندهٔ NSIS/MSI
 
 | اسکریپت | کار | سوییچ‌ها |
 |---|---|---|
-| `run-web.bat` | بررسی Node → نصب وابستگی → سرور توسعه (`http://localhost:5173/login`) | `--setup` · `--check` · `--install` · `--build` (بیلد تولیدی + preview) · `--port=N` · `--no-open` |
-| `run-pc.bat` | بررسی Node/Rust/WebView2 → `cargo test` → بیلد فرانت → Tauri dev یا نصب‌کننده | `--setup` (نصب خودکار پیش‌نیازها با winget) · `--check` · `--install` · `--build` (NSIS/MSI) · `--no-open` |
+| `run-web.bat` | **نصب خودکار Node** در صورت نبود → نصب وابستگی → سرور توسعه (`http://localhost:5173/login`) | `--check` · `--no-install` · `--setup` · `--install` · `--build` (بیلد تولیدی + preview) · `--port=N` · `--no-open` |
+| `run-pc.bat` | **نصب خودکار پیش‌نیازها** (Node/Rust/C++ Build Tools/WebView2) → `cargo test` → بیلد فرانت → Tauri dev یا نصب‌کننده | `--check` (فقط بررسی) · `--no-install` (بدون نصب خودکار) · `--setup` · `--install` · `--build` (NSIS/MSI) · `--no-open` |
 | `run-web.sh` | همان run-web برای لینوکس/مک | `--check` · `--install` · `--build` · `--port=N` · `--no-open` |
 
 هر اجرا به‌صورت کامل در `run-web.log` / `run-pc.log` کنار همان فایل ثبت می‌شود — حتی اگر پنجره بلافاصله بسته شود.
 
-> **اولین اجرای ویندوز:** اگر Rust/Node نصب نبود، یک بار `run-pc.bat --setup` را بزنید (نصب خودکار Node، Rust، Build Tools ++C و WebView2 با winget)، سپس پنجرهٔ ترمینال را **ببندید و ترمینال تازه باز کنید** و `run-pc.bat --check` را اجرا کنید.
+> **نصب خودکار:** `run-pc.bat` و `run-web.bat` هر پیش‌نیاز جاافتاده را با winget **خودشان نصب می‌کنند** (نیازی به سوییچ نیست). برای جلوگیری از نصب خودکار از `--check` یا `--no-install` استفاده کنید.
+>
+> اگر چیزی تازه نصب شد (مخصوصاً Node یا Rust)، پنجرهٔ ترمینال را **ببندید و ترمینال تازه باز کنید** تا PATH به‌روز شود، سپس `run-pc.bat --check` را اجرا کنید.
 
 ### حساب‌های نمونه (حالت دمو)
 
