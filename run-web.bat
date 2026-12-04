@@ -31,11 +31,13 @@ set "FORCE_INSTALL="
 set "PROD="
 set "NOOPEN="
 set "PORT="
+set "SETUP="
 for %%a in (%ARGS%) do (
     if /i "%%a"=="--check"   set "CHECK=1"
     if /i "%%a"=="--install" set "FORCE_INSTALL=1"
     if /i "%%a"=="--build"   set "PROD=1"
     if /i "%%a"=="--no-open" set "NOOPEN=1"
+    if /i "%%a"=="--setup"   set "SETUP=1"
     echo %%a| findstr /b /i /c:"--port=" >nul && set "PORT=%%a"
 )
 if defined PORT set "PORT=%PORT:--port=%"
@@ -51,6 +53,34 @@ if /i not "%OS%"=="Windows_NT" (
     >>"%LOG%" echo ERROR not Windows
     pause
     exit /b 1
+)
+
+rem ---------- optional: install Node.js via winget ----------
+if defined SETUP (
+    echo [setup] Installing prerequisites with winget ...
+    >>"%LOG%" echo [setup] start
+    where winget >nul 2>nul
+    if errorlevel 1 (
+        echo [X] winget was not found. Install "App Installer" from the Microsoft Store,
+        echo     or install Node.js manually: https://nodejs.org/
+        >>"%LOG%" echo ERROR winget missing
+        pause
+        exit /b 1
+    )
+    where node >nul 2>nul
+    if errorlevel 1 (
+        echo [setup] Node.js LTS ...
+        >>"%LOG%" echo [setup] winget Node.js LTS
+        winget install --id OpenJS.NodeJS.LTS -e --accept-source-agreements --accept-package-agreements
+    ) else (
+        echo [setup] Node.js already present - skipped
+    )
+    echo.
+    echo [setup] Finished. Close this window, open a NEW terminal, then run:
+    echo         run-web.bat --check
+    >>"%LOG%" echo [setup] done
+    pause
+    exit /b 0
 )
 
 rem ---------- 1) find the project root ----------
@@ -84,7 +114,8 @@ rem ---------- 2) check Node.js / npm ----------
 where node >nul 2>nul
 if errorlevel 1 (
     echo [X] Node.js was not found on PATH.
-    echo     Install it:  winget install OpenJS.NodeJS.LTS
+    echo     Easy fix:  run-web.bat --setup
+    echo     Or manual: winget install OpenJS.NodeJS.LTS
     echo     Or download: https://nodejs.org/  ^(LTS^)
     >>"%LOG%" echo ERROR node not on PATH
     pause

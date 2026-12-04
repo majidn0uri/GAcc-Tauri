@@ -33,11 +33,13 @@ set "CHECK="
 set "FORCE_INSTALL="
 set "BUNDLE="
 set "NOOPEN="
+set "SETUP="
 for %%a in (%ARGS%) do (
     if /i "%%a"=="--check"   set "CHECK=1"
     if /i "%%a"=="--install" set "FORCE_INSTALL=1"
     if /i "%%a"=="--build"   set "BUNDLE=1"
     if /i "%%a"=="--no-open" set "NOOPEN=1"
+    if /i "%%a"=="--setup"   set "SETUP=1"
 )
 
 echo [0/6] run-pc.bat v%BATVER%
@@ -50,6 +52,67 @@ if /i not "%OS%"=="Windows_NT" (
     >>"%LOG%" echo ERROR not Windows
     pause
     exit /b 1
+)
+
+rem ---------- optional: install prerequisites via winget ----------
+if defined SETUP (
+    echo [setup] Installing prerequisites with winget ...
+    >>"%LOG%" echo [setup] start
+    where winget >nul 2>nul
+    if errorlevel 1 (
+        echo [X] winget was not found. Install "App Installer" from the Microsoft Store,
+        echo     or install the tools manually; URLs are printed below.
+        >>"%LOG%" echo ERROR winget missing
+        echo     Node.js   : https://nodejs.org/
+        echo     Rust      : https://rustup.rs
+        echo     BuildTools: https://v2.tauri.app/start/prerequisites/
+        echo     WebView2  : https://developer.microsoft.com/microsoft-edge/webview2/
+        pause
+        exit /b 1
+    )
+
+    where node >nul 2>nul
+    if errorlevel 1 (
+        echo [setup] Node.js LTS ...
+        >>"%LOG%" echo [setup] winget Node.js LTS
+        winget install --id OpenJS.NodeJS.LTS -e --accept-source-agreements --accept-package-agreements
+    ) else (
+        echo [setup] Node.js already present - skipped
+    )
+
+    where cargo >nul 2>nul
+    if errorlevel 1 (
+        echo [setup] Rust (rustup) ...
+        >>"%LOG%" echo [setup] winget Rustlang.Rustup
+        winget install --id Rustlang.Rustup -e --accept-source-agreements --accept-package-agreements
+    ) else (
+        echo [setup] Rust already present - skipped
+    )
+
+    where link.exe >nul 2>nul
+    if errorlevel 1 (
+        echo [setup] Visual Studio Build Tools with the C++ workload ^(UAC prompt^) ...
+        >>"%LOG%" echo [setup] winget VS BuildTools VCTools
+        winget install --id Microsoft.VisualStudio.2022.BuildTools -e --accept-source-agreements --accept-package-agreements --override "--wait --passive --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
+    ) else (
+        echo [setup] MSVC linker already present - skipped
+    )
+
+    reg query "HKLM\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" /v pv >nul 2>nul
+    if errorlevel 1 (
+        echo [setup] WebView2 Runtime ...
+        >>"%LOG%" echo [setup] winget WebView2
+        winget install --id Microsoft.EdgeWebView2Runtime -e --accept-source-agreements --accept-package-agreements
+    ) else (
+        echo [setup] WebView2 already present - skipped
+    )
+
+    echo.
+    echo [setup] Finished. Close this window, open a NEW terminal, then run:
+    echo         run-pc.bat --check
+    >>"%LOG%" echo [setup] done
+    pause
+    exit /b 0
 )
 
 rem ---------- 1) find the project root ----------
@@ -83,7 +146,8 @@ rem ---------- 2) check toolchain ----------
 where node >nul 2>nul
 if errorlevel 1 (
     echo [X] Node.js was not found on PATH.
-    echo     Install it:  winget install OpenJS.NodeJS.LTS
+    echo     Easy fix:  run-pc.bat --setup
+    echo     Or manual: winget install OpenJS.NodeJS.LTS
     >>"%LOG%" echo ERROR node not on PATH
     pause
     exit /b 1
@@ -101,7 +165,8 @@ if %NODEMAJOR% LSS 20 (
 where cargo >nul 2>nul
 if errorlevel 1 (
     echo [X] Rust was not found on PATH.
-    echo     Install it:  winget install Rustlang.Rustup   ^(then restart the terminal^)
+    echo     Easy fix:  run-pc.bat --setup    ^(auto-installs Node, Rust, Build Tools, WebView2^)
+    echo     Or manual: winget install Rustlang.Rustup   ^(then restart the terminal^)
     echo     Docs: https://v2.tauri.app/start/prerequisites/
     >>"%LOG%" echo ERROR cargo not on PATH
     pause
