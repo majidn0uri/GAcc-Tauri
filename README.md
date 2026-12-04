@@ -12,6 +12,22 @@
 
 ---
 
+## نمای صفحه‌ها
+
+| داشبورد | پوستهٔ فرم — ردیف‌ها |
+|---|---|
+| ![داشبورد](docs/screenshots/dashboard.png) | ![فرم](docs/screenshots/form-rows.png) |
+
+| ورود | تم تیره (وان‌دارک پرو) |
+|---|---|
+| ![ورود](docs/screenshots/login.png) | ![تیره](docs/screenshots/dark-theme.png) |
+
+| مشخصات فرم | تنظیمات |
+|---|---|
+| ![مشخصات](docs/screenshots/form-fields.png) | ![تنظیمات](docs/screenshots/settings.png) |
+
+---
+
 ## اجرا
 
 ```bash
