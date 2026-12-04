@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================================
-rem  GAcc 2 | run-pc-debug.bat   v2026-12-04.4
+rem  GAcc 2 | run-pc-debug.bat   v2026-12-04.5
 rem  If run-pc.bat closes immediately, run THIS file instead.
 rem  It never exits early: every step pauses so you can read the error,
 rem  and the full transcript goes to run-pc-debug.log.
@@ -30,7 +30,9 @@ node --version
 echo.
 echo [debug 3] Rust ...
 where cargo
-cargo --version
+where rustc
+rustup show 2>nul
+rustc --version
 echo.
 echo [debug 4] Visual Studio C++ toolset (vswhere - lists EVERY edition, 2017 to 2026) ...
 set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"

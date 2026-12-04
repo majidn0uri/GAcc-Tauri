@@ -16,7 +16,7 @@ rem
 rem  every step is also written to run-pc.log next to this file,
 rem  so even a window that flashes shut leaves evidence behind.
 rem ============================================================================
-set "BATVER=2026-12-04.4"
+set "BATVER=2026-12-04.5"
 set "LOG=%~dp0run-pc.log"
 set "HERE=%~dp0"
 set "ARGS=%*"
@@ -279,19 +279,33 @@ goto :rust_ok
 if defined CHECK exit /b 1
 if defined NOINSTALL exit /b 1
 if not exist "%USERPROFILE%\.cargo\bin\rustup.exe" goto :rust_bad
-echo [auto] rustup is installed but no toolchain is active - installing stable ...
->>"%LOG%" echo [auto] rustup default stable
-call "%USERPROFILE%\.cargo\bin\rustup.exe" default stable
->>"%LOG%" echo [auto] rustup exit code %ERRORLEVEL%
+set "RUSTUP=%USERPROFILE%\.cargo\bin\rustup.exe"
 set "PATH=%PATH%;%USERPROFILE%\.cargo\bin"
+echo [auto] rustup is installed but no toolchain is active - downloading stable ...
+echo        (first download can take 5-15 minutes; full output goes to the log)
+>>"%LOG%" echo [auto] rustup default stable
+call "%RUSTUP%" default stable >>"%LOG%" 2>&1
+set "RC=%ERRORLEVEL%"
+>>"%LOG%" echo [auto] rustup default stable exit code %RC%
+if "%RC%"=="0" goto :rust_verify
+rem fallback 1: explicit toolchain name
+>>"%LOG%" echo [auto] retry: rustup toolchain install stable --profile minimal
+call "%RUSTUP%" toolchain install stable --profile minimal >>"%LOG%" 2>&1
+>>"%LOG%" echo [auto] toolchain install exit code %ERRORLEVEL%
+call "%RUSTUP%" default stable >>"%LOG%" 2>&1
+>>"%LOG%" echo [auto] rustup default stable (retry) exit code %ERRORLEVEL%
+goto :rust_verify
+
+:rust_verify
 set "RCVER="
 for /f "tokens=*" %%v in ('rustc --version 2^>nul') do set "RCVER=%%v"
 if defined RCVER goto :rust_ok
-echo [X] rustup is installed, but the stable toolchain could not be activated.
-echo     Fix: open a NEW terminal and install Rust with the default options:
-echo          winget install Rustlang.Rustup
-echo          rustup default stable
->>"%LOG%" echo ERROR rust toolchain activation failed
+echo [X] rustup is installed, but the stable toolchain could not be downloaded.
+echo     Usually this means a network problem (proxy / firewall / offline).
+echo     Try manually in this window:
+echo       "%RUSTUP%" default stable
+echo     The full rustup error is at the end of:  %LOG%
+>>"%LOG%" echo ERROR rust toolchain activation failed - see rustup output above
 exit /b 1
 
 :rust_try_toolchain

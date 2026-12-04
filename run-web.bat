@@ -16,7 +16,7 @@ rem
 rem  every step is also written to run-web.log next to this file,
 rem  so even a window that flashes shut leaves evidence behind.
 rem ============================================================================
-set "BATVER=2026-12-04.4"
+set "BATVER=2026-12-04.5"
 set "LOG=%~dp0run-web.log"
 set "HERE=%~dp0"
 set "ARGS=%*"
