@@ -1,0 +1,44 @@
+@import "./themes/themes.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    @apply antialiased;
+  }
+  body {
+    @apply bg-paper text-ink font-sans text-sm;
+  }
+  ::selection {
+    background: hsl(var(--lime) / 0.55);
+    color: hsl(var(--ink));
+  }
+}
+
+@layer components {
+  /* کارت زون — زبان بصری واحد سامانه */
+  .zone-card {
+    @apply rounded-2xl border border-line bg-cream shadow-rest;
+  }
+  .zone-head {
+    @apply flex items-center gap-2 border-b border-line px-4 py-2.5;
+  }
+  .zone-code {
+    @apply rounded-md bg-mint px-1.5 py-0.5 text-2xs font-bold text-forest;
+  }
+  .field-label {
+    @apply mb-1 flex items-center gap-1 text-xs font-medium text-ink-soft;
+  }
+  .req {
+    @apply text-danger;
+  }
+  .kbd {
+    @apply rounded border border-line bg-cream px-1 py-px font-sans text-2xs text-muted;
+  }
+}

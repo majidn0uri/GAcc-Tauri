@@ -1,0 +1,23 @@
+{
+  "name": "gacc",
+  "private": true,
+  "version": "2.0.0",
+  "description": "سامانهٔ حسابداری سازمانی GAcc — وب (React + Vite + PWA) و ویندوز (Tauri 2 + Rust)",
+  "type": "module",
+  "workspaces": [
+    "web"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace web",
+    "build": "npm run build --workspace web",
+    "preview": "npm run preview --workspace web",
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build",
+    "lint": "npm run lint --workspace web",
+    "typecheck": "npm run typecheck --workspace web"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.5.0"
+  }
+}

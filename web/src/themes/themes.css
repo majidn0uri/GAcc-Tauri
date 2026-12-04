@@ -1,0 +1,426 @@
+/* ============================================================================
+   GAcc — لایهٔ تم: متغیرهای CSS برای ۹ پالت رنگی
+   منبع: design/color-themes.json در پروژهٔ اصلی (همان ۹ تم)
+   قاعده: کامپوننت‌ها فقط از توکن‌های معنایی استفاده می‌کنند، نه رنگ خام.
+   ========================================================================== */
+
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/fonts/Vazirmatn-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/fonts/Vazirmatn-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/fonts/Vazirmatn-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* --------------------------------------------------------------- پایه (forest) */
+:root,
+html[data-theme="forest"] {
+  color-scheme: light;
+  --background: 90 33% 95%;        /* #f7f4ec paper */
+  --paper: 90 33% 95%;
+  --cream: 44 64% 97%;             /* #fcfaf5 */
+  --sand: 44 35% 89%;              /* #ede8da */
+  --line: 44 18% 83%;              /* #ddd8c9 */
+  --line-strong: 152 9% 56%;       /* #81998a */
+  --ink: 160 33% 12%;              /* #152a23 */
+  --ink-soft: 158 15% 24%;         /* #34473f */
+  --muted: 149 7% 33%;             /* #4f5a54 */
+  --muted-foreground: 149 7% 33%;
+  --forest: 163 64% 18%;           /* #114d3e */
+  --forest-deep: 166 68% 13%;      /* #0b392e */
+  --moss: 158 14% 39%;             /* #557268 */
+  --lime: 74 84% 73%;              /* #dcf47f */
+  --lime-soft: 77 75% 88%;         /* #edf8c8 */
+  --mint: 75 43% 91%;              /* #edf4dc */
+  --sage: 95 14% 61%;              /* #9aa88f */
+  --warn: 39 72% 30%;              /* #835915 */
+  --warn-soft: 43 79% 91%;         /* #fbf0d6 */
+  --danger: 11 56% 42%;            /* #a8432f */
+  --danger-soft: 14 62% 91%;       /* #f9e2da */
+  --popover: 44 64% 98%;
+  --popover-foreground: 160 33% 12%;
+  --card: 44 64% 98%;
+  --card-foreground: 160 33% 12%;
+  --border: 44 18% 83%;
+  --input: 44 18% 78%;
+  --ring: 163 64% 18%;
+  --primary: 163 64% 18%;
+  --primary-foreground: 74 84% 80%;
+  --secondary: 75 43% 91%;
+  --secondary-foreground: 163 64% 18%;
+  --accent: 77 75% 88%;
+  --accent-foreground: 163 64% 18%;
+  /* سایدبار تیرهٔ جنگلی */
+  --sidebar: 163 64% 18%;
+  --sidebar-deep: 166 68% 12%;
+  --sidebar-line: 163 30% 27%;
+  --sidebar-ink: 75 43% 94%;
+  --sidebar-muted: 95 20% 70%;
+  --sidebar-accent: 74 84% 73%;
+  --radius: 12px;
+}
+
+/* --------------------------------------------------------------- جنگلی */
+html[data-theme="forest"] {
+  color-scheme: light;
+  --background: 90 33% 95%;
+  --paper: 90 33% 95%;
+  --cream: 44 64% 97%;
+  --sand: 44 35% 89%;
+  --line: 44 18% 83%;
+  --line-strong: 152 9% 56%;
+  --ink: 160 33% 12%;
+  --ink-soft: 158 15% 24%;
+  --muted: 149 7% 33%;
+  --muted-foreground: 149 7% 33%;
+  --forest: 163 64% 18%;
+  --forest-deep: 166 68% 13%;
+  --moss: 158 14% 39%;
+  --lime: 74 84% 73%;
+  --lime-soft: 77 75% 88%;
+  --mint: 75 43% 91%;
+  --sage: 95 14% 61%;
+  --warn: 39 72% 30%;
+  --warn-soft: 43 79% 91%;
+  --danger: 11 56% 42%;
+  --danger-soft: 14 62% 91%;
+  --sidebar: 163 64% 18%;
+  --sidebar-deep: 166 68% 12%;
+  --sidebar-line: 163 30% 27%;
+  --sidebar-ink: 75 43% 94%;
+  --sidebar-muted: 95 20% 70%;
+  --sidebar-accent: 74 84% 73%;
+}
+
+/* --------------------------------------------------------------- زیتونی/خاکستری */
+html[data-theme="olive"] {
+  color-scheme: light;
+  --background: 210 8% 97%;
+  --paper: 210 8% 97%;
+  --cream: 0 0% 100%;
+  --sand: 220 6% 92%;
+  --line: 210 7% 86%;
+  --line-strong: 86 30% 62%;
+  --ink: 195 9% 17%;
+  --ink-soft: 195 6% 24%;
+  --muted: 200 4% 42%;
+  --muted-foreground: 200 4% 42%;
+  --forest: 78 63% 25%;
+  --forest-deep: 78 60% 20%;
+  --moss: 90 10% 45%;
+  --lime: 76 55% 71%;
+  --lime-soft: 78 45% 90%;
+  --mint: 80 30% 93%;
+  --sage: 96 13% 62%;
+  --warn: 39 72% 30%;
+  --warn-soft: 43 79% 91%;
+  --danger: 11 56% 42%;
+  --danger-soft: 14 62% 91%;
+  --sidebar: 195 9% 16%;
+  --sidebar-deep: 195 9% 12%;
+  --sidebar-line: 195 7% 26%;
+  --sidebar-ink: 210 10% 96%;
+  --sidebar-muted: 200 5% 62%;
+  --sidebar-accent: 76 55% 71%;
+}
+
+/* --------------------------------------------------------------- آفتابی */
+html[data-theme="sunrise"] {
+  color-scheme: light;
+  --background: 60 4% 97%;
+  --paper: 60 4% 97%;
+  --cream: 60 8% 99%;
+  --sand: 60 3% 86%;
+  --line: 60 3% 89%;
+  --line-strong: 38 71% 41%;
+  --ink: 0 0% 7%;
+  --ink-soft: 0 2% 15%;
+  --muted: 195 3% 37%;
+  --muted-foreground: 195 3% 37%;
+  --forest: 36 73% 33%;
+  --forest-deep: 36 69% 28%;
+  --moss: 195 5% 53%;
+  --lime: 43 93% 67%;
+  --lime-soft: 43 89% 91%;
+  --mint: 43 60% 94%;
+  --sage: 195 3% 37%;
+  --warn: 35 72% 30%;
+  --warn-soft: 43 79% 91%;
+  --danger: 11 56% 42%;
+  --danger-soft: 14 62% 91%;
+  --sidebar: 0 0% 7%;
+  --sidebar-deep: 0 0% 4%;
+  --sidebar-line: 0 0% 22%;
+  --sidebar-ink: 60 12% 97%;
+  --sidebar-muted: 60 3% 86%;
+  --sidebar-accent: 43 93% 67%;
+  --ring: 36 73% 33%;
+  --primary: 36 73% 33%;
+  --primary-foreground: 60 12% 97%;
+}
+
+/* --------------------------------------------------------------- آبی آرام */
+html[data-theme="aftercare"] {
+  color-scheme: light;
+  --background: 240 4% 97%;
+  --paper: 240 4% 97%;
+  --cream: 0 0% 100%;
+  --sand: 0 0% 88%;
+  --line: 240 2% 79%;
+  --line-strong: 189 20% 51%;
+  --ink: 20 4% 20%;
+  --ink-soft: 0 2% 25%;
+  --muted: 17 3% 39%;
+  --muted-foreground: 17 3% 39%;
+  --forest: 189 18% 40%;
+  --forest-deep: 189 18% 33%;
+  --moss: 6 5% 55%;
+  --lime: 0 0% 100%;
+  --lime-soft: 195 30% 94%;
+  --mint: 195 26% 96%;
+  --sage: 17 3% 39%;
+  --warn: 39 72% 30%;
+  --warn-soft: 43 79% 91%;
+  --danger: 11 56% 42%;
+  --danger-soft: 14 62% 91%;
+  --sidebar: 6 5% 65%;
+  --sidebar-deep: 6 4% 57%;
+  --sidebar-line: 17 3% 40%;
+  --sidebar-ink: 15 5% 15%;
+  --sidebar-muted: 0 0% 23%;
+  --sidebar-accent: 189 35% 67%;
+}
+
+/* --------------------------------------------------------------- اسپکترا (تیره) */
+html[data-theme="spectra"] {
+  color-scheme: dark;
+  --background: 240 6% 15%;
+  --paper: 240 6% 15%;
+  --cream: 236 8% 23%;
+  --sand: 235 7% 29%;
+  --line: 229 5% 39%;
+  --line-strong: 237 90% 80%;
+  --ink: 240 4% 86%;
+  --ink-soft: 240 5% 82%;
+  --muted: 226 5% 72%;
+  --muted-foreground: 226 5% 72%;
+  --forest: 237 90% 80%;
+  --forest-deep: 237 88% 84%;
+  --moss: 226 7% 55%;
+  --lime: 240 6% 15%;
+  --lime-soft: 236 10% 22%;
+  --mint: 233 7% 20%;
+  --sage: 226 5% 72%;
+  --warn: 40 70% 55%;
+  --warn-soft: 40 30% 22%;
+  --danger: 6 65% 58%;
+  --danger-soft: 6 30% 24%;
+  --popover: 236 8% 20%;
+  --popover-foreground: 240 4% 90%;
+  --card: 236 8% 20%;
+  --card-foreground: 240 4% 90%;
+  --border: 229 5% 34%;
+  --input: 229 5% 34%;
+  --ring: 237 90% 80%;
+  --primary: 237 90% 80%;
+  --primary-foreground: 240 6% 15%;
+  --secondary: 235 7% 29%;
+  --secondary-foreground: 240 4% 88%;
+  --accent: 236 10% 26%;
+  --accent-foreground: 237 90% 84%;
+  --sidebar: 240 6% 12%;
+  --sidebar-deep: 240 7% 9%;
+  --sidebar-line: 229 5% 30%;
+  --sidebar-ink: 240 4% 90%;
+  --sidebar-muted: 226 5% 66%;
+  --sidebar-accent: 237 90% 80%;
+}
+
+/* --------------------------------------------------------------- یشمی نئون */
+html[data-theme="retro"] {
+  color-scheme: light;
+  --background: 180 11% 98%;
+  --paper: 180 11% 98%;
+  --cream: 0 0% 100%;
+  --sand: 204 15% 89%;
+  --line: 204 13% 81%;
+  --line-strong: 158 77% 47%;
+  --ink: 186 92% 20%;
+  --ink-soft: 190 60% 24%;
+  --muted: 190 30% 35%;
+  --muted-foreground: 190 30% 35%;
+  --forest: 187 91% 21%;
+  --forest-deep: 187 92% 17%;
+  --moss: 180 24% 40%;
+  --lime: 158 77% 47%;
+  --lime-soft: 156 60% 88%;
+  --mint: 160 35% 93%;
+  --sage: 175 17% 60%;
+  --warn: 39 72% 30%;
+  --warn-soft: 43 79% 91%;
+  --danger: 11 56% 42%;
+  --danger-soft: 14 62% 91%;
+  --sidebar: 187 92% 17%;
+  --sidebar-deep: 187 93% 13%;
+  --sidebar-line: 187 40% 28%;
+  --sidebar-ink: 160 45% 93%;
+  --sidebar-muted: 165 25% 70%;
+  --sidebar-accent: 158 77% 55%;
+}
+
+/* --------------------------------------------------------------- خاکستری مسی */
+html[data-theme="binder"] {
+  color-scheme: light;
+  --background: 0 0% 99%;
+  --paper: 0 0% 99%;
+  --cream: 210 12% 99%;
+  --sand: 216 12% 91%;
+  --line: 218 9% 85%;
+  --line-strong: 225 12% 46%;
+  --ink: 220 14% 21%;
+  --ink-soft: 220 12% 27%;
+  --muted: 220 9% 40%;
+  --muted-foreground: 220 9% 40%;
+  --forest: 225 14% 38%;
+  --forest-deep: 225 14% 31%;
+  --moss: 9 18% 46%;
+  --lime: 14 30% 45%;
+  --lime-soft: 14 30% 92%;
+  --mint: 220 15% 94%;
+  --sage: 220 8% 62%;
+  --warn: 39 72% 30%;
+  --warn-soft: 43 79% 91%;
+  --danger: 11 56% 42%;
+  --danger-soft: 14 62% 91%;
+  --sidebar: 220 14% 20%;
+  --sidebar-deep: 220 15% 16%;
+  --sidebar-line: 220 10% 31%;
+  --sidebar-ink: 220 16% 94%;
+  --sidebar-muted: 220 9% 66%;
+  --sidebar-accent: 14 38% 58%;
+}
+
+/* --------------------------------------------------------------- مریم‌گلی */
+html[data-theme="moor"] {
+  color-scheme: light;
+  --background: 0 0% 99%;
+  --paper: 0 0% 99%;
+  --cream: 0 0% 100%;
+  --sand: 240 3% 89%;
+  --line: 180 2% 80%;
+  --line-strong: 165 10% 48%;
+  --ink: 170 10% 20%;
+  --ink-soft: 170 8% 27%;
+  --muted: 170 6% 40%;
+  --muted-foreground: 170 6% 40%;
+  --forest: 163 15% 43%;
+  --forest-deep: 164 16% 35%;
+  --moss: 158 11% 48%;
+  --lime: 160 18% 82%;
+  --lime-soft: 165 20% 93%;
+  --mint: 165 15% 95%;
+  --sage: 160 7% 60%;
+  --warn: 39 72% 30%;
+  --warn-soft: 43 79% 91%;
+  --danger: 11 56% 42%;
+  --danger-soft: 14 62% 91%;
+  --sidebar: 170 11% 19%;
+  --sidebar-deep: 170 12% 14%;
+  --sidebar-line: 170 8% 30%;
+  --sidebar-ink: 165 15% 94%;
+  --sidebar-muted: 165 8% 68%;
+  --sidebar-accent: 160 25% 75%;
+}
+
+/* --------------------------------------------------------------- وان‌دارک پرو */
+html[data-theme="onedark"] {
+  color-scheme: dark;
+  --background: 220 13% 18%;
+  --paper: 220 13% 18%;
+  --cream: 220 13% 22%;
+  --sand: 220 11% 26%;
+  --line: 220 9% 33%;
+  --line-strong: 207 82% 66%;
+  --ink: 220 14% 71%;
+  --ink-soft: 220 12% 76%;
+  --muted: 220 9% 58%;
+  --muted-foreground: 220 9% 58%;
+  --forest: 207 82% 66%;
+  --forest-deep: 207 85% 72%;
+  --moss: 220 9% 46%;
+  --lime: 95 38% 61%;
+  --lime-soft: 220 12% 26%;
+  --mint: 220 12% 23%;
+  --sage: 220 8% 60%;
+  --warn: 39 78% 62%;
+  --warn-soft: 39 25% 24%;
+  --danger: 355 65% 62%;
+  --danger-soft: 355 25% 25%;
+  --popover: 220 13% 21%;
+  --popover-foreground: 220 14% 80%;
+  --card: 220 13% 21%;
+  --card-foreground: 220 14% 80%;
+  --border: 220 9% 30%;
+  --input: 220 9% 30%;
+  --ring: 207 82% 66%;
+  --primary: 207 82% 66%;
+  --primary-foreground: 220 13% 15%;
+  --secondary: 220 11% 26%;
+  --secondary-foreground: 220 14% 80%;
+  --accent: 220 12% 24%;
+  --accent-foreground: 95 38% 65%;
+  --sidebar: 220 15% 13%;
+  --sidebar-deep: 220 16% 10%;
+  --sidebar-line: 220 9% 26%;
+  --sidebar-ink: 220 14% 82%;
+  --sidebar-muted: 220 9% 58%;
+  --sidebar-accent: 95 38% 61%;
+}
+
+/* --------------------------------------------------------------- هک‌های ظاهری */
+body {
+  font-feature-settings: "ss01";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.num {
+  font-feature-settings: "tnum";
+}
+
+/* اسکرول‌بار نازک هماهنگ با تم */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--line-strong) / 0.55) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: hsl(var(--line-strong) / 0.5);
+  border-radius: 8px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* فوکوس دیدنی مطابق قاعدهٔ دسترس‌پذیری */
+:focus-visible {
+  outline: 2px solid hsl(var(--ring) / 0.65);
+  outline-offset: 2px;
+}
