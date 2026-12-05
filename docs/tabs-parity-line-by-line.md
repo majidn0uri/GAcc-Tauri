@@ -313,3 +313,113 @@ swipe left    26 → 148  OK (کشیدن لمسی روی خودِ تب‌ها)
 swipe down    148 → 148 OK (رد شد)
 page errors   []
 ```
+
+---
+
+## ۱۵. دور پنجم — سه نقص هندسی که فقط با اندازه‌گیری پیدا شد
+
+بازبینی اسکرین‌شات ۱۲۸۰×۸۰۰ (DPR 2) روی سرور توسعهٔ ۵۱۷۳ سه نقص داد که
+هیچ‌کدام در تست‌های قبلی (که فقط رفتار را می‌سنجیدند) دیده نشده بود.
+
+### ۱۵.۱ رنگ نامعتبر ← قاب‌ها بی‌صدا ناپدید شده بودند
+
+`themes.css` توکن‌ها را **سه‌گانهٔ HSL خام** نگه می‌دارد:
+
+```css
+--line-strong: 142.5 10.5% 55.3%;   /* نه یک رنگ کامل */
+```
+
+پس `border: 3px solid var(--line-strong)` یک مقدار **نامعتبر** است و مرورگر
+طبق قاعدهٔ CSS **کل shorthand** را دور می‌ریزد — نه فقط رنگ را. نتیجه:
+
+```
+style="border: 3px solid var(--line-strong)"   ← نوشته شده
+computed borderTopWidth: 0px                    ← اعمال نشده
+computed borderTopStyle: none
+```
+
+قاب ۳px کارت Z0 و قاب `BorderThickness="3,3,3,0"` تب فعال، از ابتدا هیچ‌وقت
+رسم نشده بودند. چهار نقطهٔ خطا:
+
+| فایل | خط |
+|---|---|
+| `form-shell-page.tsx` | قاب کارت Z0 |
+| `tab-strip.tsx` | `borderTop` / `borderInlineStart` / `borderInlineEnd` تب فعال |
+
+اصلاح: `hsl(var(--line-strong))`. حالا:
+
+```
+borderTopStyle  solid
+borderTopWidth  3px
+cardTop − headerTop  45.5   ✅ CardTop
+tabToCard            3.5    ✅ CardTop − (TabRowTop + TabHeight)
+```
+
+### ۱۵.۲ `gap` به‌جای ستون‌های گرید ← برچسب تب کوتاه شده بود
+
+XAML در `FormPageTabButton.xaml` گرید `13 / 5 / ستاره / 5 / 15` دارد؛ این
+پنج ستون **بدون gap** چیده می‌شوند. پورت من `gap: 5` داشت، یعنی سه فاصلهٔ
+۵px به‌جای دو ستون ۵px — ۵px اضافه که مستقیم از ستون ستاره (متن) کم می‌شد:
+
+```
+chrome ثابت من:  3+3 قاب + 11+5 padding + 13 آیکن + 15 کلوز + 3×5 gap = 60
+chrome XAML:     3+3 قاب + 11+5 padding + 13 آیکن + 15 کلوز + 2×5 ستون = 55
+textIntrinsic = 29.61px   →   فضای موجود 26px   →   «فر…»
+```
+
+اصلاح: `gap: 0` و یک `<span width:5>` برای ستون دوم. نتیجه:
+
+```
+children: 15 کلوز · 5 · 36 متن · 5 · 13 آیکن
+labelW 36 ≥ textIntrinsic 29.61   scrollOverflow: false
+```
+
+### ۱۵.۳ ارتفاع خودارجاع کارت
+
+`zoneH` ارتفاع **کل ستون** (سرصفحه + کارت) بود و از همان برای ارتفاع کارت
+استفاده می‌شد: `height = zoneH − cardTop`. این حلقهٔ خودارجاع است — هر
+رندر کارت را بلندتر می‌کند و ResizeObserver دوباره مقدار تازه می‌دهد.
+
+در WPF این حلقه وجود ندارد چون `CardPresenter` روی یک **Canvas با ارتفاع
+قطعی** می‌نشیند؛ `ActualHeight` میزبان از فرزندانش مشتق نمی‌شود. معادل
+درست در CSS «باقی‌ماندهٔ ستون» است، نه محاسبهٔ آن:
+
+```css
+flex: 1 1 0%;   min-height: 0;
+```
+
+این همان چیزی است که flexbox برای این کار دارد. `zoneRef`/`zoneH`/
+`ResizeObserver` حذف شدند. اندازه‌گیری: `cardH 618.5`،
+`cardBottom 744`، `cardToViewportBottom 56` — پایدار و بدون رشد.
+
+### ۱۵.۴ سرصفحه
+
+`minHeight: 48.5` روی والد سرصفحه به **۴۹** گرد می‌شد (سرصفحه ارتفاع طبیعی
+داشت). با `minHeight` مرورگر اجازهٔ گرد کردن به بالا را دارد. اصلاح:
+
+```tsx
+className="relative flex-none"
+style={{ height: TAB_METRICS.headerHeight }}
+```
+
+`minHeight` حذف شد و `flex-none` جلوی رشد را می‌گیرد. اندازه‌گیری:
+`headerH 48.5` دقیق.
+
+نکته: `getBoundingClientRect` همان ۴۸.۵ را گزارش می‌کند؛ آن ۴۹ در ابزار
+قبلی از `Math.round` می‌آمد، نه از چیدمان. تفاوت اصلی این بود که با
+`minHeight` ارتفاع می‌توانست به ۴۹ برسد، ولی با `height` قفل است.
+
+### ۱۵.۵ گیت
+
+`tools/check-tabs-parity.mjs` سه assert جدید گرفت:
+
+```
+ok    CardPresenter takes the column remainder (flex:1, no self-reference)
+ok    colour tokens wrapped in hsl() (raw HSL triple)
+ok    tab grid uses spacer columns, not flex gap
+```
+
+assert قبلی (`zoneH - TAB_METRICS.cardTop`) به **امضای یک عبارت** وابسته بود
+و همین باعث شده بود باگ خودارجاع را «درست» بشمارد. جایگزینش قرارداد را
+می‌سنجد: کارت `flex` باقی‌مانده است، `minHeight:0` دارد، حاشیهٔ منفی درست
+است، و هیچ `zoneH` در فایل نیست.

@@ -750,7 +750,10 @@ export function TabStrip({ tabs, activeCode, section, onSelect, onClose, onHeigh
               direction: "rtl", // محتوای تب RTL می‌شود، سطح LTR می‌ماند
               paddingInlineStart: 11,
               paddingInlineEnd: 5,
-              gap: 5,
+              // گرید XAML: 13 / 5 / * / 5 / 15 — فاصله‌ها **ستون**‌اند، نه gap.
+              // با gap:5 سه فاصله (۱۵px) می‌شد و ۵px اضافه از متن می‌خورد؛
+              // اندازه‌گیری: متن ۲۹.۶px در ۲۶px جا نمی‌شد → «فر…».
+              gap: 0,
               fontSize: 11.5,
               lineHeight: 1,
               fontWeight: active ? 700 : 400,
@@ -763,9 +766,9 @@ export function TabStrip({ tabs, activeCode, section, onSelect, onClose, onHeigh
               background: active ? "hsl(var(--mint))" : hov ? "hsl(var(--sand))" : "transparent",
               color: active ? "hsl(var(--forest-deep))" : hov ? "hsl(var(--ink))" : "hsl(var(--muted))",
               // Face: BorderThickness 3,3,3,0 با LineStrong
-              borderTop: active ? `${M.border}px solid var(--line-strong)` : "none",
-              borderInlineStart: active ? `${M.border}px solid var(--line-strong)` : "none",
-              borderInlineEnd: active ? `${M.border}px solid var(--line-strong)` : "none",
+              borderTop: active ? `${M.border}px solid hsl(var(--line-strong))` : "none",
+              borderInlineStart: active ? `${M.border}px solid hsl(var(--line-strong))` : "none",
+              borderInlineEnd: active ? `${M.border}px solid hsl(var(--line-strong))` : "none",
               borderBottom: active ? `${M.border}px solid hsl(var(--mint))` : "none",
               marginBottom: active ? -M.border : 0
             }}
@@ -785,6 +788,8 @@ export function TabStrip({ tabs, activeCode, section, onSelect, onClose, onHeigh
               }}
             />
             <TabGlyph opacity={glyph} />
+            {/* ستون ۵px بین آیکن و متن — گرید XAML: 13، 5، ستاره، 5، 15 */}
+            <span aria-hidden="true" style={{ width: 5, flex: "none" }} />
             <span
               style={{
                 flex: 1,

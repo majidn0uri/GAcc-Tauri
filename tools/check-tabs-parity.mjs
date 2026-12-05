@@ -181,10 +181,38 @@ console.log("\n── native-contract ports ──");
     console.log(`${ok ? "ok  " : "FAIL"}  ${label}`);
   }
 
+  // `ApplyLayout`: CardPresenter.Height = ActualHeight − CardTop. آن‌جا میزبان یک
+  // Canvas با ارتفاع قطعی است. در CSS همان «باقی‌ماندهٔ ستون» با flex:1 + minHeight:0
+  // ساخته می‌شود؛ محاسبهٔ ارتفاع از ارتفاع همان ستون حلقهٔ خودارجاع می‌سازد،
+  // پس قرارداد با **معنا** سنجیده می‌شود، نه با امضای یک عبارت.
   const shellSrc = read(path.join(ROOT, "web/src/features/budget/form-shell-page.tsx"));
-  const cardOk = /zoneH - TAB_METRICS\.cardTop/.test(shellSrc);
+  const cardOk =
+    /flex:\s*"1 1 0%"/.test(shellSrc) &&
+    /minHeight:\s*0/.test(shellSrc) &&
+    /marginTop:\s*-\(TAB_METRICS\.headerHeight - TAB_METRICS\.cardTop\)/.test(shellSrc) &&
+    !/zoneH/.test(shellSrc);
   if (!cardOk) fail++;
-  console.log(`${cardOk ? "ok  " : "FAIL"}  CardPresenter.Height = zoneH - CardTop`);
+  console.log(`${cardOk ? "ok  " : "FAIL"}  CardPresenter takes the column remainder (flex:1, no self-reference)`);
+
+  // توکن‌های رنگ در themes.css سه‌گانهٔ HSL خام‌اند (`142.5 10.5% 55.3%`)، پس
+  // `var(--line-strong)` به‌تنهایی رنگ نامعتبر است و مرورگر **کل shorthand** را
+  // دور می‌ریزد — قاب‌ها بی‌صدا ناپدید می‌شوند. همه‌جا باید hsl(var(--…)) باشد.
+  const rawVar = [];
+  for (const f of ["web/src/components/layout/tab-strip.tsx", "web/src/features/budget/form-shell-page.tsx"]) {
+    const src = read(path.join(ROOT, f));
+    const m = src.match(/solid var\(--line[^)]*\)/g);
+    if (m) rawVar.push(`${f}: ${m.join(", ")}`);
+  }
+  const hslOk = rawVar.length === 0;
+  if (!hslOk) fail++;
+  console.log(`${hslOk ? "ok  " : "FAIL"}  colour tokens wrapped in hsl() (raw HSL triple)`);
+  for (const r of rawVar) console.log(`        ${r}`);
+
+  // گرید تب: 13 / 5 / * / 5 / 15 بدون gap. اگر gap اضافه شود، ۵px از متن
+  // خورده می‌شود و برچسب کوتاه («فر…») می‌شود.
+  const tabGapOk = /gap:\s*0,[\s\S]{0,120}fontSize: 11\.5/.test(stripSrc);
+  if (!tabGapOk) fail++;
+  console.log(`${tabGapOk ? "ok  " : "FAIL"}  tab grid uses spacer columns, not flex gap`);
 }
 
 console.log(`\n${fail === 0 ? "[tabs] OK — constants, rail math and native-contract ports all match .NET" : `[tabs] FAIL — ${fail} mismatch(es)`}`);

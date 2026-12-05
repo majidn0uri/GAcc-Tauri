@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import * as Tabs from "@radix-ui/react-tabs";
 import {
@@ -33,19 +33,6 @@ export function FormShellPage() {
   const { code } = useParams();
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
-
-  const zoneRef = useRef<HTMLDivElement>(null);
-  const [zoneH, setZoneH] = useState(0);
-
-  useEffect(() => {
-    const el = zoneRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([entry]) => {
-      setZoneH(entry.contentRect.height);
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
 
   const form = getForm(code);
   const rows = useMemo(() => demoRows(form), [form]);
@@ -93,11 +80,15 @@ export function FormShellPage() {
           `top: 45.5` می‌نشیند و تب فعال با گردن به لبهٔ بالای آن دوخته می‌شود.
           ارتفاع سرصفحه = ScrollRow(12) + RowGap(6) + TabRow(30.5) = 48.5 */}
       <div
-        ref={zoneRef}
         className="relative flex min-h-0 min-w-0 flex-1 flex-col"
         style={{ margin: "14px 10px 12px" }}
       >
-        <div className="relative" style={{ minHeight: TAB_METRICS.headerHeight }}>
+        {/* ردیف سرصفحه — فقط ۴۸.۵px، جدا از کارت. بدون این wrapper، TabStrip
+            به‌عنوان flex item جمع می‌شد. */}
+        <div
+          className="relative flex-none"
+          style={{ height: TAB_METRICS.headerHeight }}
+        >
           <TabStrip
             tabs={tabs}
             activeCode={form.code}
@@ -111,14 +102,19 @@ export function FormShellPage() {
         <div
           className="flex min-h-0 flex-1 flex-col overflow-hidden bg-paper"
           style={{
-            border: `${TAB_METRICS.border}px solid var(--line-strong)`,
+            border: `${TAB_METRICS.border}px solid hsl(var(--line-strong))`,
             borderRadius: TAB_METRICS.cardCornerRadius,
             marginTop: -(TAB_METRICS.headerHeight - TAB_METRICS.cardTop),
             // CardPresenter.Height = max(0, ActualHeight − CardTop)
             // flex-1 در بیشتر حالت‌ها همان است، ولی اگر والد overflow داشته
             // باشد جمع می‌شود؛ ارتفاع صریح همان قرارداد XAML را برقرار می‌کند.
-            height: zoneH > 0 ? Math.max(0, zoneH - TAB_METRICS.cardTop) : undefined,
-            flex: zoneH > 0 ? "none" : "1 1 0%",
+            // CardPresenter.Height = ActualHeight − CardTop در WPF، ولی آن‌جا
+            // میزبان یک Canvas با ارتفاع **قطعی** است. این‌جا ستون با flex
+            // ارتفاع می‌گیرد؛ اگر ارتفاع کارت را از ارتفاع همان ستون حساب
+            // کنیم حلقهٔ خودارجاع می‌شود و کارت هر رندر بلندتر می‌شود.
+            // flex:1 + minHeight:0 همان «باقی‌ماندهٔ ستون» را می‌دهد، بدون حلقه.
+            flex: "1 1 0%",
+            minHeight: 0,
             position: "relative",
             zIndex: TAB_METRICS.cardLayer
           }}
