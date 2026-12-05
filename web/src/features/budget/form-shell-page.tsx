@@ -13,6 +13,7 @@ import { demoRows, statusLabel } from "@/data/demo";
 import { useUI } from "@/stores/ui-store";
 import { cn } from "@/lib/utils";
 import { toPersianDigits } from "@/lib/persian";
+import { TabStrip } from "@/components/layout/tab-strip";
 
 const TAB_ICONS = {
   fields: FileText,
@@ -75,59 +76,42 @@ export function FormShellPage() {
       {/* workaround: پوستهٔ بیرونی باید فقط ستون باشد، کارت خودش ارتفاع را پر کند */}
 
       {/* --------------------------------------------------- زون تب (tabzone)
-          عیناً ساختار نسخهٔ اصلی: یک کارت گرد ۱۸px که تب‌های بخش را در بالا
-          دارد و کارت Z0 داخلش نشسته. margin: 14px 10px 12px · padding: 6px
-          · background cream · border 1px line · radius 18px */}
+          بازسازی `FormTabsHost`: نوار تب **بیرون** کارت است و تب فعال با
+          گردن به لبهٔ بالای کارت دوخته می‌شود. قبلاً همه‌چیز داخل یک کارت
+          ۱۸px با ریل قرصی بود که اصلاً شبیه دسکتاپ نبود. */}
       <div
-        className="relative flex min-h-0 min-w-0 flex-1 flex-col border border-line bg-cream"
-        style={{ margin: "14px 10px 12px", padding: 6, borderRadius: 18 }}
+        className="relative flex min-h-0 min-w-0 flex-1 flex-col"
+        style={{ margin: "14px 10px 12px" }}
       >
-          {/* ردیف تب‌های باز — قرص (pill) با چرخ‌های ۲۷px داخل ریل ۳۳px */}
-          <div
-            className="mb-1 flex h-[33px] w-max max-w-[calc(100%-16px)] flex-none items-center gap-[3px] self-start overflow-x-auto rounded-full border border-line bg-sand"
-            style={{ margin: "0 2px 6px", padding: 3 }}
-            role="tablist"
-            aria-label="فرم‌های باز"
-          >
-            {tabs.length === 0 && (
-              <span className="px-2 text-2xs text-muted">تبی باز نیست — از سایدبار یک فرم انتخاب کنید.</span>
-            )}
-            {tabs.map((tab) => {
-              const active = tab.code === form.code;
-              return (
-                <div
-                  key={tab.code}
-                  role="tab"
-                  tabIndex={0}
-                  aria-selected={active}
-                  onClick={() => goTab(tab.code)}
-                  onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && goTab(tab.code)}
-                  className={cn(
-                    "group flex h-[27px] flex-none cursor-pointer select-none items-center gap-1.5 rounded-full px-[11px] text-2xs transition-colors",
-                    active
-                      ? "bg-cream font-bold text-forest shadow-rest"
-                      : "text-muted hover:bg-cream/60 hover:text-ink"
-                  )}
-                >
-                  <FileText className="h-3 w-3" />
-                  <span className="max-w-32 truncate">{tab.label}</span>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      close(tab.code);
-                    }}
-                    aria-label={`بستن ${tab.label}`}
-                    className="grid h-4 w-4 place-items-center rounded text-muted/70 hover:bg-danger-soft hover:text-danger"
-                  >
-                    ×
-                  </button>
-                </div>
-              );
-            })}
-          </div>
+        <TabStrip
+          tabs={tabs}
+          activeCode={form.code}
+          onSelect={goTab}
+          onClose={close}
+          colors={{
+            tabActive: "hsl(var(--mint))",
+            tabIdle: "hsl(var(--muted))",
+            line: "hsl(var(--line-strong))"
+          }}
+        />
 
-          {/* نوار گردش — داخل همان کارت، با خط جداکنندهٔ بالا */}
-          <div className="mb-1 flex min-h-6 flex-wrap items-center gap-[10px] border-b border-line bg-paper px-2 py-1 text-2xs">
+        {/* کارت Z0 — قاب ۳px با LineStrong، شعاع ۱۴، از زیر نوار تب شروع می‌شود */}
+        <div
+          className="flex min-h-0 flex-1 flex-col overflow-hidden bg-paper"
+          style={{
+            border: "3px solid var(--line-strong)",
+            borderRadius: 14,
+            // تب فعال با marginBottom:-3 روی قاب کارت می‌نشیند
+            position: "relative",
+            zIndex: 0
+          }}
+        >
+          {/* سرِ Z0 = نوار گردش (در XAML: Border Mint، MinHeight 26، Padding 10,0) */}
+          {/* سرِ Z0: نوار گردش — Mint، ۲۶px، گوشهٔ بالا ۱۴ (XAML: CornerRadius 13,13,0,0) */}
+          <div
+            className="relative flex flex-none flex-wrap items-center gap-[10px] border-b border-line bg-mint px-2.5 text-2xs"
+            style={{ minHeight: 26, borderRadius: "11px 11px 0 0", zIndex: 3 }}
+          >
             <span className="text-muted">گردش:</span>
             {form.flow.map((step, i) => (
               <span key={step.title} className="flex items-center gap-1.5">
@@ -154,39 +138,58 @@ export function FormShellPage() {
             </a>
           </div>
 
-          {/* بدنهٔ تب‌ها */}
-          {/* کارت Z0 — قاب ۳px با خط قوی، داخل زون تب */}
+          {/* بدنهٔ تب‌ها — Tabs.Root بدون قاب خودش، چون قاب Z0 را والدش کشیده است */}
           <Tabs.Root
             value={activeTab}
             onValueChange={selectTab}
             className="flex min-h-0 flex-1 flex-col overflow-hidden bg-cream"
-            style={{ border: "3px solid var(--line-strong)", borderRadius: 12 }}
           >
-            <Tabs.List
-              className="flex flex-none items-center gap-0.5 overflow-x-auto border-b border-line bg-cream px-2 pt-1"
-              aria-label="تب‌های فرم"
+            {/* تب‌های درونی Z0 — کارت مستقل Cream، ردیف ۳۹px، ریل قرصی ۳۳px داخلش.
+                XAML: Border Cream/Line r14 → Grid RowDefinition 39 → Border Sand r16.5
+                      h33 p3 → ItemsControl → TabButton h27 r13.5 fs11.5 padding 11,0
+                این همان الگوی «قرص درون ریل» است و با تب مرورگری بالای صفحه
+                اشتباه نمی‌شود: آن‌ها تب صفحه‌اند، این‌ها تب زون. */}
+            <div
+              className="flex flex-none items-start border border-line bg-cream px-2"
+              style={{ height: 39, borderRadius: 14, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }}
             >
-              {form.tabs.map((tab) => {
-                const Icon = TAB_ICONS[tab.key as keyof typeof TAB_ICONS] ?? FileText;
-                return (
-                  <Tabs.Trigger
-                    key={tab.key}
-                    value={tab.key}
-                    className={cn(
-                      "relative flex h-8 flex-none items-center gap-1.5 rounded-t-lg border border-b-0 px-2.5 text-xs transition-colors",
-                      "text-muted hover:text-ink",
-                      "data-[state=active]:border-line data-[state=active]:bg-paper data-[state=active]:font-bold data-[state=active]:text-forest",
-                      "data-[state=inactive]:border-transparent"
-                    )}
-                  >
-                    <Icon className="h-3.5 w-3.5" />
-                    {tab.label}
-                    {tab.pinned && <span className="h-1 w-1 rounded-full bg-forest" title="سنجاق‌شده" />}
-                    {tab.badge && <span className="rounded bg-sand/80 px-1 text-2xs text-muted">{tab.badge}</span>}
-                  </Tabs.Trigger>
-                );
-              })}
-            </Tabs.List>
+              <Tabs.List
+                className="flex h-[33px] w-max max-w-full items-center overflow-x-auto rounded-full border border-line bg-sand"
+                style={{ marginTop: 4, padding: 3, gap: 3, scrollbarWidth: "none" }}
+                aria-label="تب‌های فرم"
+              >
+                {form.tabs.map((tab) => {
+                  const Icon = TAB_ICONS[tab.key as keyof typeof TAB_ICONS] ?? FileText;
+                  return (
+                    <Tabs.Trigger
+                      key={tab.key}
+                      value={tab.key}
+                      className={cn(
+                        "flex h-[27px] flex-none items-center rounded-full transition-colors",
+                        "text-muted hover:bg-mint hover:text-ink-soft",
+                        "data-[state=active]:bg-cream data-[state=active]:font-bold data-[state=active]:text-forest",
+                        "data-[state=active]:shadow-[0_1px_2px_rgba(16,24,40,.06),inset_0_0_0_1px_color-mix(in_srgb,var(--forest)_18%,transparent)]"
+                      )}
+                      style={{ padding: "0 11px", gap: 6, fontSize: 11.5, lineHeight: 1 }}
+                    >
+                      <Icon style={{ width: 13, height: 13 }} className="flex-none opacity-70" />
+                      <span className="whitespace-nowrap">{tab.label}</span>
+                      {tab.pinned && (
+                        <span className="h-1 w-1 flex-none rounded-full bg-moss" title="سنجاق‌شده" />
+                      )}
+                      {tab.badge && (
+                        <span
+                          className="flex-none rounded-full bg-cream px-[5px] text-muted"
+                          style={{ fontSize: 10, lineHeight: 1.5 }}
+                        >
+                          {tab.badge}
+                        </span>
+                      )}
+                    </Tabs.Trigger>
+                  );
+                })}
+              </Tabs.List>
+            </div>
 
             {/* `.zshell` نسخهٔ اصلی: خودش اسکرول‌کننده نیست، فقط قاب است و
                 `Tabs.Content` داخلش ارتفاع کامل می‌گیرد تا `flex:1` زون گرید معنا داشته باشد. */}
@@ -378,6 +381,7 @@ export function FormShellPage() {
               </a>
             </div>
           </Tabs.Root>
+        </div>
       </div>
     </div>
   );

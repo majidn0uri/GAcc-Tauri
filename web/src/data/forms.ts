@@ -304,7 +304,7 @@ const SEEDS: FormSeed[] = [
   },
   {
     code: "ACC-CLS-01",
-    title: "فرم 1",
+    title: "فرم 3",
     section: "حسابداری",
     status: "در گردش",
     documentTitle: "سند پشتیبان عملیات پایان دوره و سند افتتاح",
@@ -337,7 +337,7 @@ const SEEDS: FormSeed[] = [
   },
   {
     code: "ACC-CLS-02",
-    title: "فرم 2",
+    title: "فرم 4",
     section: "حسابداری",
     status: "در گردش",
     documentTitle: "سند پشتیبان سند اختتامیه",
