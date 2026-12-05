@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================================
-rem  GAcc 2 | run-pc.bat   v2026-12-04.15
+rem  GAcc 2 | run-pc.bat   v2026-12-04.16
 rem  Builds and runs the WINDOWS app (Tauri 2 + Rust core).
 rem  Missing prerequisites are installed AUTOMATICALLY with winget:
 rem    Node.js LTS, Rustup (cargo), VS 2026/2022 C++ toolset, WebView2 Runtime
@@ -16,7 +16,7 @@ rem
 rem  every step is also written to run-pc.log next to this file,
 rem  so even a window that flashes shut leaves evidence behind.
 rem ============================================================================
-set "BATVER=2026-12-04.15"
+set "BATVER=2026-12-04.16"
 set "LOG=%~dp0run-pc.log"
 set "HERE=%~dp0"
 set "ARGS=%*"
@@ -119,18 +119,24 @@ echo [2/6] Node.js %NODEVER%  -  %RUSTVER%  -  %CARGOVER%
 >"%LOG%" echo [2/6] node=%NODEVER% rust=[%RUSTVER%] cargo=[%CARGOVER%]
 
 rem ---------- 3) install JS dependencies when needed ----------
+rem A node_modules folder can exist and still be incomplete (interrupted
+rem install). Check the tools the build actually needs, not just the folder.
 if defined FORCE_INSTALL goto :npm_install
 if not exist "%ROOT%\node_modules" goto :npm_install
+if not exist "%ROOT%\node_modules\.bin\tsc.cmd" goto :npm_install
+if not exist "%ROOT%\node_modules\vite\bin\vite.js" goto :npm_install
 echo [3/6] Dependencies present ^(use --install to refresh^)
->>"%LOG%" echo [3/6] node_modules present
+>>"%LOG%" echo [3/6] node_modules present with tsc and vite
 goto :after_install
 
 :npm_install
-echo [3/6] npm install ...
+echo [3/6] npm install ... ^(first run or incomplete node_modules^)
 >>"%LOG%" echo [3/6] npm install
 call npm install --no-audit --no-fund
 if errorlevel 1 goto :e_fail
-goto :after_install
+if not exist "%ROOT%\node_modules\.bin\tsc.cmd" goto :e_nodeps
+if not exist "%ROOT%\node_modules\vite\bin\vite.js" goto :e_nodeps
+>>"%LOG%" echo [3/6] npm install OK - tsc and vite present
 
 :after_install
 
@@ -230,6 +236,23 @@ echo     Put this file next to the "package.json" of the repository.
 echo     Current folder: "%HERE%"
 >>"%LOG%" echo ERROR package.json not found in "%HERE%"
 goto :stop
+
+rem ---------- error: npm ran but the build tools are missing ----------
+:e_nodeps
+echo.
+echo [X] npm finished but the build tools are still missing:
+echo        %ROOT%\node_modules\.bin\tsc.cmd
+echo     Try a clean reinstall:
+echo        cd /d "%ROOT%"
+echo        rmdir /s /q node_modules
+echo        del /q package-lock.json
+echo        npm install
+echo     npm only uses the Windows proxy setting; if yours is custom:
+echo        npm config set proxy http://127.0.0.1:PORT
+echo        npm config set https-proxy http://127.0.0.1:PORT
+>>"%LOG%" echo ERROR node_modules incomplete - tsc or vite missing
+goto :stop
+
 
 :e_stale
 echo.
