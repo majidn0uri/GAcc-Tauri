@@ -26,9 +26,14 @@ serde_json = "1"
 rusqlite = { version = "0.32", features = ["bundled"] }
 gacc-core = { path = "../core" }
 
+# Release profile tuned for a desktop app that must build on ordinary machines.
+# "lto = true" + "codegen-units = 1" produces the smallest binary but needs
+# several GB of RAM and can be SIGKILLed on 8 GB laptops (verified: the build
+# dies inside rustc on the gtk crate). "thin" LTO gets most of the size win
+# with a fraction of the memory, and 4 codegen units keep parallelism.
 [profile.release]
-codegen-units = 1
-lto = true
+codegen-units = 4
+lto = "thin"
 opt-level = "s"
 strip = true
 panic = "abort"

@@ -53,6 +53,7 @@ npm run tauri:build    # نصب‌کنندهٔ NSIS/MSI
 | `run-web.sh` | همان run-web برای لینوکس/مک | `--check` · `--install` · `--build` · `--port=N` · `--no-open` |
 | `run-pc-debug.bat` | **اگر run-pc فوری بسته شد**: اجرای گام‌به‌گام با pause بعد از هر مرحله + لاگ `run-pc-debug.log` | — |
 | `cargo-net.bat` | **اگر `cargo test` با `[35] SSL connect error` شکست خورد**: پروکسی ویندوز یا متغیر `HTTPS_PROXY` را می‌خواند، `~/.cargo/config.toml` را با `[http] proxy` و در صورت نیاز آیینهٔ `rsproxy.cn` می‌نویسد، کش ایندکس خراب را پاک می‌کند و با `cargo fetch` صحتش را ثابت می‌کند. لاگ: `cargo-net.log` | `/auto` (بدون pause) |
+| `build-app.bat` | **اپ مستقل ویندوزی بساز** — بدون پنجرهٔ CMD و بدون Vite. `npm run tauri:build` + جمع‌آوری خروجی در `src-tauri\target\release\bundle\` | `--portable` (کپی `GAcc.exe` به `dist-app\`) · `--open` |
 | `VERSION` | **منبع واحد نسخهٔ اسکریپت‌ها** — همهٔ `.bat` ها و `run-web.sh` نسخهٔ خود را از این فایل می‌گیرند. | — |
 | `tools/sync-versions.py` | نسخه‌ها را همگام می‌کند: `--check` (فقط بررسی، exit 1 در اختلاف) · `--bump` (نسخهٔ جدید تاریخ‌دار) · بدون سوییچ (بازنویسی) | `--check` · `--bump` |
 | `tools/check-bat-files.py` | بررسی سالم‌بودن `.bat` ها: CRLF، ASCII، وجود label برای هر `goto`، تکراری‌نبودن label، وجود `BATVER` | — |
@@ -63,6 +64,9 @@ npm run tauri:build    # نصب‌کنندهٔ NSIS/MSI
 
 > **پروکسی سیستم ویندوز:** اگر مرورگر سایت‌ها را باز می‌کند ولی `curl` / `rustup` / `cargo` تایم‌اوت می‌دهند، پروکسی سیستم (مثلاً `127.0.0.1:10808`) فعال است اما ابزارهای خط فرمان آن را نمی‌خوانند. `fix-rust.bat` خودش پروکسی را از رجیستری می‌خواند و در `~/.cargo/config.toml` مقدار `http.proxy` را می‌نویسد تا `cargo test` هم کار کند.
 >
+> **چرا `run-pc.bat` پنجرهٔ CMD را باز نگه می‌دارد؟** حالت **development** است: Vite روی `localhost:5173` سرو می‌کند و `cargo run` کنسول را می‌چسباند تا خطاها دیده شوند. طبیعی است.
+> برای اپ واقعی (بدون CMD) یک بار `build-app.bat` بزنید؛ خروجی یک `.exe` است که رابط وب **داخل خودش** جای گرفته و سروری لازم ندارد.
+
 > **نصب خودکار:** `run-pc.bat` و `run-web.bat` هر پیش‌نیاز جاافتاده را با winget **خودشان نصب می‌کنند** (نیازی به سوییچ نیست). برای جلوگیری از نصب خودکار از `--check` یا `--no-install` استفاده کنید.
 >
 > اگر چیزی تازه نصب شد (مخصوصاً Node یا Rust)، پنجرهٔ ترمینال را **ببندید و ترمینال تازه باز کنید** تا PATH به‌روز شود، سپس `run-pc.bat --check` را اجرا کنید.
