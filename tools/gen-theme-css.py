@@ -109,6 +109,15 @@ SIDEBAR = {
     "--theme-side-head-overlay": "--side-head-overlay",
     "--theme-side-tree-line": "--side-tree-line",
     "--theme-grid-alternate": "--grid-alternate",
+    # گرادیان پس‌زمینهٔ سایدبار (در اصل --theme-sidebar-0 → --theme-sidebar-1)
+    "--theme-sidebar-0": "--side-grad-0",
+    "--theme-sidebar-1": "--side-grad-1",
+    # آیتم جاری (گرادیان ۹۰ درجه)
+    "--theme-active-item-0": "--side-active-0",
+    "--theme-active-item-1": "--side-active-1",
+    # نشان/بج سایدبار
+    "--theme-side-badge-0": "--side-badge-0",
+    "--theme-side-badge-1": "--side-badge-1",
 }
 
 THEME_ORDER = [
@@ -167,9 +176,11 @@ def convert(vars_: dict[str, str], mapping: dict[str, str]) -> dict[str, str]:
             if t:
                 out[mapping[k]] = t
         elif k in mapping:
-            out[mapping[k]] = v  # مقادیری که قابل تبدیل نیستند: خام
+            out[mapping[k]] = v          # hex غیر‌قابل‌تبدیل (مثلاً آلفا دارد)
+        elif k.startswith("--color-"):
+            continue                     # --color-* نگاشت‌نشده را دور بریز
         elif k.startswith("--"):
-            out[k] = v          # --shadow-*, --radius-*, --theme-*
+            out[k] = v                   # --shadow-*, --radius-*, --theme-*
     return out
 
 
@@ -242,7 +253,7 @@ def build() -> str:
         colors = blk.get("colors") or {}
         # forest پالت صفحه‌اش = همان :root؛ هیچ رنگی بازنویسی نمی‌کند
         vals = with_aliases(convert(colors, COLORS)) if colors else {}
-        # --theme-side-* ها را به --sidebar-* نگاشت کن
+        # --theme-side-* ها را به --side-* نگاشت کن (فقط همین‌ها، نه رنگ‌های صفحه)
         side_tokens = convert(colors, SIDEBAR)
         vals.update(side_tokens)
 
@@ -251,14 +262,63 @@ def build() -> str:
         out.append("")
 
         # ---------- پالت مستقل سایدبار (cascade مثل .f-side اصلی)
+        # در نسخهٔ اصلی، :is(...) .f-side رنگ‌های --color-* را بازتعریف می‌کند؛
+        # من همان کار را در قالب --side-* انجام می‌دهم تا Tailwind مستقیم بخواند.
         side = blk.get("side") or {}
-        if side:
-            sv = convert(side, COLORS)
-            sv = with_aliases(sv)
-            # رنگ‌های --theme-side-* همان تم را هم داخل .f-side بگذار
-            sv.update({k: v for k, v in side_tokens.items()})
+        sv = with_aliases(convert(side, COLORS)) if side else {}
+        if sv or side_tokens:
+            # نگاشت رنگ‌های خودِ سایدبار (نه رنگ‌های صفحه)
+
+            # اگر تم --theme-side-* دارد، اولویت دارد؛ وگرنه از sv مشتق کن
+            tokens = dict(side_tokens) if side_tokens else {}
+            # فقط توکن‌های --side-* واقعی مهم‌اند; shadow/radius را نادیده بگیر
+            if not any(k.startswith("--side-") for k in tokens):
+                def g(k):
+                    return sv.get(k)
+                tokens = {
+                    "--side-paper": g("--paper"),
+                    "--side-cream": g("--cream"),
+                    "--side-mint": g("--mint"),
+                    "--side-line": g("--line"),
+                    "--side-border": g("--line"),
+                    "--side-ink": g("--ink"),
+                    "--side-ink-soft": g("--ink-soft"),
+                    "--side-muted": g("--muted"),
+                    "--side-accent": g("--forest"),
+                    "--side-accent-deep": g("--forest-deep"),
+                    "--side-sage": g("--sage"),
+                    "--side-moss": g("--moss"),
+                    "--side-hover": g("--mint"),
+                    "--side-lime-soft": g("--lime-soft"),
+                    "--side-foot": g("--paper"),
+                    "--side-caret": g("--muted"),
+                    "--side-placeholder": g("--sage"),
+                    "--side-menu": g("--cream"),
+                    "--side-badge-ink": g("--paper"),
+                    "--side-track": g("--paper"),
+                    "--side-thumb": g("--sage"),
+                    "--side-thumb-hover": g("--forest"),
+                    "--side-scroll-arrow": g("--forest"),
+                    "--side-head-overlay": "#00000000",
+                    "--side-tree-line": g("--line"),
+                    "--side-grad-0": g("--cream"),
+                    "--side-grad-1": g("--paper"),
+                    "--side-active-0": g("--lime-soft"),
+                    "--side-active-1": g("--lime-soft"),
+                    "--side-badge-0": g("--forest"),
+                    "--side-badge-1": g("--forest-deep"),
+                }
+                tokens = {k: v for k, v in tokens.items() if v}
+
             out.append(f"/* {NAMES[key]} — سایدبار */")
-            out += block(f'html[data-theme="{key}"] .f-side', sv, dark=True)
+            out.append(f'html[data-theme="{key}"] .f-side {{')
+            out.append('  color-scheme: dark;')
+            for k, v in tokens.items():
+                if k.startswith(("--side-", "--tree-line")):
+                    out.append(f"  {k}: {v};")
+            if sv.get("--tree-line"):
+                out.append(f'  --tree-line: {sv["--tree-line"]};')
+            out.append("}")
             out.append("")
 
     # ---------- ریشه‌های ظاهری (اسکرول‌بار، فوکوس، فونت)

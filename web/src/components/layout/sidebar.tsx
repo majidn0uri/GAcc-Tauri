@@ -75,7 +75,7 @@ export function Sidebar({ section }: { section?: string }) {
   return (
     <aside
       className={cn(
-        "flex h-full flex-none flex-col border-l border-sidebar-line bg-sidebar text-sidebar-ink transition-[width] duration-200",
+        "f-side flex h-full flex-none flex-col border-l border-sidebar-line bg-sidebar text-sidebar-ink transition-[width] duration-200",
         railCollapsed ? "w-[54px]" : "w-[204px]"
       )}
       aria-label="سایدبار سامانه"
