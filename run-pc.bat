@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================================
-rem  GAcc 2 | run-pc.bat   v2026-12-05.12
+rem  GAcc 2 | run-pc.bat   v2026-12-05.13
 rem  Builds and runs the WINDOWS app (Tauri 2 + Rust core).
 rem  Missing prerequisites are installed AUTOMATICALLY with winget:
 rem    Node.js LTS, Rustup (cargo), VS 2026/2022 C++ toolset, WebView2 Runtime
@@ -23,7 +23,7 @@ rem
 rem  every step is also written to run-pc.log next to this file,
 rem  so even a window that flashes shut leaves evidence behind.
 rem ============================================================================
-set "BATVER=2026-12-05.12"
+set "BATVER=2026-12-05.13"
 set "LOG=%~dp0run-pc.log"
 set "HERE=%~dp0"
 set "ARGS=%*"
@@ -189,17 +189,43 @@ echo [4/6] Rust core: cargo test ...
 
 if exist "%ROOT%\core\Cargo.toml" (set "TESTDIR=%ROOT%\core") else (set "TESTDIR=%ROOT%\src-tauri")
 
-rem OFFLINE FIRST. Everything the build needs is already in the local cargo
-rem cache after one successful run, so `--offline` is enough and costs zero
-rem network. Only if it fails (a crate is genuinely missing, or Cargo.toml
-rem changed) do we fall back to the online path below.
+rem OFFLINE FIRST, but the offline probe must cover BOTH crates.
+rem `cargo test` only touches core/ - its dependency set is tiny. Step 6 runs
+rem `tauri dev`, which resolves the WHOLE Tauri tree (tauri-build,
+rem tauri-codegen, brotli, ...). A previously passing `cargo test --offline`
+rem therefore says nothing about whether `tauri dev` can build offline - that
+rem is exactly how `brotli v9.1.5` slipped through and broke step 6.
+rem
+rem So: probe BOTH crates offline - `cargo test --offline` for core/, and
+rem `cargo build --offline` for src-tauri/ (host target only).
 if defined ONLINE goto :cargo_online
 pushd "%TESTDIR%"
 call cargo test --offline --quiet
 set "TESTFAIL=%errorlevel%"
 popd
-if "%TESTFAIL%"=="0" goto :cargo_test_ok
->>"%LOG%" echo [4/6] cargo test --offline failed [%TESTFAIL%] - falling back to online
+if not "%TESTFAIL%"=="0" goto :offline_incomplete
+
+rem Second probe: can the DESKTOP crate build offline?
+rem
+rem NOT `cargo metadata` / `cargo fetch`. Both resolve EVERY target platform,
+rem so they demand crates that can never be used on Windows
+rem (`android_system_properties`, `windows-sys` for foreign targets, ...).
+rem With --offline they fail on ANY machine that only ever built for Windows,
+rem which made the old probe useless and forced the network every launch.
+rem
+rem `cargo build --offline` only resolves what THIS host actually needs, which
+rem is exactly the same set `tauri dev` will need a few seconds later.
+rem --quiet + a warm target dir keeps it near-instant when nothing changed.
+pushd "%ROOT%\src-tauri"
+call cargo build --offline --quiet
+set "DESKTOPFAIL=%errorlevel%"
+popd
+if not "%DESKTOPFAIL%"=="0" goto :offline_incomplete
+>>"%LOG%" echo [4/6] offline probes OK: core tests + desktop resolution
+goto :cargo_test_ok
+
+:offline_incomplete
+>>"%LOG%" echo [4/6] offline probe failed - desktop crate cache is incomplete
 echo       offline cache incomplete - switching to the network path ...
 :cargo_online
 

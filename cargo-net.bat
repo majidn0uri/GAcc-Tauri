@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================================
-rem  GAcc 2 | cargo-net.bat   v2026-12-05.12
+rem  GAcc 2 | cargo-net.bat   v2026-12-05.13
 rem  Makes cargo able to download crates on a restricted connection.
 rem
 rem  Symptom it fixes:
@@ -18,14 +18,14 @@ rem         [source.crates-io] -> rsproxy.cn sparse mirror   when crates.io
 rem           itself cannot be reached
 rem    3. deletes only the index cache entries that point at crates.io, so a
 rem       previous broken index cannot poison the next run
-rem    4. runs 'cargo fetch' to prove it, with a longer timeout
+rem    4. runs 'cargo build' to prove it (host target only), longer timeout
 rem
 rem  The previous config.toml is saved once as config.toml.gacc.bak.
 rem  Switches:  /auto   no pauses (used by run-pc.bat)
 rem  Log:       cargo-net.log
 rem ============================================================================
 setlocal DisableDelayedExpansion
-set "BATVER=2026-12-05.12"
+set "BATVER=2026-12-05.13"
 chcp 65001 >nul
 title GAcc 2 - cargo network fix
 set "HERE=%~dp0"
@@ -35,9 +35,12 @@ set "SYS_PROXY="
 set "PROXYEN="
 set "USE_MIRROR="
 set "AUTO="
+set "RESETLOCK="
 if /i "%~1"=="/auto" set "AUTO=1"
+if /i "%~1"=="--reset-lock" set "RESETLOCK=1"
+if /i "%~2"=="--reset-lock" set "RESETLOCK=1"
 >>"%LOG%" echo.
->>"%LOG%" echo ==== %DATE% %TIME% cargo-net v2026-12-05.12 start
+>>"%LOG%" echo ==== %DATE% %TIME% cargo-net v2026-12-05.13 start
 
 echo.
 echo  ============================================================
@@ -65,7 +68,18 @@ echo.
 echo [2/4] testing cargo's registry host ...
 set "DIRECT=000"
 set "VIA=000"
-for /f "delims=" %%c in ('curl -sS -4 --noproxy "*" -o nul -w "%%{http_code}" --connect-timeout 6 --max-time 12 "https://index.crates.io/config.json" 2^>nul') do set "DIRECT=%%c"
+rem Direct test: clear the proxy variables for this call instead of using
+rem --noproxy "*". Inside a `for /f` the quotes around the star get eaten and
+rem curl then fails with "option --proxy: expected a parameter", which used to
+rem make every machine look "blocked" (direct=000) and force the mirror.
+set "OLD_HTTP=%HTTP_PROXY%"
+set "OLD_HTTPS=%HTTPS_PROXY%"
+set "HTTP_PROXY="
+set "HTTPS_PROXY="
+set "ALL_PROXY="
+for /f "delims=" %%c in ('curl -sS -4 -o nul -w "%%{http_code}" --connect-timeout 6 --max-time 12 "https://index.crates.io/config.json" 2^>nul') do set "DIRECT=%%c"
+set "HTTP_PROXY=%OLD_HTTP%"
+set "HTTPS_PROXY=%OLD_HTTPS%"
 if not defined SYS_PROXY goto :registry_known
 for /f "delims=" %%c in ('curl -sS -4 -x "http://%SYS_PROXY%" -o nul -w "%%{http_code}" --connect-timeout 6 --max-time 12 "https://index.crates.io/config.json" 2^>nul') do set "VIA=%%c"
 :registry_known
@@ -73,9 +87,73 @@ echo       crates.io direct=%DIRECT%  via-proxy=%VIA%
 >>"%LOG%" echo [auto] crates.io direct=%DIRECT% proxy=%VIA%
 if "%DIRECT%"=="200" goto :no_mirror
 if "%VIA%"=="200" goto :proxy_only
-echo       crates.io is blocked even through the proxy - using rsproxy.cn
+
+rem Both probes failed. Two very different causes, and the message matters:
+rem
+rem  (a) the proxy is simply NOT RUNNING. v2rayN/Clash on 127.0.0.1 only
+rem      listens while the client is up. curl then returns 000 with no
+rem      connection at all - this is the common case, not censorship.
+rem  (b) the proxy is up but crates.io is genuinely blocked through it.
+rem
+rem Distinguish them by probing a host that is never filtered - if the proxy
+rem cannot even reach example.com it is down, not blocked.
+set "PROXYDEAD=0"
+if not defined SYS_PROXY goto :decided
+for /f "delims=" %%c in ('curl -sS -4 -x "http://%SYS_PROXY%" -o nul -w "%%{http_code}" --connect-timeout 5 --max-time 8 "https://www.example.com" 2^>nul') do set "PROXYANY=%%c"
+if not "%PROXYANY%"=="200" set "PROXYDEAD=1"
+
+:decided
+if "%PROXYDEAD%"=="1" (
+    echo       proxy %SYS_PROXY% answers nothing - it looks CLOSED, not filtered
+    >>"%LOG%" echo [auto] proxy unreachable even for example.com - proxy is down
+    echo       start v2rayN/Clash first, then rerun. Using the mirror meanwhile.
+) else (
+    echo       crates.io blocked even through a working proxy - using rsproxy.cn
+)
 set "USE_MIRROR=1"
->>"%LOG%" echo [auto] crates.io blocked - mirror required
+>>"%LOG%" echo [auto] mirror required
+
+rem Pick a mirror that actually answers from THIS machine. rsproxy.cn sits in
+rem China and is often no better than crates.io from Iran - choosing it
+rem blindly just moves the timeout. Probe the candidates and take the first
+rem one that returns 200; MIRROR overrides the whole search when preset.
+if defined MIRROR goto :mirror_chosen
+set "MIRRORCN=000"
+set "MIRRORTUNA=000"
+set "MIRRORSJTU=000"
+for /f "delims=" %%c in ('curl -sS -4 -o nul -w "%%{http_code}" --connect-timeout 5 --max-time 8 "https://rsproxy.cn/index/config.json" 2^>nul') do set "MIRRORCN=%%c"
+for /f "delims=" %%c in ('curl -sS -4 -o nul -w "%%{http_code}" --connect-timeout 5 --max-time 8 "https://mirrors.tuna.tsinghua.edu.cn/crates.io-index/config.json" 2^>nul') do set "MIRRORTUNA=%%c"
+for /f "delims=" %%c in ('curl -sS -4 -o nul -w "%%{http_code}" --connect-timeout 5 --max-time 8 "https://mirrors.sjtug.sjtu.edu.cn/crates.io-index/config.json" 2^>nul') do set "MIRRORSJTU=%%c"
+echo       mirrors: rsproxy=%MIRRORCN%  tuna=%MIRRORTUNA%  sjtu=%MIRRORSJTU%
+>>"%LOG%" echo [auto] mirrors rsproxy=%MIRRORCN% tuna=%MIRRORTUNA% sjtu=%MIRRORSJTU%
+if "%MIRRORCN%"=="200" goto :mirror_cn
+if "%MIRRORTUNA%"=="200" goto :mirror_tuna
+if "%MIRRORSJTU%"=="200" goto :mirror_sjtu
+goto :mirror_none
+
+:mirror_cn
+set "MIRROR=https://rsproxy.cn/index/"
+goto :mirror_chosen
+
+:mirror_tuna
+set "MIRROR=https://mirrors.tuna.tsinghua.edu.cn/crates.io-index/"
+goto :mirror_chosen
+
+:mirror_sjtu
+set "MIRROR=https://mirrors.sjtug.sjtu.edu.cn/crates.io-index/"
+goto :mirror_chosen
+
+:mirror_none
+rem Nothing answers: keep rsproxy as the documented default so the failure is
+rem reproducible, but say so loudly instead of pretending it worked.
+set "MIRROR=https://rsproxy.cn/index/"
+echo       WARNING: no mirror answered. Keeping rsproxy.cn as a last resort.
+>>"%LOG%" echo [auto] no mirror reachable - defaulting to rsproxy.cn
+goto :mirror_chosen
+
+:mirror_chosen
+echo       using mirror: %MIRROR%
+>>"%LOG%" echo [auto] mirror=%MIRROR%
 goto :write_cfg
 
 :proxy_only
@@ -125,10 +203,10 @@ if not defined USE_MIRROR goto :cfg_done
 >>"%CFG%" echo replace-with = "rsproxy-sparse"
 >>"%CFG%" echo.
 >>"%CFG%" echo [source.rsproxy-sparse]
->>"%CFG%" echo registry = "sparse+https://rsproxy.cn/index/"
+>>"%CFG%" echo registry = "sparse+%MIRROR%"
 >>"%CFG%" echo.
 >>"%CFG%" echo [registries.rsproxy]
->>"%CFG%" echo index = "sparse+https://rsproxy.cn/index/"
+>>"%CFG%" echo index = "sparse+%MIRROR%"
 echo       mirror written
 >>"%LOG%" echo [auto] mirror written
 
@@ -140,45 +218,68 @@ type "%CFG%"
 
 
 :cleanup
+rem Deleting the WHOLE sparse index forces cargo to re-download every version
+rem list from scratch - hundreds of megabytes on a slow link. We only need to
+rem drop entries that still point at crates.io so the mirror is consulted; the
+rem .crate archive cache is kept untouched.
+rem
+rem Cargo.lock is NOT touched. Dropping it re-resolves every version and can
+rem silently bump dependencies; it does not fix a network problem at all.
+rem Pass --reset-lock if a corrupted lock really has to be thrown away.
 echo.
 echo [4/4] clearing the old index cache ...
-if exist "%USERPROFILE%\.cargo\registry\index" rd /s /q "%USERPROFILE%\.cargo\registry\index" >nul 2>&1
-if exist "%HERE%src-tauri\Cargo.lock" del /f /q "%HERE%src-tauri\Cargo.lock" >nul 2>&1
+for /d %%d in ("%USERPROFILE%\.cargo\registry\index\index.crates.io-*") do (
+    echo       dropping stale index: %%~nxd
+    rd /s /q "%%d" >nul 2>&1
+)
+if not defined RESETLOCK goto :cleanup_done
+if exist "%HERE%src-tauri\Cargo.lock" (
+    echo       --reset-lock: removing src-tauri\Cargo.lock
+    del /f /q "%HERE%src-tauri\Cargo.lock" >nul 2>&1
+)
+:cleanup_done
 echo       done
->>"%LOG%" echo [auto] index cache cleared
+>>"%LOG%" echo [auto] index cache cleared (lock kept unless --reset-lock)
 
 echo.
-echo       running: cargo fetch (this proves the fix works)
+rem 
+rem `cargo fetch` resolves EVERY target platform, so it also pulls
+rem android/ios-only crates (`android_system_properties`, ...) that a Windows
+rem build never touches - a lot of extra megabytes, and a failure mode that
+rem looks like "network broken" when it is not.
+rem `cargo build` resolves exactly what this host needs, which is also exactly
+rem what `tauri dev` needs next. That is the right thing to warm up.
+echo       running: cargo build (this proves the fix works)
 pushd "%HERE%src-tauri"
 set "CARGO_HTTP_TIMEOUT=120"
 if defined SYS_PROXY set "HTTPS_PROXY=http://%SYS_PROXY%"
 if defined SYS_PROXY set "HTTP_PROXY=http://%SYS_PROXY%"
-cargo fetch >>"%LOG%" 2>&1
+cargo build >>"%LOG%" 2>&1
 set "FRC=%ERRORLEVEL%"
 popd
->>"%LOG%" echo [auto] cargo fetch exit %FRC%
+>>"%LOG%" echo [auto] cargo build exit %FRC%
 if not "%FRC%"=="0" goto :fetch_failed
 echo.
 echo  ============================================================
 echo   OK - cargo can download crates now
 echo  ============================================================
 if defined SYS_PROXY echo   proxy:  http://%SYS_PROXY%
-if defined USE_MIRROR echo   mirror: rsproxy.cn
+if defined USE_MIRROR echo   mirror: %MIRROR%
 echo   config: %CFG%
 echo.
->>"%LOG%" echo [auto] cargo fetch OK
+>>"%LOG%" echo [auto] cargo build OK
 goto :done_ok
 
 :fetch_failed
 echo.
-echo [X] cargo fetch still failed. Last lines of the log:
+echo [X] cargo build still failed. Last lines of the log:
 echo.
 powershell -NoProfile -Command "Get-Content -Path '%LOG%' -Tail 20" 2>nul
 echo.
 echo     If the proxy is a local VPN client, make sure it is RUNNING
 echo     and that its port really is %SYS_PROXY%.
 echo     Then run this window again.
->>"%LOG%" echo ERROR cargo fetch failed
+>>"%LOG%" echo ERROR cargo build failed
 goto :done_fail
 
 :done_ok

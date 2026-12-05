@@ -64,6 +64,28 @@ def main() -> int:
             "cache really is incomplete"
         )
 
+    # ------------------------------------------- cross-platform resolution trap
+    # `cargo metadata` and `cargo fetch` resolve EVERY target platform, so they
+    # demand Android/iOS-only crates that a Windows build never compiles. With
+    # --offline they fail on any host that only ever built for Windows, which
+    # makes the offline probe useless and silently forces the network.
+    # Only `cargo build`/`cargo test` resolve the host target - those are safe.
+    for bad in ("cargo metadata --offline", "cargo fetch --offline"):
+        if bad in text:
+            problems.append(
+                f"`{bad}` resolves all target platforms (android_system_properties, "
+                "foreign windows-sys) and fails offline even with a full host cache "
+                "- use `cargo build --offline` instead"
+            )
+
+    # the desktop probe must actually build the desktop crate
+    if "cargo build --offline" not in text:
+        problems.append(
+            "no `cargo build --offline` probe for src-tauri - the desktop crate "
+            "cache is never verified, so `tauri dev` can still fail at step 6 "
+            "(this is exactly how brotli v9.1.5 broke it)"
+        )
+
     # ------------------------------------------------- 2) offline-first ordering
     # `cargo test --offline` must appear BEFORE the first cargo-net.bat call.
     offline_at = next((i for i, l in enumerate(lines) if "--offline" in l), None)
