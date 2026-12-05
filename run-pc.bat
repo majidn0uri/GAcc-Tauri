@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================================
-rem  GAcc 2 | run-pc.bat   v2026-12-04.13
+rem  GAcc 2 | run-pc.bat   v2026-12-04.15
 rem  Builds and runs the WINDOWS app (Tauri 2 + Rust core).
 rem  Missing prerequisites are installed AUTOMATICALLY with winget:
 rem    Node.js LTS, Rustup (cargo), VS 2026/2022 C++ toolset, WebView2 Runtime
@@ -16,7 +16,7 @@ rem
 rem  every step is also written to run-pc.log next to this file,
 rem  so even a window that flashes shut leaves evidence behind.
 rem ============================================================================
-set "BATVER=2026-12-04.13"
+set "BATVER=2026-12-04.15"
 set "LOG=%~dp0run-pc.log"
 set "HERE=%~dp0"
 set "ARGS=%*"
@@ -65,6 +65,29 @@ echo [1/6] Project root: %ROOT%   ^(run-pc.bat v%BATVER%^)
 >>"%LOG%" echo [1/6] root=%ROOT%
 
 if not exist "%ROOT%\src-tauri\tauri.conf.json" goto :e_tauri
+rem ---------- 1b) is this checkout up to date with the scripts we expect? ----------
+rem A half-pulled tree (new scripts, old sources) produces errors that look like
+rem code bugs, so detect it here instead of guessing later.
+set "STALE="
+if not exist "%ROOT%\core\Cargo.toml" set "STALE=missing core crate"
+if exist "%ROOT%\src-tauri\src\db.rs" set "STALE=old src-tauri modules"
+findstr /c:"features = []" "%ROOT%\src-tauri\Cargo.toml" >nul 2>&1
+if errorlevel 1 if not defined STALE set "STALE=protocol-asset still enabled"
+if not defined STALE goto :fresh_ok
+echo.
+echo [1b/6] WARNING: this folder is not the current version of the project.
+echo         detected: %STALE%
+>>"%LOG%" echo [1b/6] STALE TREE: %STALE%
+if defined CHECK goto :fresh_ok
+if not exist "%ROOT%\.git" goto :e_stale
+echo         trying git pull ...
+git -C "%ROOT%" pull --ff-only >>"%LOG%" 2>&1
+if errorlevel 1 goto :e_stale
+if not exist "%ROOT%\core\Cargo.toml" goto :e_stale
+if exist "%ROOT%\src-tauri\src\db.rs" goto :e_stale
+echo         pulled - this folder is current now.
+:fresh_ok
+
 
 rem ---------- 2) toolchain: check, install missing automatically ----------
 echo [2/6] Checking toolchain ^(missing items are installed automatically^) ...
@@ -207,6 +230,17 @@ echo     Put this file next to the "package.json" of the repository.
 echo     Current folder: "%HERE%"
 >>"%LOG%" echo ERROR package.json not found in "%HERE%"
 goto :stop
+
+:e_stale
+echo.
+echo [X] This folder is still an older version of the repository.
+echo     The scripts expect:  core\Cargo.toml
+echo     In this folder run:
+echo         git pull
+echo     If that fails, delete the folder and clone/download again.
+>>"%LOG%" echo ERROR stale tree - sources do not match the scripts
+goto :stop
+
 
 :e_tauri
 echo [X] Tauri project not found: "%ROOT%\src-tauri\tauri.conf.json"
