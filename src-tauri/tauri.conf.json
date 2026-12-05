@@ -22,9 +22,9 @@
         "resizable": true,
         "fullscreen": false,
         "decorations": false,
-        "transparent": false,
-        "backgroundColor": "#f7f4ec",
-        "visible": true
+        "transparent": true,
+        "visible": true,
+        "shadow": false
       }
     ],
     "security": {

@@ -21,6 +21,8 @@ jobs:
           python3 tools/gen-theme-css.py --check
       - name: ترتیب و عنوان ستون‌های گرید باید با FormCatalog.cs یکی باشند
         run: python3 tools/check-grid-columns.py
+      - name: قاب پنجرهٔ دسکتاپ (transparent=true + decorations=false)
+        run: python3 tools/check-window-frame.py
       - name: گرید راست‌به‌چپ + قاب گرد پنجره (۱۴px با فاصله از لبه)
         run: python3 tools/check-grid-direction.py
         env:

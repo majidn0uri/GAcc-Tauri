@@ -95,6 +95,23 @@
   height: 100%;
 }
 
+/* -------------------------------------------------- حالت دسکتاپ (Tauri)
+   در Tauri پنجره `decorations:false` و `transparent:true` است: پیکسل‌های
+   بیرونِ منحنی ۱۴px واقعاً شفاف‌اند و دسکتاپ پشتشان دیده می‌شود. پس نباید
+   فاصلهٔ ۱۰px یا پس‌زمینهٔ sand داشته باشیم — دقیقاً مثل WPF که
+   `Background="Transparent"` بود و گردی از Border گوشه‌دار می‌آمد.
+   اگر `transparent` را false بگذاریم، ویندوز پنجره را مات می‌کند و **هیچ**
+   border-radius ای گوشه نمی‌سازد؛ گوشه‌ها همیشه تیز می‌مانند. */
+html.is-tauri,
+html.is-tauri body {
+  background: transparent;
+}
+
+html.is-tauri .gacc-viewport {
+  padding: 0;
+  background: transparent;
+}
+
 @media (max-width: 860px) {
   .f-grid-zone {
     flex: 0 0 auto;

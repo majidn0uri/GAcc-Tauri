@@ -326,3 +326,69 @@ viewport را پر می‌کند و چیزی پشتش نیست — پس `border-
 قاعده‌ای که «بیرون از media query» است، اگر در فایل کنار یک media query
 قرار بگیرد، به‌سادگی داخلش می‌افتد. کامنت هشدار در `index.css` گذاشته شد
 و گارد مرورگری آن را می‌گیرد.
+
+
+---
+
+## چرا رفع اول گوشهٔ پنجره در دسکتاپ جواب نداد
+
+رفع قبلی (`c55260f`) فقط **وب** را درست کرد. کاربر اپ **دسکتاپ** را اجرا می‌کرد
+و گوشه‌ها همچنان تیز بود. ریشه در `src-tauri/tauri.conf.json` بود، نه CSS:
+
+```json
+"decorations": false,
+"transparent": false,      // ← ریشهٔ مشکل
+"backgroundColor": "#f7f4ec"
+```
+
+روی ویندوز `transparent: false` یعنی DWM پنجره را **مات** می‌کند. در یک پنجرهٔ
+مات، `border-radius` هرچقدر هم درست باشد فقط **داخل** پنجره منحنی می‌سازد؛
+پیکسل‌های بیرون منحنی همان رنگ مات `backgroundColor` می‌مانند. پس چشم
+مستطیل تیز می‌بیند.
+
+نسخهٔ WPF این را داشت:
+
+```xml
+AllowsTransparency="True"
+Background="Transparent"
+<Border x:Name="Shell" CornerRadius="14" ClipToBounds="True">
+```
+
+سه شرط با هم: قاب شفاف + پس‌زمینهٔ شفاف + Border گوشه‌دار.
+
+### رفع
+
+| # | تغییر | فایل |
+|---|---|---|
+| ۱ | `transparent: true` | `tauri.conf.json` |
+| ۲ | حذف `backgroundColor` (رنگ مات، شفافیت را می‌کشد) | `tauri.conf.json` |
+| ۳ | `shadow: false` (سایهٔ خود ویندوز روی پنجرهٔ شفاف artifact می‌دهد؛ اصل هم نداشت) | `tauri.conf.json` |
+| ۴ | کلاس `is-tauri` روی `<html>` هنگام اجرای دسکتاپ | `main.tsx` |
+| ۵ | `html.is-tauri` → `background: transparent` و `.gacc-viewport { padding:0 }` | `index.css` |
+
+نکتهٔ پنجم مهم است: در وب لازم است قاب ۱۰px از لبه فاصله داشته باشد تا گردی
+دیده شود؛ در دسکتاپ **نباید** فاصله داشته باشد، چون پنجره از قبل ۱۲۸۰×۸۰۰ است
+و پیکسل‌های بیرون منحنی باید شفاف باشند تا دسکتاپ پشتشان دیده شود.
+
+### اثبات
+
+شبیه‌سازی محیط Tauri در Chromium (`window.__TAURI_INTERNALS__` تزریق‌شده) با
+یک «دسکتاپ» راه‌راه قرمز/سفید پشت صفحه:
+
+| سنجه | مقدار |
+|---|---|
+| `html` / `body` / `.gacc-viewport` | `rgba(0,0,0,0)` — کاملاً شفاف |
+| `.gacc-viewport` padding | `0px` |
+| `.gacc-window` border-radius | `14px` |
+| ابعاد قاب | ۱۲۸۰×۸۰۰ (کل پنجره) |
+| هر چهار گوشه | راه‌راه قرمز از پشت منحنی دیده می‌شود |
+
+### گارد
+
+`tools/check-window-frame.py` می‌سنجد: `transparent === true`،
+`decorations === false`، نبودن `backgroundColor`، و اینکه `.gacc-window` و
+`.gacc-viewport` **بیرون از `@media`** باشند و `html.is-tauri` در CSS و
+`main.tsx` وجود داشته باشد.
+
+تست منفی: با برگرداندن `transparent: false` شکست خورد —
+«with false, Windows paints the window opaque and the 14px CSS corner radius is invisible».

@@ -36,6 +36,17 @@ function applyInitialTheme() {
 }
 applyInitialTheme();
 
+/**
+ * نشانه‌گذاری حالت دسکتاپ.
+ *
+ * در Tauri پنجره `decorations:false` + `transparent:true` است، پس **پیکسل‌های
+ * شفاف اطراف قاب گرد واقعاً شفاف‌اند** و دسکتاپ پشتشان دیده می‌شود — همان
+ * رفتاری که WPF با `AllowsTransparency="True"` + `<Border CornerRadius="14">`
+ * داشت. در وب چنین چیزی معنا ندارد، پس فاصلهٔ ۱۰px و پس‌زمینهٔ sand فقط در
+ * مرورگر لازم است. این کلاس به CSS می‌گوید کدام حالت است.
+ */
+if (isTauri()) document.documentElement.classList.add("is-tauri");
+
 // اگر تم از جای دیگری عوض شود (انتخاب‌گر، تنظیمات)، همان لحظه اعمال می‌شود.
 useUI.subscribe((state, prev) => {
   if (state.theme === prev.theme) return;
