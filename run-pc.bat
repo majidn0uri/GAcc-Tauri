@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================================
-rem  GAcc 2 | run-pc.bat   v2026-12-05.11
+rem  GAcc 2 | run-pc.bat   v2026-12-05.12
 rem  Builds and runs the WINDOWS app (Tauri 2 + Rust core).
 rem  Missing prerequisites are installed AUTOMATICALLY with winget:
 rem    Node.js LTS, Rustup (cargo), VS 2026/2022 C++ toolset, WebView2 Runtime
@@ -12,11 +12,18 @@ rem    --setup       install missing prerequisites, then stop
 rem    --install     force (re)install JS dependencies
 rem    --build       installer bundle (NSIS/MSI) instead of dev run
 rem    --no-open     do not open DevTools / Explorer window
+rem    --online      force a network sync (npm/cargo) even if caches look complete
+rem
+rem  OFFLINE BY DEFAULT: after the first successful run nothing here touches the
+rem  internet. `npm install` and `cargo` are skipped when node_modules and the
+rem  crate cache are already complete; `cargo test/build` run with --offline and
+rem  fall back to a normal (online) run only if something is genuinely missing.
+rem  Pass --online to force a refresh (e.g. after editing Cargo.toml).
 rem
 rem  every step is also written to run-pc.log next to this file,
 rem  so even a window that flashes shut leaves evidence behind.
 rem ============================================================================
-set "BATVER=2026-12-05.11"
+set "BATVER=2026-12-05.12"
 set "LOG=%~dp0run-pc.log"
 set "HERE=%~dp0"
 set "ARGS=%*"
@@ -35,6 +42,7 @@ set "SETUP="
 set "FORCE_INSTALL="
 set "BUNDLE="
 set "NOOPEN="
+set "ONLINE="
 for %%a in (%ARGS%) do (
     if /i "%%a"=="--check"      set "CHECK=1"
     if /i "%%a"=="--no-install" set "NOINSTALL=1"
@@ -42,6 +50,7 @@ for %%a in (%ARGS%) do (
     if /i "%%a"=="--install"    set "FORCE_INSTALL=1"
     if /i "%%a"=="--build"      set "BUNDLE=1"
     if /i "%%a"=="--no-open"    set "NOOPEN=1"
+    if /i "%%a"=="--online"     set "ONLINE=1"
 )
 
 echo [0/6] run-pc.bat v%BATVER%
@@ -153,7 +162,11 @@ if defined FORCE_INSTALL goto :npm_install
 if not exist "%ROOT%\node_modules" goto :npm_install
 if not exist "%ROOT%\node_modules\.bin\tsc.cmd" goto :npm_install
 if not exist "%ROOT%\node_modules\vite\bin\vite.js" goto :npm_install
-echo [3/6] Dependencies present ^(use --install to refresh^)
+if not exist "%ROOT%\node_modules\@tauri-apps\cli" goto :npm_install
+rem `npm install` is NOT run here: node_modules is complete, and npm would still
+rem hit the registry to revalidate the tree. This is the biggest reason the old
+rem script needed the internet on every launch.
+echo [3/6] Dependencies present - npm install skipped ^(--install to force^)
 >>"%LOG%" echo [3/6] node_modules present with tsc and vite
 goto :after_install
 
@@ -168,33 +181,44 @@ if not exist "%ROOT%\node_modules\vite\bin\vite.js" goto :e_nodeps
 
 :after_install
 
-rem ---------- 4) Rust core self-test ----------
+rem ---------- 4) Rust core self-test (OFFLINE first) ----------
+rem Tests live in the gacc-core crate: fast, and no tauri-build / WebView2 / MSVC
+rem involved - a GUI config problem can never masquerade as a failed test.
 echo [4/6] Rust core: cargo test ...
 >>"%LOG%" echo [4/6] cargo test start
+
+if exist "%ROOT%\core\Cargo.toml" (set "TESTDIR=%ROOT%\core") else (set "TESTDIR=%ROOT%\src-tauri")
+
+rem OFFLINE FIRST. Everything the build needs is already in the local cargo
+rem cache after one successful run, so `--offline` is enough and costs zero
+rem network. Only if it fails (a crate is genuinely missing, or Cargo.toml
+rem changed) do we fall back to the online path below.
+if defined ONLINE goto :cargo_online
+pushd "%TESTDIR%"
+call cargo test --offline --quiet
+set "TESTFAIL=%errorlevel%"
+popd
+if "%TESTFAIL%"=="0" goto :cargo_test_ok
+>>"%LOG%" echo [4/6] cargo test --offline failed [%TESTFAIL%] - falling back to online
+echo       offline cache incomplete - switching to the network path ...
+:cargo_online
+
 rem cargo does not read the Windows proxy. Prove it can reach crates.io first,
 rem otherwise every crate download ends in [35] SSL connect error.
-if not exist "%ROOT%\cargo-net.bat" goto :cargo_test
-if defined NOINSTALL goto :cargo_test
-if defined CHECK goto :cargo_test
+if not exist "%ROOT%\cargo-net.bat" goto :cargo_test_online
+if defined NOINSTALL goto :cargo_test_online
+if defined CHECK goto :cargo_test_online
 rem cargo-net is idempotent: it only writes what is actually needed
 call "%ROOT%\cargo-net.bat" /auto
 >>"%LOG%" echo [auto] cargo-net.bat exit %ERRORLEVEL%
-:cargo_test
-rem Tests live in the gacc-core crate: fast, and no tauri-build / WebView2 / MSVC
-rem involved - a GUI config problem can never masquerade as a failed test.
-if exist "%ROOT%\core\Cargo.toml" goto :cargo_test_core
-pushd "%ROOT%\src-tauri"
+:cargo_test_online
+pushd "%TESTDIR%"
 call cargo test --quiet
 set "TESTFAIL=%errorlevel%"
 popd
-goto :cargo_test_done
-:cargo_test_core
-pushd "%ROOT%\core"
-call cargo test --quiet
-set "TESTFAIL=%errorlevel%"
-popd
-:cargo_test_done
 if not "%TESTFAIL%"=="0" goto :e_fail
+
+:cargo_test_ok
 >>"%LOG%" echo [4/6] cargo test OK
 
 rem ---------- 5) build the frontend bundle ----------
@@ -205,19 +229,50 @@ if errorlevel 1 goto :e_fail
 >>"%LOG%" echo [5/6] frontend build OK
 
 rem ---------- 6) run Tauri ----------
+rem CARGO_NET_OFFLINE=true makes every cargo invocation inside `tauri dev/build`
+rem use the local crate cache without touching the network. If the cache is
+rem genuinely incomplete (first run, or Cargo.toml changed) the -offline attempt
+rem fails, we drop the flag and let cargo sync normally.
+if not defined ONLINE set "CARGO_NET_OFFLINE=true"
+>>"%LOG%" echo [6/6] CARGO_NET_OFFLINE=[%CARGO_NET_OFFLINE%]
 if defined BUNDLE goto :bundle
 echo [6/6] Tauri dev - starting the desktop app ^(Ctrl+C to stop^)
 >>"%LOG%" echo [6/6] tauri dev start
 call npm run tauri:dev
+set "TAURIFAIL=%errorlevel%"
+if not "%TAURIFAIL%"=="0" if not defined ONLINE goto :retry_online
+if not "%TAURIFAIL%"=="0" goto :e_fail
+>>"%LOG%" echo app stopped
+exit /b 0
+
+:retry_online
+>>"%LOG%" echo [6/6] offline tauri dev failed - retrying with the network
+echo       offline build failed (crate cache incomplete) - retrying online ...
+set "CARGO_NET_OFFLINE="
+call "%ROOT%\cargo-net.bat" /auto
+call npm run tauri:dev
 if errorlevel 1 goto :e_fail
 >>"%LOG%" echo app stopped
+exit /b 0
+
+:retry_online_build
+>>"%LOG%" echo [6/6] offline tauri build failed - retrying with the network
+echo       offline bundle failed (crate cache incomplete) - retrying online ...
+set "CARGO_NET_OFFLINE="
+call "%ROOT%\cargo-net.bat" /auto
+call npm run tauri:build
+if errorlevel 1 goto :e_fail
 exit /b 0
 
 :bundle
 echo [6/6] Tauri bundle ^(NSIS/MSI^) - this may take a few minutes ...
 >>"%LOG%" echo [6/6] tauri build start
 call npm run tauri:build
-if errorlevel 1 goto :e_fail
+set "TAURIFAIL=%errorlevel%"
+if not "%TAURIFAIL%"=="0" if not defined ONLINE goto :retry_online_build
+if not "%TAURIFAIL%"=="0" goto :e_fail
+goto :bundle_done
+:bundle_done
 >>"%LOG%" echo [6/6] bundle OK
 echo.
 echo [done] installers:

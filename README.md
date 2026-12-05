@@ -49,7 +49,7 @@ npm run tauri:build    # نصب‌کنندهٔ NSIS/MSI
 | اسکریپت | کار | سوییچ‌ها |
 |---|---|---|
 | `run-web.bat` | **نصب خودکار Node** در صورت نبود → نصب وابستگی → سرور توسعه (`http://localhost:5173/login`) | `--check` · `--no-install` · `--setup` · `--install` · `--build` (بیلد تولیدی + preview) · `--port=N` · `--no-open` |
-| `run-pc.bat` | **نصب خودکار پیش‌نیازها** (Node/Rust/C++ Build Tools/WebView2) → `cargo test` → بیلد فرانت → Tauri dev یا نصب‌کننده | `--check` (فقط بررسی) · `--no-install` (بدون نصب خودکار) · `--setup` · `--install` · `--build` (NSIS/MSI) · `--no-open` |
+| `run-pc.bat` | **نصب خودکار پیش‌نیازها** (Node/Rust/C++ Build Tools/WebView2) → `cargo test --offline` → بیلد فرانت → Tauri dev یا نصب‌کننده | `--check` (فقط بررسی) · `--no-install` (بدون نصب خودکار) · `--setup` · `--install` · `--build` (NSIS/MSI) · `--no-open` · `--online` (اجبار همگام‌سازی شبکه) |
 | `run-web.sh` | همان run-web برای لینوکس/مک | `--check` · `--install` · `--build` · `--port=N` · `--no-open` |
 | `run-pc-debug.bat` | **اگر run-pc فوری بسته شد**: اجرای گام‌به‌گام با pause بعد از هر مرحله + لاگ `run-pc-debug.log` | — |
 | `cargo-net.bat` | **اگر `cargo test` با `[35] SSL connect error` شکست خورد**: پروکسی ویندوز یا متغیر `HTTPS_PROXY` را می‌خواند، `~/.cargo/config.toml` را با `[http] proxy` و در صورت نیاز آیینهٔ `rsproxy.cn` می‌نویسد، کش ایندکس خراب را پاک می‌کند و با `cargo fetch` صحتش را ثابت می‌کند. لاگ: `cargo-net.log` | `/auto` (بدون pause) |
@@ -70,6 +70,8 @@ npm run tauri:build    # نصب‌کنندهٔ NSIS/MSI
 >
 > **چرا `run-pc.bat` پنجرهٔ CMD را باز نگه می‌دارد؟** حالت **development** است: Vite روی `localhost:5173` سرو می‌کند و `cargo run` کنسول را می‌چسباند تا خطاها دیده شوند. طبیعی است.
 > برای اپ واقعی (بدون CMD) یک بار `build-app.bat` بزنید؛ خروجی یک `.exe` است که رابط وب **داخل خودش** جای گرفته و سروری لازم ندارد.
+
+> **آفلاین بعد از اجرای اول:** `run-pc.bat` پس از یک اجرای موفق **به اینترنت وصل نمی‌شود**. `npm install` وقتی `node_modules` کامل است رد می‌شود؛ `cargo test` با `--offline` اجرا می‌شود؛ و `CARGO_NET_OFFLINE=true` همهٔ فراخوانی‌های cargo داخل `tauri dev/build` را روی کش محلی نگه می‌دارد. `cargo-net.bat` فقط وقتی صدا زده می‌شود که کش واقعاً ناقص باشد (اجرای اول، یا تغییر `Cargo.toml`) — و در آن حالت هم خودش fallback است. برای اجبار همگام‌سازی شبکه از `--online` استفاده کنید.
 
 > **نصب خودکار:** `run-pc.bat` و `run-web.bat` هر پیش‌نیاز جاافتاده را با winget **خودشان نصب می‌کنند** (نیازی به سوییچ نیست). برای جلوگیری از نصب خودکار از `--check` یا `--no-install` استفاده کنید.
 >
