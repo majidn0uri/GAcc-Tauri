@@ -1,0 +1,354 @@
+{
+ "BGT-AGR-01": [
+  {
+   "key": "row",
+   "title": "ردیف",
+   "width": "40px",
+   "numeric": false
+  },
+  {
+   "key": "c1",
+   "title": "نوع سند",
+   "width": null,
+   "numeric": false
+  },
+  {
+   "key": "c2",
+   "title": "شمارهٔ موافقتنامه",
+   "width": null,
+   "numeric": false
+  },
+  {
+   "key": "c3",
+   "title": "سال مالی",
+   "width": null,
+   "numeric": false
+  },
+  {
+   "key": "c4",
+   "title": "دستگاه اجرایی",
+   "width": null,
+   "numeric": false
+  },
+  {
+   "key": "c5",
+   "title": "طرح / پروژه",
+   "width": null,
+   "numeric": false
+  },
+  {
+   "key": "status",
+   "title": "وضعیت",
+   "width": "90px",
+   "numeric": false
+  }
+ ],
+ "BGT-AGR-02": [
+  {
+   "key": "row",
+   "title": "ردیف",
+   "width": "40px",
+   "numeric": false
+  },
+  {
+   "key": "c1",
+   "title": "موافقتنامه مبدأ",
+   "width": null,
+   "numeric": false
+  },
+  {
+   "key": "c2",
+   "title": "شمارهٔ اصلاحیه",
+   "width": null,
+   "numeric": false
+  },
+  {
+   "key": "c3",
+   "title": "نوع اصلاح",
+   "width": null,
+   "numeric": false
+  },
+  {
+   "key": "c4",
+   "title": "مبلغ اصلاح",
+   "width": "120px",
+   "numeric": true
+  },
+  {
+   "key": "c5",
+   "title": "مدت تمدید",
+   "width": null,
+   "numeric": false
+  },
+  {
+   "key": "status",
+   "title": "وضعیت",
+   "width": "90px",
+   "numeric": false
+  }
+ ],
+ "BGT-ALL-01": [
+  {
+   "key": "row",
+   "title": "ردیف",
+   "width": "40px",
+   "numeric": false
+  },
+  {
+   "key": "c1",
+   "title": "سال مالی",
+   "width": null,
+   "numeric": false
+  },
+  {
+   "key": "c2",
+   "title": "شمارهٔ تخصیص خزانه",
+   "width": null,
+   "numeric": false
+  },
+  {
+   "key": "c3",
+   "title": "تاریخ تخصیص",
+   "width": null,
+   "numeric": false
+  },
+  {
+   "key": "c4",
+   "title": "دورهٔ تخصیص",
+   "width": null,
+   "numeric": false
+  },
+  {
+   "key": "c5",
+   "title": "دستگاه اجرایی",
+   "width": null,
+   "numeric": false
+  },
+  {
+   "key": "status",
+   "title": "وضعیت",
+   "width": "90px",
+   "numeric": false
+  }
+ ],
+ "BGT-ALL-02": [
+  {
+   "key": "row",
+   "title": "ردیف",
+   "width": "40px",
+   "numeric": false
+  },
+  {
+   "key": "c1",
+   "title": "تخصیص مبدأ",
+   "width": null,
+   "numeric": false
+  },
+  {
+   "key": "c2",
+   "title": "مبلغ کل تخصیص",
+   "width": "120px",
+   "numeric": true
+  },
+  {
+   "key": "c3",
+   "title": "توزیع واحدها",
+   "width": null,
+   "numeric": false
+  },
+  {
+   "key": "c4",
+   "title": "تاریخ توزیع",
+   "width": null,
+   "numeric": false
+  },
+  {
+   "key": "c5",
+   "title": "مرجع",
+   "width": null,
+   "numeric": false
+  },
+  {
+   "key": "status",
+   "title": "وضعیت",
+   "width": "90px",
+   "numeric": false
+  }
+ ],
+ "ACC-BOK-01": [
+  {
+   "key": "row",
+   "title": "ردیف",
+   "width": "40px",
+   "numeric": false
+  },
+  {
+   "key": "c1",
+   "title": "بازهٔ تاریخ",
+   "width": null,
+   "numeric": false
+  },
+  {
+   "key": "c2",
+   "title": "سطح",
+   "width": null,
+   "numeric": false
+  },
+  {
+   "key": "c3",
+   "title": "حساب",
+   "width": null,
+   "numeric": false
+  },
+  {
+   "key": "c4",
+   "title": "نوع سند",
+   "width": null,
+   "numeric": false
+  },
+  {
+   "key": "c5",
+   "title": "شامل ابطال شده",
+   "width": null,
+   "numeric": false
+  },
+  {
+   "key": "status",
+   "title": "وضعیت",
+   "width": "90px",
+   "numeric": false
+  }
+ ],
+ "ACC-BOK-02": [
+  {
+   "key": "row",
+   "title": "ردیف",
+   "width": "40px",
+   "numeric": false
+  },
+  {
+   "key": "c1",
+   "title": "بازهٔ تاریخ",
+   "width": null,
+   "numeric": false
+  },
+  {
+   "key": "c2",
+   "title": "سطح حساب",
+   "width": null,
+   "numeric": false
+  },
+  {
+   "key": "c3",
+   "title": "حساب",
+   "width": null,
+   "numeric": false
+  },
+  {
+   "key": "c4",
+   "title": "فقط دارای گردش",
+   "width": null,
+   "numeric": false
+  },
+  {
+   "key": "c5",
+   "title": "ارز",
+   "width": null,
+   "numeric": false
+  },
+  {
+   "key": "status",
+   "title": "وضعیت",
+   "width": "90px",
+   "numeric": false
+  }
+ ],
+ "ACC-CLS-01": [
+  {
+   "key": "row",
+   "title": "ردیف",
+   "width": "40px",
+   "numeric": false
+  },
+  {
+   "key": "c1",
+   "title": "سال مالی",
+   "width": null,
+   "numeric": false
+  },
+  {
+   "key": "c2",
+   "title": "سال جدید",
+   "width": null,
+   "numeric": false
+  },
+  {
+   "key": "c3",
+   "title": "پیش نیازها",
+   "width": null,
+   "numeric": false
+  },
+  {
+   "key": "c4",
+   "title": "حساب های موقت",
+   "width": null,
+   "numeric": false
+  },
+  {
+   "key": "c5",
+   "title": "سند افتتاحیه",
+   "width": null,
+   "numeric": false
+  },
+  {
+   "key": "status",
+   "title": "وضعیت",
+   "width": "90px",
+   "numeric": false
+  }
+ ],
+ "ACC-CLS-02": [
+  {
+   "key": "row",
+   "title": "ردیف",
+   "width": "40px",
+   "numeric": false
+  },
+  {
+   "key": "c1",
+   "title": "سال مالی",
+   "width": null,
+   "numeric": false
+  },
+  {
+   "key": "c2",
+   "title": "حساب های درآمدی",
+   "width": null,
+   "numeric": false
+  },
+  {
+   "key": "c3",
+   "title": "حساب های هزینه ای",
+   "width": null,
+   "numeric": false
+  },
+  {
+   "key": "c4",
+   "title": "نتیجه (مازاد/کسری)",
+   "width": null,
+   "numeric": false
+  },
+  {
+   "key": "c5",
+   "title": "سند اختتامیه",
+   "width": null,
+   "numeric": false
+  },
+  {
+   "key": "status",
+   "title": "وضعیت",
+   "width": "90px",
+   "numeric": false
+  }
+ ]
+}

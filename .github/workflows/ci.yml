@@ -19,6 +19,8 @@ jobs:
         run: |
           python3 tools/gen-theme-css.py --verify-colors
           python3 tools/gen-theme-css.py --check
+      - name: ترتیب و عنوان ستون‌های گرید باید با FormCatalog.cs یکی باشند
+        run: python3 tools/check-grid-columns.py
       - name: رنگ‌های محاسبه‌شده در مرورگر باید با اصل یکی باشند
         run: |
           npm i -D playwright --no-save

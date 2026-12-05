@@ -188,9 +188,11 @@ export function FormShellPage() {
               })}
             </Tabs.List>
 
-            <div className="min-h-0 flex-1 overflow-auto bg-paper p-3">
+            {/* `.zshell` نسخهٔ اصلی: خودش اسکرول‌کننده نیست، فقط قاب است و
+                `Tabs.Content` داخلش ارتفاع کامل می‌گیرد تا `flex:1` زون گرید معنا داشته باشد. */}
+            <div className="zshell min-h-0 flex-1 overflow-y-auto bg-paper p-3">
               {/* ---------------------------------------------------- مشخصات */}
-              <Tabs.Content value="fields" className="animate-fade-in focus:outline-none">
+              <Tabs.Content value="fields" className="animate-fade-in flex flex-col focus:outline-none">
                 <section className="zone-card" style={{ borderRadius: 12 }}>
                   <div className="zone-head">
                     <span className="zone-code">Z1</span>
@@ -220,10 +222,14 @@ export function FormShellPage() {
               </Tabs.Content>
 
               {/* ---------------------------------------------------- ردیف‌ها */}
-              <Tabs.Content value="rows" className="focus:outline-none">
+              <Tabs.Content value="rows" className="flex h-full min-h-0 flex-col focus:outline-none">
+                {/* `.f-zones > .zone.grid-zone` نسخهٔ اصلی: در عرض عادی `flex:1` است
+                    و تمام فضای خالی را پر می‌کند؛ ارتفاع ثابت ۳۰۰px فقط داخل
+                    `@media (max-width:860px)` اعمال می‌شود. پیش‌تر ثابت بود و
+                    نتیجه‌اش ردیف ششمِ نیمه‌بریده و ۵۰۰px فضای خالی بود. */}
                 <section
-                  className="zone-card flex flex-col overflow-hidden"
-                  style={{ borderRadius: "var(--radius-card, 14px)", flex: "0 0 auto", height: 300 }}
+                  className="zone-card f-grid-zone flex min-h-[150px] flex-col overflow-hidden"
+                  style={{ borderRadius: "var(--radius-card, 14px)" }}
                 >
                   <div className="zone-head">
                     <span className="zone-code">Z2</span>

@@ -79,43 +79,35 @@ export function GridTable({ form, rows }: { form: FormShellModel; rows: GridRow[
          • td: padding 4px 7px · height 22px · خط پایین ۶۰٪ line
          • ردیف زوج: mint 45٪ (همان راه‌راه اصلی)
          • ستون «ردیف» ۳۰px با چک‌باکس ۱۵px و شعاع ۴٫۵px (RowMark) */
-    <div className="gwrap overflow-auto" style={{ minHeight: 0 }}>
+    <div
+      // `.gwrap { overflow:auto; min-height:0 }` + پرکردن فضای آزاد زون گرید؛
+      // بدون `flex-1` جدول فقط ارتفاع محتوا را می‌گرفت و پایین زون خالی می‌ماند.
+      className="gwrap min-h-0 flex-1 overflow-auto"
+      style={{ overscrollBehavior: "contain" }}
+    >
       <table
         className="w-full border-collapse"
         style={{ fontSize: "var(--fs-cell, 12px)" }}
       >
         <thead>
           <tr>
-            <th
-              className="sticky top-0 z-[1] border-b border-line bg-sand text-start font-medium text-muted"
-              style={{ padding: "5px 6px", width: 30, borderStartStartRadius: 12 }}
-            >
-              <span className="sr-only">انتخاب</span>
-            </th>
-            <th
-              className="sticky top-0 z-[1] border-b border-line bg-sand text-start font-medium text-muted"
-              style={{ padding: "5px 7px", width: 44 }}
-            >
-              ردیف
-            </th>
-            {form.gridColumns
-              .filter((c) => c.key !== "row")
-              .map((col, i, arr) => (
-                <th
-                  key={col.key}
-                  className={cn(
-                    "sticky top-0 z-[1] whitespace-nowrap border-b border-line bg-sand text-start font-medium text-muted",
-                    col.numeric && "text-left"
-                  )}
-                  style={{
-                    padding: "5px 7px",
-                    width: col.width,
-                    ...(i === arr.length - 1 ? { borderStartEndRadius: 12 } : {})
-                  }}
-                >
-                  {col.title}
-                </th>
-              ))}
+            {form.gridColumns.map((col, i, arr) => (
+              <th
+                key={col.key}
+                className={cn(
+                  "sticky top-0 z-[1] whitespace-nowrap border-b border-line bg-sand text-start font-medium text-muted",
+                  col.numeric && "text-left"
+                )}
+                style={{
+                  padding: "5px 7px",
+                  width: col.width,
+                  ...(i === 0 ? { borderStartStartRadius: 12 } : {}),
+                  ...(i === arr.length - 1 ? { borderStartEndRadius: 12 } : {})
+                }}
+              >
+                {col.title}
+              </th>
+            ))}
           </tr>
         </thead>
 
@@ -133,20 +125,20 @@ export function GridTable({ form, rows }: { form: FormShellModel; rows: GridRow[
                     : "hover:bg-mint/25 [&:nth-child(even)]:bg-mint/45 [&:nth-child(even)]:hover:bg-mint/60"
                 )}
               >
-                <td className="text-center" style={{ padding: "0 6px", width: 30, height: 22 }}>
-                  <Rsel checked={isSel} onChange={() => toggle(row.rowNumber)}
-                        label={`انتخاب ردیف ${row.rowNumber}`} />
-                </td>
-                <td
-                  className="num text-2xs text-muted"
-                  style={{ padding: "0 7px", width: 44, height: 22, lineHeight: "22px" }}
-                >
-                  {row.rowNumber.toLocaleString("fa-IR")}
-                </td>
-                {form.gridColumns
-                  .filter((c) => c.key !== "row")
-                  .map((col) =>
-                    col.key === "status" ? (
+                {form.gridColumns.map((col) =>
+                    col.key === "row" ? (
+                      // ستون «ردیف» در نسخهٔ اصلی همان `td.sel` است: فقط چک‌باکس،
+                      // بدون شماره — عرض ۳۰px و پدینگ ۴px ۶px؛ ستون جداگانه‌ای
+                      // برای انتخاب وجود ندارد.
+                      <td
+                        key={col.key}
+                        className="sel"
+                        style={{ width: 30, padding: "4px 6px", height: 22, textAlign: "center" }}
+                      >
+                        <Rsel checked={isSel} onChange={() => toggle(row.rowNumber)}
+                              label={`انتخاب ردیف ${row.rowNumber}`} />
+                      </td>
+                    ) : col.key === "status" ? (
                       <td
                         key={col.key}
                         style={{ padding: "0 7px", height: 22, lineHeight: "22px" }}
@@ -178,7 +170,7 @@ export function GridTable({ form, rows }: { form: FormShellModel; rows: GridRow[
           {rows.length === 0 && (
             <tr>
               <td
-                colSpan={form.gridColumns.length + 1}
+                colSpan={form.gridColumns.length}
                 className="text-center text-xs text-muted"
                 style={{ padding: "10px 7px" }}
               >

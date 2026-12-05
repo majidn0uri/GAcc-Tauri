@@ -19,6 +19,83 @@ interface FormSeed {
   kpis: Array<[string, string, string]>;
 }
 
+/* ستون‌های گرید هر فرم — مستقیماً از FormCatalog.cs نسخهٔ اصلی .NET:
+   همان ترتیب، همان عنوان‌ها (با فاصلهٔ ساده، نه نیم‌فاصله) و همان عرض‌ها. */
+const GRID_COLUMNS: Record<string, { key: string; title: string; width?: string; numeric?: boolean }[]> = {
+  "BGT-AGR-01": [
+    { key: "row", title: "ردیف", width: "40px" },
+    { key: "c1", title: "نوع سند" },
+    { key: "c2", title: "شمارهٔ موافقتنامه" },
+    { key: "c3", title: "سال مالی" },
+    { key: "c4", title: "دستگاه اجرایی" },
+    { key: "c5", title: "طرح / پروژه" },
+    { key: "status", title: "وضعیت", width: "90px" }
+  ],
+  "BGT-AGR-02": [
+    { key: "row", title: "ردیف", width: "40px" },
+    { key: "c1", title: "موافقتنامه مبدأ" },
+    { key: "c2", title: "شمارهٔ اصلاحیه" },
+    { key: "c3", title: "نوع اصلاح" },
+    { key: "c4", title: "مبلغ اصلاح", width: "120px", numeric: true },
+    { key: "c5", title: "مدت تمدید" },
+    { key: "status", title: "وضعیت", width: "90px" }
+  ],
+  "BGT-ALL-01": [
+    { key: "row", title: "ردیف", width: "40px" },
+    { key: "c1", title: "سال مالی" },
+    { key: "c2", title: "شمارهٔ تخصیص خزانه" },
+    { key: "c3", title: "تاریخ تخصیص" },
+    { key: "c4", title: "دورهٔ تخصیص" },
+    { key: "c5", title: "دستگاه اجرایی" },
+    { key: "status", title: "وضعیت", width: "90px" }
+  ],
+  "BGT-ALL-02": [
+    { key: "row", title: "ردیف", width: "40px" },
+    { key: "c1", title: "تخصیص مبدأ" },
+    { key: "c2", title: "مبلغ کل تخصیص", width: "120px", numeric: true },
+    { key: "c3", title: "توزیع واحدها" },
+    { key: "c4", title: "تاریخ توزیع" },
+    { key: "c5", title: "مرجع" },
+    { key: "status", title: "وضعیت", width: "90px" }
+  ],
+  "ACC-BOK-01": [
+    { key: "row", title: "ردیف", width: "40px" },
+    { key: "c1", title: "بازهٔ تاریخ" },
+    { key: "c2", title: "سطح" },
+    { key: "c3", title: "حساب" },
+    { key: "c4", title: "نوع سند" },
+    { key: "c5", title: "شامل ابطال شده" },
+    { key: "status", title: "وضعیت", width: "90px" }
+  ],
+  "ACC-BOK-02": [
+    { key: "row", title: "ردیف", width: "40px" },
+    { key: "c1", title: "بازهٔ تاریخ" },
+    { key: "c2", title: "سطح حساب" },
+    { key: "c3", title: "حساب" },
+    { key: "c4", title: "فقط دارای گردش" },
+    { key: "c5", title: "ارز" },
+    { key: "status", title: "وضعیت", width: "90px" }
+  ],
+  "ACC-CLS-01": [
+    { key: "row", title: "ردیف", width: "40px" },
+    { key: "c1", title: "سال مالی" },
+    { key: "c2", title: "سال جدید" },
+    { key: "c3", title: "پیش نیازها" },
+    { key: "c4", title: "حساب های موقت" },
+    { key: "c5", title: "سند افتتاحیه" },
+    { key: "status", title: "وضعیت", width: "90px" }
+  ],
+  "ACC-CLS-02": [
+    { key: "row", title: "ردیف", width: "40px" },
+    { key: "c1", title: "سال مالی" },
+    { key: "c2", title: "حساب های درآمدی" },
+    { key: "c3", title: "حساب های هزینه ای" },
+    { key: "c4", title: "نتیجه (مازاد/کسری)" },
+    { key: "c5", title: "سند اختتامیه" },
+    { key: "status", title: "وضعیت", width: "90px" }
+  ]
+};
+
 const SEEDS: FormSeed[] = [
   {
     code: "BGT-AGR-01",
@@ -350,34 +427,14 @@ function buildForm(seed: FormSeed): FormShellModel {
       placeholder,
       required
     })),
-    gridColumns: [
-      { key: "row", title: "ردیف", width: "44px" },
-      { key: "c1", title: gridTitle(seed.code, 1) },
-      { key: "c2", title: gridTitle(seed.code, 2) },
-      { key: "c3", title: gridTitle(seed.code, 3) },
-      { key: "c4", title: gridTitle(seed.code, 4) },
-      { key: "c5", title: gridTitle(seed.code, 5) },
-      { key: "status", title: "وضعیت", width: "96px" }
-    ],
+    // ستون‌ها عیناً از FormCatalog.cs نسخهٔ اصلی، با همان ترتیب و عنوان
+    gridColumns: GRID_COLUMNS[seed.code] ?? [],
     rules: seed.rules.map((text) => ({ text, severity: "warning" as const })),
     flow: seed.flow.map(([title, done, current]) => ({ title, done, current }))
   };
 }
 
-const GRID_TITLES: Record<string, [string, string, string, string, string]> = {
-  "BGT-AGR-01": ["نوع سند", "شمارهٔ موافقتنامه", "سال مالی", "دستگاه اجرایی", "طرح / پروژه"],
-  "BGT-AGR-02": ["موافقتنامه مبدأ", "شمارهٔ اصلاحیه", "نوع اصلاح", "مبلغ اصلاح", "مدت تمدید"],
-  "BGT-ALL-01": ["سال مالی", "شمارهٔ تخصیص خزانه", "تاریخ تخصیص", "دورهٔ تخصیص", "دستگاه اجرایی"],
-  "BGT-ALL-02": ["تخصیص مبدأ", "مبلغ کل تخصیص", "توزیع واحدها", "تاریخ توزیع", "مرجع"],
-  "ACC-BOK-01": ["بازهٔ تاریخ", "سطح", "حساب", "نوع سند", "شامل ابطال شده"],
-  "ACC-BOK-02": ["بازهٔ تاریخ", "سطح حساب", "حساب", "فقط دارای گردش", "ارز"],
-  "ACC-CLS-01": ["سال مالی", "سال جدید", "پیش‌نیازها", "حساب‌های موقت", "سند افتتاحیه"],
-  "ACC-CLS-02": ["سال مالی", "حساب‌های درآمدی", "حساب‌های هزینه‌ای", "نتیجه (مازاد/کسری)", "سند اختتامیه"]
-};
 
-function gridTitle(code: string, index: 1 | 2 | 3 | 4 | 5): string {
-  return GRID_TITLES[code]?.[index - 1] ?? `ستون ${index}`;
-}
 
 /** همهٔ فرم‌ها به ترتیب کاتالوگ. */
 export const FORMS: FormShellModel[] = SEEDS.map(buildForm);

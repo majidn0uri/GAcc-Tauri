@@ -42,3 +42,18 @@
     @apply rounded border border-line bg-cream px-1 py-px font-sans text-2xs text-muted;
   }
 }
+
+/* `.f-zones > .zone.grid-zone` نسخهٔ اصلی:
+   در عرض عادی `flex:1` است و کل فضای خالی را پر می‌کند (همان چیزی که کاربر
+   در نسخهٔ .NET می‌بیند)؛ فقط در عرض ≤۸۶۰px ارتفاع ثابت ۳۰۰px می‌گیرد تا
+   اسکرول/وینچوالیزیشن خودش بماند. پیش‌تر این قاعده بی‌قید اعمال شده بود و
+   نتیجه‌اش ردیفِ نیمه‌بریده و ~۵۰۰px فضای خالی زیر گرید بود. */
+.f-grid-zone {
+  flex: 1 1 auto;
+}
+@media (max-width: 860px) {
+  .f-grid-zone {
+    flex: 0 0 auto;
+    height: 300px;
+  }
+}

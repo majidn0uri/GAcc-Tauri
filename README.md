@@ -60,6 +60,7 @@ npm run tauri:build    # نصب‌کنندهٔ NSIS/MSI
 | `tools/gen-theme-css.py` | ساخت `web/src/themes/themes.css` مستقیماً از CSS اصلی .NET. `--check` اگر پالت کسی دست‌کاری شده باشد exit 1 می‌دهد؛ `--verify-colors` تست رفت‌وبرگشت hex→HSL→hex (۴۴۳/۴۴۳) | `--check` · `--verify-colors` |
 | `tools/palette.json` | پالت خام استخراج‌شده از `marz.css` (`:root` + `olive`) و `color-themes.css` (۸ تم + سایدبار) — ورودی `gen-theme-css.py` | — |
 | `tools/check-theme-colors.mjs` | رنگ‌های **محاسبه‌شده در مرورگر واقعی** را برای ۹ تم می‌خواند و با hex نسخهٔ اصلی مقایسه می‌کند (۱۹۲ مقدار). باگ‌هایی که فقط رندر نشان می‌دهد — مثلاً ست‌نشدن `data-theme` روی `<html>` — را می‌گیرد | — |
+| `tools/check-grid-columns.py` | ستون‌های گرید هر ۸ فرم را با `FormCatalog.cs` مقایسه می‌کند: کلید، عنوان، عرض، numeric و **ترتیب**. تفاوت نیم‌فاصله با فاصلهٔ ساده را هم گزارش می‌دهد | `--snapshot` |
 | `run-pc.bat` — نکته | تست‌ها در crate مستقل **`core/`** (`gacc-core`) هستند: `catalog` + `db` بدون هیچ وابستگی به Tauri. `cargo test` فقط همین را اجرا می‌کند (چند ثانیه، بدون WebView2/MSVC) و پوستهٔ `src-tauri` برای `tauri:dev`/`tauri:build` بکار می‌رود. | — |
 | `fix-rust.bat` | **اگر دانلود Rust شکست خورد**: تشخیص **پروکسی سیستم ویندوز** (دلیل اصلی «مرورگر باز می‌کند ولی curl تایم‌اوت می‌دهد») + تست IPv4 + اسکن ۵ آیینهٔ Rust (aliyun/tuna/ustc/sjtu/rsproxy) → نصب toolchain با `rustup toolchain install` از اولین منبعی که جواب دهد؛ در صورت لزوم آیینهٔ crates.io. لاگ: `fix-rust.log` | `/auto` (بدون pause، برای فراخوانی از run-pc) |
 

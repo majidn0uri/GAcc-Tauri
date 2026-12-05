@@ -162,7 +162,10 @@
   "padding": "8px 10px"
  },
  ".gwrap": {
-  "overflow": "auto"
+  "overflow": "auto",
+  "min-height": "0",
+  "overscroll-behavior": "contain",
+  "flex": "1 (پرکردن فضای آزاد زون)"
  },
  ".fields-6": {
   "display": "grid",
@@ -202,9 +205,9 @@
   "check-stroke": "1.8"
  },
  ".zone.grid-zone": {
-  "flex": "0 0 auto",
-  "height": "300px",
-  "min-height": "150px"
+  "flex": "1",
+  "min-height": "150px",
+  "note": "flex:1 در عرض عادی؛ height:300px فقط داخل @media(max-width:860px)"
  },
  ".gtools": {
   "gap": "6px",
@@ -214,5 +217,9 @@
   "padding": "5px 10px 7px",
   "gap": "12px",
   "border-top": "1px solid var(--color-line)"
+ },
+ ".zone.grid-zone@max860": {
+  "flex": "0 0 auto",
+  "height": "300px"
  }
 }
