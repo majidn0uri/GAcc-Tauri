@@ -166,9 +166,23 @@ pub fn run() {
                 db: Mutex::new(conn),
             });
 
-            // پنجره بلافاصله نمایش داده نمی‌شود (visible: false در conf)؛
-            // فرانت پس از اولین رندر موفق، خودش پنجره را نشان می‌دهد تا
-            // هرگز یک پنجرهٔ سفید/خالی دیده نشود.
+            // پنجره با visible:false در conf شروع می‌شود تا هیچ‌وقت سفید دیده نشود.
+            // فرانت بعد از اولین رندر خودش show() می‌کند؛ ولی اگر آن فراخوانی
+            // به هر دلیلی رد شود (capability، خطای JS، کندی بیلد)، پنجره
+            // برای همیشه پنهان می‌ماند. این تایمر تضمین می‌کند بعد از ۲ ثانیه
+            // حتما پنجره دیده شود.
+            let handle = app.handle().clone();
+            std::thread::spawn(move || {
+                std::thread::sleep(std::time::Duration::from_secs(2));
+                if let Some(win) = handle.get_webview_window("main") {
+                    let visible = win.is_visible().unwrap_or(false);
+                    if !visible {
+                        eprintln!("[gacc] window still hidden after 2s - forcing show()");
+                        let _ = win.show();
+                    }
+                    let _ = win.set_focus();
+                }
+            });
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![

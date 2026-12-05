@@ -18,15 +18,24 @@ const queryClient = new QueryClient({
 useSession.getState().hydrate();
 
 const root = ReactDOM.createRoot(document.getElementById("root")!);
-// در Tauri پنجره با visible=false شروع می‌شود؛ بعد از اولین رندر نشانش بده.
-queueMicrotask(() => {
+
+/**
+ * در Tauri پنجره با visible=false شروع می‌شود تا هیچ‌وقت صفحهٔ سفید دیده نشود.
+ * بعد از اینکه React واقعاً چیزی روی صفحه کشید، پنجره را نشان می‌دهیم.
+ * اگر این کار به هر دلیلی شکست بخورد، هستهٔ Rust خودش بعد از ۲ ثانیه
+ * پنجره را نشان می‌دهد (failsafe در lib.rs) - پس کاربر هیچ‌وقت پنجرهٔ نامرئی ندارد.
+ */
+async function revealWindow() {
   if (!isTauri()) return;
-  requestAnimationFrame(() => {
-    import("@tauri-apps/api/window")
-      .then(({ getCurrentWindow }) => getCurrentWindow().show())
-      .catch(() => { /* در مرورگر بی‌اثر */ });
-  });
-});
+  try {
+    const { getCurrentWindow } = await import("@tauri-apps/api/window");
+    const win = getCurrentWindow();
+    await win.show();
+    await win.setFocus();
+  } catch (err) {
+    console.warn("[tauri] show() failed - the Rust failsafe will reveal the window", err);
+  }
+}
 root.render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
@@ -36,3 +45,6 @@ root.render(
     </QueryClientProvider>
   </React.StrictMode>
 );
+
+// دو rAF یعنی مرورگر دست‌کم یک فریم واقعی کشیده است.
+requestAnimationFrame(() => requestAnimationFrame(() => void revealWindow()));
