@@ -27,8 +27,10 @@ run-*.log
 # tauri / rust
 src-tauri/target/
 target/
+core/target/
 
 # env
 .env
 .env.*
 !.env.example
+src-tauri/gen/

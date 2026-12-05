@@ -14,11 +14,17 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = { version = "2", features = ["protocol-asset"] }
+# No "protocol-asset" here on purpose: the app never loads files from disk into
+# the webview (no convertFileSrc / asset: URLs anywhere in web/src), and
+# tauri-build refuses to compile when a feature is enabled in Cargo.toml but
+# security.assetProtocol is absent from tauri.conf.json. Keeping them in sync
+# means cargo test runs without having to go through 'tauri dev'.
+tauri = { version = "2", features = [] }
 tauri-plugin-opener = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 rusqlite = { version = "0.32", features = ["bundled"] }
+gacc-core = { path = "../core" }
 
 [profile.release]
 codegen-units = 1

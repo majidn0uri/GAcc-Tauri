@@ -1,12 +1,12 @@
 //! هستهٔ Rust اپ ویندوز GAcc — Tauri 2.
 //!
-//! لایه‌های این crate:
-//! - `catalog`  : کاتالوگ فرم‌ها (همان ۸ فرم نسخهٔ .NET) برای اعتبارسنجی سمت هسته
-//! - `db`       : پایگاه‌دادهٔ محلی SQLite (ردیف‌های گرید + دفتر رویداد)
-//! - فرمان‌ها   : پل `invoke` بین React و Rust
+//! لایه‌ها:
+//! - `gacc-core` (crate جدا) : کاتالوگ فرم‌ها + SQLite محلی — بدون وابستگی به Tauri
+//! - این crate               : فرمان‌های `invoke` بین React و Rust + راه‌اندازی پنجره
 
-mod catalog;
-mod db;
+// منطق دامنه در crate مستقل `gacc-core` است تا تست‌ها بدون Tauri اجرا شوند.
+use gacc_core::{catalog, db};
+pub use gacc_core::AuditEntry;
 
 use serde::Serialize;
 use std::sync::Mutex;
@@ -98,13 +98,6 @@ fn save_grid_rows(
 fn load_grid_rows(state: State<'_, AppState>, code: String) -> Result<Vec<serde_json::Value>, String> {
     let conn = state.db.lock().map_err(|_| "lock poisoned".to_string())?;
     db::load_rows(&conn, &code).map_err(|e| e.to_string())
-}
-
-#[derive(Serialize)]
-pub struct AuditEntry {
-    pub at: String,
-    pub event: String,
-    pub detail: String,
 }
 
 /// آخرین رویدادهای دفتر حسابرسی محلی.

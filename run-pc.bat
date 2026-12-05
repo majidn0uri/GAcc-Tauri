@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================================
-rem  GAcc 2 | run-pc.bat   v2026-12-04.12
+rem  GAcc 2 | run-pc.bat   v2026-12-04.13
 rem  Builds and runs the WINDOWS app (Tauri 2 + Rust core).
 rem  Missing prerequisites are installed AUTOMATICALLY with winget:
 rem    Node.js LTS, Rustup (cargo), VS 2026/2022 C++ toolset, WebView2 Runtime
@@ -16,7 +16,7 @@ rem
 rem  every step is also written to run-pc.log next to this file,
 rem  so even a window that flashes shut leaves evidence behind.
 rem ============================================================================
-set "BATVER=2026-12-04.12"
+set "BATVER=2026-12-04.13"
 set "LOG=%~dp0run-pc.log"
 set "HERE=%~dp0"
 set "ARGS=%*"
@@ -123,10 +123,20 @@ rem cargo-net is idempotent: it only writes what is actually needed
 call "%ROOT%\cargo-net.bat" /auto
 >>"%LOG%" echo [auto] cargo-net.bat exit %ERRORLEVEL%
 :cargo_test
+rem Tests live in the gacc-core crate: fast, and no tauri-build / WebView2 / MSVC
+rem involved - a GUI config problem can never masquerade as a failed test.
+if exist "%ROOT%\core\Cargo.toml" goto :cargo_test_core
 pushd "%ROOT%\src-tauri"
 call cargo test --quiet
 set "TESTFAIL=%errorlevel%"
 popd
+goto :cargo_test_done
+:cargo_test_core
+pushd "%ROOT%\core"
+call cargo test --quiet
+set "TESTFAIL=%errorlevel%"
+popd
+:cargo_test_done
 if not "%TESTFAIL%"=="0" goto :e_fail
 >>"%LOG%" echo [4/6] cargo test OK
 
