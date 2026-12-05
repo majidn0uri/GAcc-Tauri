@@ -75,7 +75,7 @@ export function Sidebar({ section }: { section?: string }) {
   return (
     <aside
       className={cn(
-        "flex h-full flex-none flex-col border-l border-sidebar-line bg-gradient-to-b from-sidebar to-sidebar-deep text-sidebar-ink transition-[width] duration-200",
+        "flex h-full flex-none flex-col border-l border-sidebar-line bg-sidebar text-sidebar-ink transition-[width] duration-200",
         railCollapsed ? "w-[54px]" : "w-[204px]"
       )}
       aria-label="سایدبار سامانه"
@@ -86,7 +86,7 @@ export function Sidebar({ section }: { section?: string }) {
           <IconTip label={currentUnit.title} side="left">
             <button
               onClick={() => useUI.getState().setRail(false)}
-              className="grid h-9 w-full place-items-center rounded-lg bg-white/8 text-sm font-bold text-sidebar-accent hover:bg-white/15"
+              className="grid h-9 w-full place-items-center rounded-lg bg-sidebar-mint text-sm font-bold text-sidebar-accent hover:bg-sidebar-hover"
               aria-label={`انتخاب واحد — ${currentUnit.title}`}
             >
               {toPersianDigits(UNITS.indexOf(currentUnit) + 1)}
@@ -99,9 +99,9 @@ export function Sidebar({ section }: { section?: string }) {
               onClick={() => setUnitMenuOpen((v) => !v)}
               aria-haspopup="listbox"
               aria-expanded={unitMenuOpen}
-              className="flex w-full items-center gap-2 rounded-xl bg-white/8 px-2 py-1.5 text-right transition-colors hover:bg-white/12"
+              className="flex w-full items-center gap-2 rounded-xl bg-sidebar-mint px-2 py-1.5 text-right transition-colors hover:bg-sidebar-hover"
             >
-              <span className="grid h-6 w-6 flex-none place-items-center rounded-md bg-sidebar-accent text-2xs font-bold text-sidebar-deep">
+              <span className="grid h-6 w-6 flex-none place-items-center rounded-md bg-sidebar-accent text-2xs font-bold text-sidebar-badge-ink">
                 {toPersianDigits(UNITS.indexOf(currentUnit) + 1)}
               </span>
               <span className="min-w-0 flex-1 leading-tight">
@@ -117,7 +117,7 @@ export function Sidebar({ section }: { section?: string }) {
               <div
                 role="listbox"
                 aria-label="واحدها"
-                className="absolute inset-x-0 top-full z-30 mt-1 rounded-xl border border-sidebar-line bg-sidebar-deep p-1 shadow-card animate-menu-in"
+                className="absolute inset-x-0 top-full z-30 mt-1 rounded-xl border border-sidebar-line bg-sidebar-menu p-1 shadow-card animate-menu-in"
               >
                 {UNITS.map((unit) => {
                   const active = unit.sectionKey === currentUnit.sectionKey;
@@ -133,7 +133,7 @@ export function Sidebar({ section }: { section?: string }) {
                       }}
                       className={cn(
                         "flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-xs transition-colors",
-                        active ? "bg-white/12 text-sidebar-accent" : "text-sidebar-ink hover:bg-white/8"
+                        active ? "bg-sidebar-lime-soft text-sidebar-accent" : "text-sidebar-ink hover:bg-sidebar-hover"
                       )}
                     >
                       <span>{unit.title}</span>
@@ -157,12 +157,12 @@ export function Sidebar({ section }: { section?: string }) {
               onChange={(e) => setSearch(e.target.value)}
               placeholder="جست‌وجوی فرم…"
               aria-label="جست‌وجوی فرم در این واحد"
-              className="h-7 w-full rounded-md border border-sidebar-line bg-black/20 px-2 text-2xs text-sidebar-ink placeholder:text-sidebar-muted/70 focus:outline-none focus:ring-1 focus:ring-sidebar-accent/60"
+              className="h-7 w-full rounded-md border border-sidebar-line bg-sidebar-cream px-2 text-2xs text-sidebar-ink placeholder:text-sidebar-placeholder focus:outline-none focus:ring-1 focus:ring-sidebar-accent/60"
             />
             <IconTip label={allOpen ? "بستن همهٔ شاخه‌ها" : "باز کردن همهٔ شاخه‌ها"} side="left">
               <button
                 onClick={toggleAll}
-                className="grid h-7 w-6 flex-none place-items-center rounded-md text-sidebar-muted hover:bg-white/10 hover:text-sidebar-ink"
+                className="grid h-7 w-6 flex-none place-items-center rounded-md text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-ink"
                 aria-label={allOpen ? "بستن همهٔ شاخه‌ها" : "باز کردن همهٔ شاخه‌ها"}
               >
                 {allOpen ? <ChevronsDownUp className="h-3.5 w-3.5" /> : <ChevronsUpDown className="h-3.5 w-3.5" />}
@@ -180,7 +180,7 @@ export function Sidebar({ section }: { section?: string }) {
                   <button
                     onClick={() => toggleGroup(group.title)}
                     aria-expanded={open}
-                    className="flex w-full items-center gap-1.5 rounded-lg px-1.5 py-1.5 text-xs font-medium text-sidebar-ink transition-colors hover:bg-white/8"
+                    className="flex w-full items-center gap-1.5 rounded-lg px-1.5 py-1.5 text-xs font-medium text-sidebar-ink transition-colors hover:bg-sidebar-hover"
                   >
                     <ChevronDown className={cn("h-3 w-3 text-sidebar-muted transition-transform", !open && "-rotate-90")} />
                     <GroupIcon className="h-3.5 w-3.5 text-sidebar-muted" />
@@ -200,8 +200,8 @@ export function Sidebar({ section }: { section?: string }) {
                                 cn(
                                   "block truncate rounded-lg border-r-2 px-2 py-1.5 text-xs transition-colors",
                                   isActive
-                                    ? "border-sidebar-accent bg-white/12 font-bold text-sidebar-accent"
-                                    : "border-transparent text-sidebar-ink/85 hover:bg-white/8 hover:text-sidebar-ink"
+                                    ? "border-sidebar-accent bg-sidebar-lime-soft font-bold text-sidebar-accent"
+                                    : "border-transparent text-sidebar-ink/85 hover:bg-sidebar-hover hover:text-sidebar-ink"
                                 )
                               }
                               title={`${form.title} — ${form.code}`}
@@ -229,8 +229,8 @@ export function Sidebar({ section }: { section?: string }) {
             <SideLink to="/" icon={LayoutDashboard} label="داشبورد" />
             <SideLink to="/settings" icon={Settings} label="تنظیمات" />
             {user && (
-              <div className="mt-1 flex items-center gap-1.5 rounded-lg bg-black/15 p-1.5">
-                <span className="grid h-6 w-6 flex-none place-items-center rounded-full bg-sidebar-accent text-2xs font-bold text-sidebar-deep">
+              <div className="mt-1 flex items-center gap-1.5 rounded-lg bg-sidebar-cream p-1.5">
+                <span className="grid h-6 w-6 flex-none place-items-center rounded-full bg-sidebar-accent text-2xs font-bold text-sidebar-badge-ink">
                   {user.displayName.slice(0, 1)}
                 </span>
                 <span className="min-w-0 flex-1 leading-tight">
@@ -241,7 +241,7 @@ export function Sidebar({ section }: { section?: string }) {
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-6 w-6 text-sidebar-muted hover:bg-white/10 hover:text-danger"
+                    className="h-6 w-6 text-sidebar-muted hover:bg-sidebar-hover hover:text-danger"
                     onClick={() => {
                       signOut();
                       navigate("/login");
@@ -259,10 +259,10 @@ export function Sidebar({ section }: { section?: string }) {
 
       {railCollapsed && (
         <div className="mt-auto flex flex-col items-center gap-1 p-1.5">
-          <NavLink to="/" aria-label="داشبورد" className="grid h-8 w-8 place-items-center rounded-lg text-sidebar-muted hover:bg-white/10 hover:text-sidebar-ink">
+          <NavLink to="/" aria-label="داشبورد" className="grid h-8 w-8 place-items-center rounded-lg text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-ink">
             <LayoutDashboard className="h-4 w-4" />
           </NavLink>
-          <NavLink to="/settings" aria-label="تنظیمات" className="grid h-8 w-8 place-items-center rounded-lg text-sidebar-muted hover:bg-white/10 hover:text-sidebar-ink">
+          <NavLink to="/settings" aria-label="تنظیمات" className="grid h-8 w-8 place-items-center rounded-lg text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-ink">
             <Settings className="h-4 w-4" />
           </NavLink>
         </div>
@@ -280,8 +280,8 @@ function SideLink({ to, icon: Icon, label }: { to: string; icon: typeof LayoutDa
         cn(
           "flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs transition-colors",
           isActive
-            ? "bg-white/12 font-bold text-sidebar-accent"
-            : "text-sidebar-ink/85 hover:bg-white/8 hover:text-sidebar-ink"
+            ? "bg-sidebar-lime-soft font-bold text-sidebar-accent"
+            : "text-sidebar-ink/85 hover:bg-sidebar-hover hover:text-sidebar-ink"
         )
       }
     >

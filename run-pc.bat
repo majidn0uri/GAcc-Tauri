@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================================
-rem  GAcc 2 | run-pc.bat   v2026-12-05.2
+rem  GAcc 2 | run-pc.bat   v2026-12-05.3
 rem  Builds and runs the WINDOWS app (Tauri 2 + Rust core).
 rem  Missing prerequisites are installed AUTOMATICALLY with winget:
 rem    Node.js LTS, Rustup (cargo), VS 2026/2022 C++ toolset, WebView2 Runtime
@@ -16,7 +16,7 @@ rem
 rem  every step is also written to run-pc.log next to this file,
 rem  so even a window that flashes shut leaves evidence behind.
 rem ============================================================================
-set "BATVER=2026-12-05.2"
+set "BATVER=2026-12-05.3"
 set "LOG=%~dp0run-pc.log"
 set "HERE=%~dp0"
 set "ARGS=%*"
@@ -111,6 +111,8 @@ python tools\sync-versions.py --check >>"%LOG%" 2>&1
 if errorlevel 1 goto :e_vercheck
 if exist "%ROOT%\tools\check-bat-files.py" python tools\check-bat-files.py >>"%LOG%" 2>&1
 if errorlevel 1 goto :e_vercheck
+if exist "%ROOT%\tools\gen-theme-css.py" python tools\gen-theme-css.py --check >>"%LOG%" 2>&1
+if errorlevel 1 goto :e_themecss
 echo [1c/6] scripts verified: same version v%BATVER%, CRLF, ASCII, gotos resolve
 >>"%LOG%" echo [1c/6] version + bat file check OK
 :ver_report_done
@@ -297,6 +299,15 @@ echo     app with no window in the first place.
 >>"%LOG%" echo ERROR git pull failed in stale tree
 goto :stop
 
+
+:e_themecss
+echo.
+echo [X] The theme palette no longer matches the original .NET CSS.
+echo     Fix it with:
+echo         python tools\gen-theme-css.py
+echo     then commit web\src\themes\themes.css.
+>>"%LOG%" echo ERROR theme palette check failed
+goto :stop
 
 :e_vercheck
 echo.

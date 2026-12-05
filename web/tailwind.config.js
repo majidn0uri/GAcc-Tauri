@@ -11,20 +11,28 @@ export default {
       fontFamily: {
         sans: ["Vazirmatn", "IRANSans", "Segoe UI", "Tahoma", "sans-serif"]
       },
+      /**
+       * رنگ‌ها همه از CSS variables می‌آیند و آن متغیرها با
+       * tools/gen-theme-css.py مستقیماً از CSS اصلی .NET ساخته می‌شوند.
+       * فرمت «H S% L%» است، پس اینجا hsl(var(--x)) درست کار می‌کند و
+       * می‌توان با /50 آلفا اضافه کرد: hsl(var(--paper) / .5)
+       */
       colors: {
-        // توکن‌های معنایی — همه از CSS variables تغذیه می‌شوند (۹ پالت)
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",
-        foreground: "hsl(var(--foreground))",
+        foreground: "hsl(var(--foreground, var(--ink)))",
+
         paper: "hsl(var(--paper))",
         cream: "hsl(var(--cream))",
         sand: "hsl(var(--sand))",
         line: "hsl(var(--line))",
         "line-strong": "hsl(var(--line-strong))",
-        ink: "hsl(var(--ink))",
-        "ink-soft": "hsl(var(--ink-soft))",
+        ink: {
+          DEFAULT: "hsl(var(--ink))",
+          soft: "hsl(var(--ink-soft))"
+        },
         muted: {
           DEFAULT: "hsl(var(--muted))",
           foreground: "hsl(var(--muted-foreground))"
@@ -40,6 +48,12 @@ export default {
         moss: "hsl(var(--moss))",
         sage: "hsl(var(--sage))",
         mint: "hsl(var(--mint))",
+
+        // سه توکنی که در نسخهٔ قبل جا افتاده بود
+        info: {
+          DEFAULT: "hsl(var(--info))",
+          soft: "hsl(var(--info-soft))"
+        },
         warn: {
           DEFAULT: "hsl(var(--warn))",
           soft: "hsl(var(--warn-soft))"
@@ -48,6 +62,8 @@ export default {
           DEFAULT: "hsl(var(--danger))",
           soft: "hsl(var(--danger-soft))"
         },
+        peach: "hsl(var(--peach))",
+
         popover: {
           DEFAULT: "hsl(var(--popover))",
           foreground: "hsl(var(--popover-foreground))"
@@ -68,24 +84,47 @@ export default {
           DEFAULT: "hsl(var(--accent))",
           foreground: "hsl(var(--accent-foreground))"
         },
+
+        /**
+         * سایدبار: همیشه از پالت مستقل --side-* استفاده می‌کند.
+         * این پالت در هر تم جدا مقدار می‌گیرد (html[data-theme=X] .f-side)
+         * — همان معماری cascade نسخهٔ اصلی .NET.
+         */
         sidebar: {
-          DEFAULT: "hsl(var(--sidebar))",
-          deep: "hsl(var(--sidebar-deep))",
-          line: "hsl(var(--sidebar-line))",
-          ink: "hsl(var(--sidebar-ink))",
-          muted: "hsl(var(--sidebar-muted))",
-          accent: "hsl(var(--sidebar-accent))"
+          DEFAULT: "hsl(var(--side-paper))",
+          deep: "hsl(var(--side-paper))",
+          cream: "hsl(var(--side-cream))",
+          mint: "hsl(var(--side-mint))",
+          line: "hsl(var(--side-line))",
+          border: "hsl(var(--side-border))",
+          ink: "hsl(var(--side-ink))",
+          "ink-soft": "hsl(var(--side-ink-soft))",
+          muted: "hsl(var(--side-muted))",
+          accent: "hsl(var(--side-accent))",
+          "accent-deep": "hsl(var(--side-accent-deep))",
+          sage: "hsl(var(--side-sage))",
+          hover: "hsl(var(--side-hover))",
+          "lime-soft": "hsl(var(--side-lime-soft))",
+          foot: "hsl(var(--side-foot))",
+          caret: "hsl(var(--side-caret))",
+          placeholder: "hsl(var(--side-placeholder))",
+          menu: "hsl(var(--side-menu))",
+          "badge-ink": "hsl(var(--side-badge-ink))",
+          track: "hsl(var(--side-track))",
+          thumb: "hsl(var(--side-thumb))",
+          "thumb-hover": "hsl(var(--side-thumb-hover))"
         }
       },
       borderRadius: {
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
-        xl: "calc(var(--radius) + 4px)"
+        lg: "var(--radius-card)",
+        md: "var(--radius-control)",
+        sm: "calc(var(--radius-control) - 2px)",
+        xl: "calc(var(--radius-card) + 6px)"
       },
       boxShadow: {
-        rest: "0 1px 2px -1px hsl(var(--ink) / 0.12), 0 1px 3px -2px hsl(var(--ink) / 0.08)",
-        card: "0 14px 40px -24px hsl(var(--ink) / 0.32)"
+        // عیناً همان سایه‌های نسخهٔ اصلی (مقادیر در CSS تم‌ها)
+        rest: "var(--shadow-rest)",
+        card: "var(--shadow-card)"
       },
       fontSize: {
         "2xs": ["10.5px", "16px"]

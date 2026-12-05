@@ -1,0 +1,1880 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<title>۹ تم GAcc</title><style>
+/* ساخته‌شده با tools/gen-theme-css.py — دستی ویرایش نکنید.
+
+   منبع: wwwroot/css اصلی .NET (marz.css :root + color-themes.css +
+   form.css). هیچ رنگی دستی وارد نمی‌شود و هیچ hex‌ای گرد نمی‌شود:
+   hex → HSL با یک رقم اعشار و بازگشت بیت‌به‌بیت دقیق برای همهٔ توکن‌ها.
+
+   :root  = پالت پایه (همان palette تم جنگلی در نسخهٔ اصلی).
+   هر تم فقط متغیرهایی را بازنویسی می‌کند که اصلی بازنویسی می‌کند؛
+   olive عمداً ناقص است و danger/warn/info را از :root ارث می‌برد.
+   سایهٔ html[data-theme=X] .f-side پالت مستقل سایدبار همان تم است
+   (همان معماری cascade نسخهٔ اصلی).
+ */
+
+:root {
+  color-scheme: light;
+  --paper: 43.6 40.7% 94.7%;
+  --cream: 42.9 53.8% 97.5%;
+  --sand: 44.2 34.5% 89.2%;
+  --line: 45 22.7% 82.7%;
+  --line-strong: 142.5 10.5% 55.3%;
+  --ink: 160 33.3% 12.4%;
+  --ink-soft: 154.7 15.4% 24.1%;
+  --muted: 147.3 6.5% 33.1%;
+  --forest: 165 63.8% 18.4%;
+  --forest-deep: 165.7 67.6% 13.3%;
+  --moss: 159.3 14.6% 39%;
+  --lime: 72.3 84.2% 72.7%;
+  --lime-soft: 73.7 77.4% 87.8%;
+  --mint: 77.5 52.2% 91%;
+  --sage: 93.6 12.6% 61%;
+  --warn: 37.1 72.4% 29.8%;
+  --warn-soft: 42.2 82.2% 91.2%;
+  --danger: 9.9 56.3% 42.2%;
+  --danger-soft: 15.5 72.1% 91.6%;
+  --info: 197.3 37.1% 34.9%;
+  --info-soft: 192 29.4% 93.3%;
+  --peach: 16.7 79.6% 78.8%;
+  --foreground: 160 33.3% 12.4%;
+  --background: 43.6 40.7% 94.7%;
+  --muted-foreground: 147.3 6.5% 33.1%;
+  --popover: 42.9 53.8% 97.5%;
+  --popover-foreground: 160 33.3% 12.4%;
+  --card: 42.9 53.8% 97.5%;
+  --card-foreground: 160 33.3% 12.4%;
+  --border: 45 22.7% 82.7%;
+  --input: 45 22.7% 82.7%;
+  --ring: 165 63.8% 18.4%;
+  --primary: 165 63.8% 18.4%;
+  --primary-foreground: 72.3 84.2% 72.7%;
+  --secondary: 77.5 52.2% 91%;
+  --secondary-foreground: 165 63.8% 18.4%;
+  --accent: 73.7 77.4% 87.8%;
+  --accent-foreground: 165 63.8% 18.4%;
+  --radius-control: 9px;
+  --radius-surface: 20px;
+  --radius-field: 8px;
+  --radius-card: 14px;
+  --shadow-rest: 0 1px 2px -1px #152a2329, 0 1px 3px -2px #152a231a;
+  --shadow-card: 0 14px 40px -24px #152a2352;
+  --font-fa: "Vazirmatn", "IRANSans", "Segoe UI", Tahoma, sans-serif;
+  --fs-h1: 32px;
+  --lh-h1: 46px;
+  --fs-h2: 22px;
+  --lh-h2: 33px;
+  --fs-h3: 16px;
+  --lh-h3: 25px;
+  --fs-h4: 14px;
+  --lh-h4: 22px;
+  --fs-body: 14px;
+  --lh-body: 24.5px;
+  --fs-body-sm: 12.5px;
+  --lh-body-sm: 21px;
+  --fs-label: 11px;
+  --lh-label: 16px;
+  --fs-hint: 10px;
+  --h-btn: 24px;
+  --h-field: 24px;
+  --fs-btn: 11px;
+  --fs-field: 11.5px;
+  --fs-cell: 11px;
+  --lh-hint: 16px;
+  --gap-icon: 6px;
+  --gap-tight: 8px;
+  --gap-field: 14px;
+  --gap-block: 20px;
+  --gap-region: 28px;
+}
+
+/* زیتونی/خاکستری */
+html[data-theme="olive"] {
+  color-scheme: light;
+  --paper: 210 11.1% 96.5%;
+  --cream: 0 0% 100%;
+  --sand: 210 10% 92.2%;
+  --line: 210 7.7% 89.8%;
+  --line-strong: 83.3 18.2% 61.2%;
+  --ink: 210 7.1% 11%;
+  --ink-soft: 210 7.1% 22%;
+  --muted: 204 5.3% 37.3%;
+  --forest: 80.5 63.1% 25.5%;
+  --forest-deep: 80.9 64.7% 20%;
+  --moss: 84.4 13.1% 47.8%;
+  --lime: 76.4 57.5% 71.4%;
+  --lime-soft: 75 38.1% 91.8%;
+  --mint: 75 23.5% 93.3%;
+  --sage: 100 7% 66.3%;
+  --foreground: 210 7.1% 11%;
+  --background: 210 11.1% 96.5%;
+  --muted-foreground: 204 5.3% 37.3%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 210 7.1% 11%;
+  --card: 0 0% 100%;
+  --card-foreground: 210 7.1% 11%;
+  --border: 210 7.7% 89.8%;
+  --input: 210 7.7% 89.8%;
+  --ring: 80.5 63.1% 25.5%;
+  --primary: 80.5 63.1% 25.5%;
+  --primary-foreground: 76.4 57.5% 71.4%;
+  --secondary: 75 23.5% 93.3%;
+  --secondary-foreground: 80.5 63.1% 25.5%;
+  --accent: 75 38.1% 91.8%;
+  --accent-foreground: 80.5 63.1% 25.5%;
+  --shadow-rest: 0 1px 2px -1px #1a1c1e26, 0 1px 3px -2px #1a1c1e17;
+  --shadow-card: 0 14px 40px -24px #1a1c1e4d;
+  --color-paper: #f5f6f7;
+  --color-cream: #ffffff;
+  --color-sand: #e9ebed;
+  --color-line: #e3e5e7;
+  --color-line-strong: #a0ae8a;
+  --color-ink: #1a1c1e;
+  --color-ink-soft: #34383c;
+  --color-muted: #5a6064;
+  --color-forest: #4e6a18;
+  --color-forest-deep: #3d5412;
+  --color-moss: #7d8a6a;
+  --color-lime: #c9e08c;
+  --color-lime-soft: #eef2e2;
+  --color-mint: #f0f2ea;
+  --color-sage: #a7afa3;
+}
+
+/* زیتونی/خاکستری — سایدبار */
+html[data-theme="olive"] .f-side {
+  color-scheme: dark;
+  --paper: 210 10% 11.8%;
+  --cream: 202.5 9.5% 16.5%;
+  --line: 207.3 8.7% 24.9%;
+  --ink: 200 13% 95.5%;
+  --ink-soft: 200 9.7% 87.8%;
+  --muted: 204 5.6% 64.7%;
+  --forest: 76.4 57.5% 71.4%;
+  --forest-deep: 78 43.3% 59.2%;
+  --lime-soft: 75.4 36.1% 19%;
+  --mint: 200 9.1% 19.4%;
+  --sage: 203.1 5.6% 45.7%;
+  --foreground: 200 13% 95.5%;
+  --background: 210 10% 11.8%;
+  --muted-foreground: 204 5.6% 64.7%;
+  --popover: 202.5 9.5% 16.5%;
+  --popover-foreground: 200 13% 95.5%;
+  --card: 202.5 9.5% 16.5%;
+  --card-foreground: 200 13% 95.5%;
+  --border: 207.3 8.7% 24.9%;
+  --input: 207.3 8.7% 24.9%;
+  --ring: 76.4 57.5% 71.4%;
+  --primary: 76.4 57.5% 71.4%;
+  --secondary: 200 9.1% 19.4%;
+  --secondary-foreground: 76.4 57.5% 71.4%;
+  --accent: 75.4 36.1% 19%;
+  --accent-foreground: 76.4 57.5% 71.4%;
+  --tree-line: #3d4448;
+  --color-paper: #f5f6f7;
+  --color-cream: #ffffff;
+  --color-sand: #e9ebed;
+  --color-line: #e3e5e7;
+  --color-line-strong: #a0ae8a;
+  --color-ink: #1a1c1e;
+  --color-ink-soft: #34383c;
+  --color-muted: #5a6064;
+  --color-forest: #4e6a18;
+  --color-forest-deep: #3d5412;
+  --color-moss: #7d8a6a;
+  --color-lime: #c9e08c;
+  --color-lime-soft: #eef2e2;
+  --color-mint: #f0f2ea;
+  --color-sage: #a7afa3;
+  --shadow-rest: 0 1px 2px -1px #1a1c1e26, 0 1px 3px -2px #1a1c1e17;
+  --shadow-card: 0 14px 40px -24px #1a1c1e4d;
+}
+
+/* جنگلی */
+html[data-theme="forest"] {
+  color-scheme: light;
+}
+
+/* جنگلی — سایدبار */
+html[data-theme="forest"] .f-side {
+  color-scheme: dark;
+  --paper: 160 33.3% 12.4%;
+  --cream: 160 33.3% 12.4%;
+  --line: 150 5% 46.7%;
+  --ink: 42.9 53.8% 97.5%;
+  --ink-soft: 42.9 53.8% 97.5%;
+  --muted: 72.3 84.2% 72.7%;
+  --forest: 72.3 84.2% 72.7%;
+  --forest-deep: 72 83.3% 76.5%;
+  --moss: 72.3 84.2% 72.7%;
+  --lime-soft: 128.6 20.4% 20.2%;
+  --mint: 161.1 21.8% 17.1%;
+  --sage: 72.3 84.2% 72.7%;
+  --foreground: 42.9 53.8% 97.5%;
+  --background: 160 33.3% 12.4%;
+  --muted-foreground: 72.3 84.2% 72.7%;
+  --popover: 160 33.3% 12.4%;
+  --popover-foreground: 42.9 53.8% 97.5%;
+  --card: 160 33.3% 12.4%;
+  --card-foreground: 42.9 53.8% 97.5%;
+  --border: 150 5% 46.7%;
+  --input: 150 5% 46.7%;
+  --ring: 72.3 84.2% 72.7%;
+  --primary: 72.3 84.2% 72.7%;
+  --secondary: 161.1 21.8% 17.1%;
+  --secondary-foreground: 72.3 84.2% 72.7%;
+  --accent: 128.6 20.4% 20.2%;
+  --accent-foreground: 72.3 84.2% 72.7%;
+  --tree-line: #717d77;
+}
+
+/* آفتابی */
+html[data-theme="sunrise"] {
+  color-scheme: light;
+  --paper: 60 7.7% 97.5%;
+  --cream: 60 7.7% 97.5%;
+  --sand: 60 2.7% 85.5%;
+  --line: 60 3.8% 89.8%;
+  --line-strong: 37.4 76.4% 41.6%;
+  --ink: 0 0% 7.5%;
+  --ink-soft: 180 1.3% 14.7%;
+  --muted: 197.1 3.7% 36.7%;
+  --forest: 37.1 72.8% 33.1%;
+  --forest-deep: 37 69.2% 28%;
+  --moss: 203.1 5.7% 55.5%;
+  --lime: 42.2 93.1% 88.6%;
+  --lime-soft: 38.4 67.6% 92.7%;
+  --mint: 42.4 58.6% 94.3%;
+  --sage: 197.1 3.7% 36.7%;
+  --warn: 37.1 72.4% 29.8%;
+  --warn-soft: 42.2 82.2% 91.2%;
+  --danger: 9.9 56.3% 42.2%;
+  --danger-soft: 15.5 72.1% 91.6%;
+  --foreground: 0 0% 7.5%;
+  --background: 60 7.7% 97.5%;
+  --muted-foreground: 197.1 3.7% 36.7%;
+  --popover: 60 7.7% 97.5%;
+  --popover-foreground: 0 0% 7.5%;
+  --card: 60 7.7% 97.5%;
+  --card-foreground: 0 0% 7.5%;
+  --border: 60 3.8% 89.8%;
+  --input: 60 3.8% 89.8%;
+  --ring: 37.1 72.8% 33.1%;
+  --primary: 37.1 72.8% 33.1%;
+  --primary-foreground: 42.2 93.1% 88.6%;
+  --secondary: 42.4 58.6% 94.3%;
+  --secondary-foreground: 37.1 72.8% 33.1%;
+  --accent: 38.4 67.6% 92.7%;
+  --accent-foreground: 37.1 72.8% 33.1%;
+  --palette-source-1: #f9f9f8;
+  --palette-source-2: #dbdbd9;
+  --palette-source-3: #fac95a;
+  --palette-source-4: #f9a51b;
+  --palette-source-5: #919a9f;
+  --palette-source-6: #131313;
+  --color-check-edge: #89877e;
+  --color-sb-track: #fafaf9;
+  --theme-grid-alternate: #f9f7f1;
+  --theme-side-paper: #131313;
+  --theme-side-cream: #202020;
+  --theme-side-mint: #2c2c2c;
+  --theme-side-line: #5a5f61;
+  --theme-side-border: #5a5f61;
+  --theme-side-ink: #f9f9f8;
+  --theme-side-ink-soft: #f9f9f8;
+  --theme-side-muted: #dbdbd9;
+  --theme-side-forest: #fac95a;
+  --theme-side-forest-deep: #fad072;
+  --theme-side-sage: #dbdbd9;
+  --theme-side-moss: #dbdbd9;
+  --theme-side-item-hover: #2c2c2c;
+  --theme-side-lime-soft: #3a321f;
+  --theme-side-foot: #131313;
+  --theme-side-caret: #dbdbd9;
+  --theme-side-placeholder: #dbdbd9;
+  --theme-side-menu: #202020;
+  --theme-side-badge-ink: #131313;
+  --theme-side-track: #131313;
+  --theme-side-thumb: #919a9f;
+  --theme-side-thumb-hover: #fac95a;
+  --theme-side-scroll-arrow: #fac95a;
+  --theme-side-head-overlay: #00000000;
+  --theme-side-tree-line: #5a5f61;
+  --theme-sidebar-0: #202020;
+  --theme-sidebar-1: #131313;
+  --theme-active-item-0: #3a321f;
+  --theme-active-item-1: #483d23;
+  --theme-side-badge-0: #f9a51b;
+  --theme-side-badge-1: #fac95a;
+  --shadow-rest: 0 1px 2px -1px #13131326, 0 1px 3px -2px #13131317;
+  --shadow-card: 0 14px 40px -24px #1313134d;
+  --color-paper: #f9f9f8;
+  --color-cream: #f9f9f8;
+  --color-sand: #dbdbd9;
+  --color-line: #e6e6e4;
+  --color-line-strong: #bb7e19;
+  --color-ink: #131313;
+  --color-ink-soft: #252626;
+  --color-muted: #5a5f61;
+  --color-forest: #926317;
+  --color-forest-deep: #795316;
+  --color-moss: #878f94;
+  --color-lime: #fdedc7;
+  --color-lime-soft: #f9f0e0;
+  --color-mint: #f9f4e8;
+  --color-sage: #5a5f61;
+  --color-warn: #835915;
+  --color-warn-soft: #fbf0d6;
+  --color-danger: #a8432f;
+  --color-danger-soft: #f9e2da;
+  --grid-alternate: 45 40% 96.1%;
+  --side-paper: 0 0% 7.5%;
+  --side-cream: 0 0% 12.5%;
+  --side-mint: 0 0% 17.3%;
+  --side-line: 197.1 3.7% 36.7%;
+  --side-border: 197.1 3.7% 36.7%;
+  --side-ink: 60 7.7% 97.5%;
+  --side-ink-soft: 60 7.7% 97.5%;
+  --side-muted: 60 2.7% 85.5%;
+  --side-accent: 41.6 94.1% 66.7%;
+  --side-accent-deep: 41.5 93.2% 71.4%;
+  --side-sage: 60 2.7% 85.5%;
+  --side-moss: 60 2.7% 85.5%;
+  --side-hover: 0 0% 17.3%;
+  --side-lime-soft: 42.2 30.3% 17.5%;
+  --side-foot: 0 0% 7.5%;
+  --side-caret: 60 2.7% 85.5%;
+  --side-placeholder: 60 2.7% 85.5%;
+  --side-menu: 0 0% 12.5%;
+  --side-badge-ink: 0 0% 7.5%;
+  --side-track: 0 0% 7.5%;
+  --side-thumb: 201.4 6.8% 59.6%;
+  --side-thumb-hover: 41.6 94.1% 66.7%;
+  --side-scroll-arrow: 41.6 94.1% 66.7%;
+  --side-tree-line: 197.1 3.7% 36.7%;
+}
+
+/* آفتابی — سایدبار */
+html[data-theme="sunrise"] .f-side {
+  color-scheme: dark;
+  --paper: 0 0% 7.5%;
+  --cream: 0 0% 12.5%;
+  --line: 197.1 3.7% 36.7%;
+  --ink: 60 7.7% 97.5%;
+  --ink-soft: 60 7.7% 97.5%;
+  --muted: 60 2.7% 85.5%;
+  --forest: 41.6 94.1% 66.7%;
+  --forest-deep: 41.5 93.2% 71.4%;
+  --moss: 60 2.7% 85.5%;
+  --lime-soft: 42.2 30.3% 17.5%;
+  --mint: 0 0% 17.3%;
+  --sage: 60 2.7% 85.5%;
+  --foreground: 60 7.7% 97.5%;
+  --background: 0 0% 7.5%;
+  --muted-foreground: 60 2.7% 85.5%;
+  --popover: 0 0% 12.5%;
+  --popover-foreground: 60 7.7% 97.5%;
+  --card: 0 0% 12.5%;
+  --card-foreground: 60 7.7% 97.5%;
+  --border: 197.1 3.7% 36.7%;
+  --input: 197.1 3.7% 36.7%;
+  --ring: 41.6 94.1% 66.7%;
+  --primary: 41.6 94.1% 66.7%;
+  --secondary: 0 0% 17.3%;
+  --secondary-foreground: 41.6 94.1% 66.7%;
+  --accent: 42.2 30.3% 17.5%;
+  --accent-foreground: 41.6 94.1% 66.7%;
+  --tree-line: #5a5f61;
+  --palette-source-1: #f9f9f8;
+  --palette-source-2: #dbdbd9;
+  --palette-source-3: #fac95a;
+  --palette-source-4: #f9a51b;
+  --palette-source-5: #919a9f;
+  --palette-source-6: #131313;
+  --color-paper: #f9f9f8;
+  --color-cream: #f9f9f8;
+  --color-sand: #dbdbd9;
+  --color-line: #e6e6e4;
+  --color-line-strong: #bb7e19;
+  --color-ink: #131313;
+  --color-ink-soft: #252626;
+  --color-muted: #5a5f61;
+  --color-forest: #926317;
+  --color-forest-deep: #795316;
+  --color-moss: #878f94;
+  --color-lime: #fdedc7;
+  --color-lime-soft: #f9f0e0;
+  --color-mint: #f9f4e8;
+  --color-sage: #5a5f61;
+  --color-warn: #835915;
+  --color-warn-soft: #fbf0d6;
+  --color-danger: #a8432f;
+  --color-danger-soft: #f9e2da;
+  --color-check-edge: #89877e;
+  --color-sb-track: #fafaf9;
+  --grid-alternate: 45 40% 96.1%;
+  --side-paper: 0 0% 7.5%;
+  --side-cream: 0 0% 12.5%;
+  --side-mint: 0 0% 17.3%;
+  --side-line: 197.1 3.7% 36.7%;
+  --side-border: 197.1 3.7% 36.7%;
+  --side-ink: 60 7.7% 97.5%;
+  --side-ink-soft: 60 7.7% 97.5%;
+  --side-muted: 60 2.7% 85.5%;
+  --side-accent: 41.6 94.1% 66.7%;
+  --side-accent-deep: 41.5 93.2% 71.4%;
+  --side-sage: 60 2.7% 85.5%;
+  --side-moss: 60 2.7% 85.5%;
+  --side-hover: 0 0% 17.3%;
+  --side-lime-soft: 42.2 30.3% 17.5%;
+  --side-foot: 0 0% 7.5%;
+  --side-caret: 60 2.7% 85.5%;
+  --side-placeholder: 60 2.7% 85.5%;
+  --side-menu: 0 0% 12.5%;
+  --side-badge-ink: 0 0% 7.5%;
+  --side-track: 0 0% 7.5%;
+  --side-thumb: 201.4 6.8% 59.6%;
+  --side-thumb-hover: 41.6 94.1% 66.7%;
+  --side-scroll-arrow: 41.6 94.1% 66.7%;
+  --side-tree-line: 197.1 3.7% 36.7%;
+  --theme-sidebar-0: #202020;
+  --theme-sidebar-1: #131313;
+  --theme-active-item-0: #3a321f;
+  --theme-active-item-1: #483d23;
+  --theme-side-badge-0: #f9a51b;
+  --theme-side-badge-1: #fac95a;
+  --shadow-rest: 0 1px 2px -1px #13131326, 0 1px 3px -2px #13131317;
+  --shadow-card: 0 14px 40px -24px #1313134d;
+}
+
+/* آبی آرام */
+html[data-theme="aftercare"] {
+  color-scheme: light;
+  --paper: 240 6.7% 97.1%;
+  --cream: 0 0% 99.6%;
+  --sand: 0 0% 87.8%;
+  --line: 220 2.9% 79.4%;
+  --line-strong: 189.4 20.3% 50.8%;
+  --ink: 20 2.9% 20.2%;
+  --ink-soft: 0 2.4% 24.9%;
+  --muted: 10 3% 38.8%;
+  --forest: 189.5 18.6% 40%;
+  --forest-deep: 189.7 18.1% 33.5%;
+  --moss: 7.5 3.5% 55.7%;
+  --lime: 0 0% 99.6%;
+  --lime-soft: 195 40% 96.1%;
+  --mint: 188.6 36.8% 96.3%;
+  --sage: 10 3% 38.8%;
+  --warn: 37.1 72.4% 29.8%;
+  --warn-soft: 42.2 82.2% 91.2%;
+  --danger: 9.9 56.3% 42.2%;
+  --danger-soft: 15.5 72.1% 91.6%;
+  --foreground: 20 2.9% 20.2%;
+  --background: 240 6.7% 97.1%;
+  --muted-foreground: 10 3% 38.8%;
+  --popover: 0 0% 99.6%;
+  --popover-foreground: 20 2.9% 20.2%;
+  --card: 0 0% 99.6%;
+  --card-foreground: 20 2.9% 20.2%;
+  --border: 220 2.9% 79.4%;
+  --input: 220 2.9% 79.4%;
+  --ring: 189.5 18.6% 40%;
+  --primary: 189.5 18.6% 40%;
+  --primary-foreground: 0 0% 99.6%;
+  --secondary: 188.6 36.8% 96.3%;
+  --secondary-foreground: 189.5 18.6% 40%;
+  --accent: 195 40% 96.1%;
+  --accent-foreground: 189.5 18.6% 40%;
+  --palette-source-1: #fefefe;
+  --palette-source-2: #f7f7f8;
+  --palette-source-3: #e0e0e0;
+  --palette-source-4: #c9cacc;
+  --palette-source-5: #88c2cd;
+  --palette-source-6: #aca4a2;
+  --color-check-edge: #878787;
+  --color-sb-track: #fefefe;
+  --theme-grid-alternate: #f9fbfc;
+  --theme-side-paper: #aca4a2;
+  --theme-side-cream: #aca4a2;
+  --theme-side-mint: #b6afad;
+  --theme-side-line: #686260;
+  --theme-side-border: #686260;
+  --theme-side-ink: #292524;
+  --theme-side-ink-soft: #292524;
+  --theme-side-muted: #3a3a3a;
+  --theme-side-forest: #2f3d40;
+  --theme-side-forest-deep: #2e393c;
+  --theme-side-sage: #3a3a3a;
+  --theme-side-moss: #3a3a3a;
+  --theme-side-item-hover: #b6afad;
+  --theme-side-lime-soft: #a6a9aa;
+  --theme-side-foot: #aca4a2;
+  --theme-side-caret: #3a3a3a;
+  --theme-side-placeholder: #3a3a3a;
+  --theme-side-menu: #aca4a2;
+  --theme-side-badge-ink: #292524;
+  --theme-side-track: #aca4a2;
+  --theme-side-thumb: #41575c;
+  --theme-side-thumb-hover: #2f3d40;
+  --theme-side-scroll-arrow: #2f3d40;
+  --theme-side-head-overlay: #00000000;
+  --theme-side-tree-line: #686260;
+  --theme-sidebar-0: #aca4a2;
+  --theme-sidebar-1: #aca4a2;
+  --theme-active-item-0: #a0aeb0;
+  --theme-active-item-1: #a0aeb0;
+  --theme-side-badge-0: #88c2cd;
+  --theme-side-badge-1: #9ccbd4;
+  --shadow-rest: 0 1px 2px -1px #35333226, 0 1px 3px -2px #35333217;
+  --shadow-card: 0 14px 40px -24px #3533324d;
+  --color-paper: #f7f7f8;
+  --color-cream: #fefefe;
+  --color-sand: #e0e0e0;
+  --color-line: #c9cacc;
+  --color-line-strong: #68939b;
+  --color-ink: #353332;
+  --color-ink-soft: #413e3e;
+  --color-muted: #666160;
+  --color-forest: #537379;
+  --color-forest-deep: #466065;
+  --color-moss: #928b8a;
+  --color-lime: #fefefe;
+  --color-lime-soft: #f1f7f9;
+  --color-mint: #f2f8f9;
+  --color-sage: #666160;
+  --color-warn: #835915;
+  --color-warn-soft: #fbf0d6;
+  --color-danger: #a8432f;
+  --color-danger-soft: #f9e2da;
+  --grid-alternate: 200 33.3% 98.2%;
+  --side-paper: 12 5.7% 65.5%;
+  --side-cream: 12 5.7% 65.5%;
+  --side-mint: 13.3 5.8% 69.6%;
+  --side-line: 15 4% 39.2%;
+  --side-border: 15 4% 39.2%;
+  --side-ink: 12 6.5% 15.1%;
+  --side-ink-soft: 12 6.5% 15.1%;
+  --side-muted: 0 0% 22.7%;
+  --side-accent: 190.6 15.3% 21.8%;
+  --side-accent-deep: 192.9 13.2% 20.8%;
+  --side-sage: 0 0% 22.7%;
+  --side-moss: 0 0% 22.7%;
+  --side-hover: 13.3 5.8% 69.6%;
+  --side-lime-soft: 195 2.3% 65.9%;
+  --side-foot: 12 5.7% 65.5%;
+  --side-caret: 0 0% 22.7%;
+  --side-placeholder: 0 0% 22.7%;
+  --side-menu: 12 5.7% 65.5%;
+  --side-badge-ink: 12 6.5% 15.1%;
+  --side-track: 12 5.7% 65.5%;
+  --side-thumb: 191.1 17.2% 30.8%;
+  --side-thumb-hover: 190.6 15.3% 21.8%;
+  --side-scroll-arrow: 190.6 15.3% 21.8%;
+  --side-tree-line: 15 4% 39.2%;
+}
+
+/* آبی آرام — سایدبار */
+html[data-theme="aftercare"] .f-side {
+  color-scheme: dark;
+  --paper: 12 5.7% 65.5%;
+  --cream: 12 5.7% 65.5%;
+  --line: 15 4% 39.2%;
+  --ink: 12 6.5% 15.1%;
+  --ink-soft: 12 6.5% 15.1%;
+  --muted: 0 0% 22.7%;
+  --forest: 190.6 15.3% 21.8%;
+  --forest-deep: 192.9 13.2% 20.8%;
+  --moss: 0 0% 22.7%;
+  --lime-soft: 195 2.3% 65.9%;
+  --mint: 13.3 5.8% 69.6%;
+  --sage: 0 0% 22.7%;
+  --foreground: 12 6.5% 15.1%;
+  --background: 12 5.7% 65.5%;
+  --muted-foreground: 0 0% 22.7%;
+  --popover: 12 5.7% 65.5%;
+  --popover-foreground: 12 6.5% 15.1%;
+  --card: 12 5.7% 65.5%;
+  --card-foreground: 12 6.5% 15.1%;
+  --border: 15 4% 39.2%;
+  --input: 15 4% 39.2%;
+  --ring: 190.6 15.3% 21.8%;
+  --primary: 190.6 15.3% 21.8%;
+  --secondary: 13.3 5.8% 69.6%;
+  --secondary-foreground: 190.6 15.3% 21.8%;
+  --accent: 195 2.3% 65.9%;
+  --accent-foreground: 190.6 15.3% 21.8%;
+  --tree-line: #686260;
+  --palette-source-1: #fefefe;
+  --palette-source-2: #f7f7f8;
+  --palette-source-3: #e0e0e0;
+  --palette-source-4: #c9cacc;
+  --palette-source-5: #88c2cd;
+  --palette-source-6: #aca4a2;
+  --color-paper: #f7f7f8;
+  --color-cream: #fefefe;
+  --color-sand: #e0e0e0;
+  --color-line: #c9cacc;
+  --color-line-strong: #68939b;
+  --color-ink: #353332;
+  --color-ink-soft: #413e3e;
+  --color-muted: #666160;
+  --color-forest: #537379;
+  --color-forest-deep: #466065;
+  --color-moss: #928b8a;
+  --color-lime: #fefefe;
+  --color-lime-soft: #f1f7f9;
+  --color-mint: #f2f8f9;
+  --color-sage: #666160;
+  --color-warn: #835915;
+  --color-warn-soft: #fbf0d6;
+  --color-danger: #a8432f;
+  --color-danger-soft: #f9e2da;
+  --color-check-edge: #878787;
+  --color-sb-track: #fefefe;
+  --grid-alternate: 200 33.3% 98.2%;
+  --side-paper: 12 5.7% 65.5%;
+  --side-cream: 12 5.7% 65.5%;
+  --side-mint: 13.3 5.8% 69.6%;
+  --side-line: 15 4% 39.2%;
+  --side-border: 15 4% 39.2%;
+  --side-ink: 12 6.5% 15.1%;
+  --side-ink-soft: 12 6.5% 15.1%;
+  --side-muted: 0 0% 22.7%;
+  --side-accent: 190.6 15.3% 21.8%;
+  --side-accent-deep: 192.9 13.2% 20.8%;
+  --side-sage: 0 0% 22.7%;
+  --side-moss: 0 0% 22.7%;
+  --side-hover: 13.3 5.8% 69.6%;
+  --side-lime-soft: 195 2.3% 65.9%;
+  --side-foot: 12 5.7% 65.5%;
+  --side-caret: 0 0% 22.7%;
+  --side-placeholder: 0 0% 22.7%;
+  --side-menu: 12 5.7% 65.5%;
+  --side-badge-ink: 12 6.5% 15.1%;
+  --side-track: 12 5.7% 65.5%;
+  --side-thumb: 191.1 17.2% 30.8%;
+  --side-thumb-hover: 190.6 15.3% 21.8%;
+  --side-scroll-arrow: 190.6 15.3% 21.8%;
+  --side-tree-line: 15 4% 39.2%;
+  --theme-sidebar-0: #aca4a2;
+  --theme-sidebar-1: #aca4a2;
+  --theme-active-item-0: #a0aeb0;
+  --theme-active-item-1: #a0aeb0;
+  --theme-side-badge-0: #88c2cd;
+  --theme-side-badge-1: #9ccbd4;
+  --shadow-rest: 0 1px 2px -1px #35333226, 0 1px 3px -2px #35333217;
+  --shadow-card: 0 14px 40px -24px #3533324d;
+}
+
+/* اسپکترا */
+html[data-theme="spectra"] {
+  color-scheme: dark;
+  --paper: 228 6.5% 15.1%;
+  --cream: 234 8.3% 23.5%;
+  --sand: 234 6.8% 28.6%;
+  --line: 232.5 4% 38.8%;
+  --line-strong: 237.1 82.2% 80.2%;
+  --ink: 320 4.1% 85.7%;
+  --ink-soft: 260 3.3% 82.2%;
+  --muted: 216 6.8% 71.4%;
+  --forest: 237.1 82.2% 80.2%;
+  --forest-deep: 236.4 82.7% 84.1%;
+  --moss: 213.8 7% 55.3%;
+  --lime: 228 6.5% 15.1%;
+  --lime-soft: 235.4 11.7% 21.8%;
+  --mint: 232.5 8% 19.6%;
+  --sage: 216 6.8% 71.4%;
+  --warn: 40.5 85.4% 73.1%;
+  --warn-soft: 39.3 29.9% 19%;
+  --danger: 9.5 100% 81.4%;
+  --danger-soft: 357.9 23.6% 24.1%;
+  --foreground: 320 4.1% 85.7%;
+  --background: 228 6.5% 15.1%;
+  --muted-foreground: 216 6.8% 71.4%;
+  --popover: 234 8.3% 23.5%;
+  --popover-foreground: 320 4.1% 85.7%;
+  --card: 234 8.3% 23.5%;
+  --card-foreground: 320 4.1% 85.7%;
+  --border: 232.5 4% 38.8%;
+  --input: 232.5 4% 38.8%;
+  --ring: 237.1 82.2% 80.2%;
+  --primary: 237.1 82.2% 80.2%;
+  --primary-foreground: 228 6.5% 15.1%;
+  --secondary: 232.5 8% 19.6%;
+  --secondary-foreground: 237.1 82.2% 80.2%;
+  --accent: 235.4 11.7% 21.8%;
+  --accent-foreground: 237.1 82.2% 80.2%;
+  --palette-source-1: #dcd9db;
+  --palette-source-2: #a3a7f6;
+  --palette-source-3: #858c95;
+  --palette-source-4: #5f6067;
+  --palette-source-5: #373841;
+  --palette-source-6: #242529;
+  --color-check-edge: #8a91a6;
+  --color-sb-track: #33343c;
+  --theme-grid-alternate: #33343c;
+  --theme-side-paper: #2b2422;
+  --theme-side-cream: #2b2422;
+  --theme-side-mint: #352c28;
+  --theme-side-line: #6b5952;
+  --theme-side-border: #6b5952;
+  --theme-side-ink: #dcd9db;
+  --theme-side-ink-soft: #dcd9db;
+  --theme-side-muted: #a6abb2;
+  --theme-side-forest: #a3a7f6;
+  --theme-side-forest-deep: #acaef2;
+  --theme-side-sage: #a6abb2;
+  --theme-side-moss: #a6abb2;
+  --theme-side-item-hover: #352c28;
+  --theme-side-lime-soft: #3b302b;
+  --theme-side-foot: #2b2422;
+  --theme-side-caret: #a6abb2;
+  --theme-side-placeholder: #a6abb2;
+  --theme-side-menu: #2b2422;
+  --theme-side-badge-ink: #292524;
+  --theme-side-track: #2b2422;
+  --theme-side-thumb: #717278;
+  --theme-side-thumb-hover: #a3a7f6;
+  --theme-side-scroll-arrow: #a3a7f6;
+  --theme-side-head-overlay: #00000000;
+  --theme-side-tree-line: #6b5952;
+  --theme-sidebar-0: #2b2422;
+  --theme-sidebar-1: #2b2422;
+  --theme-active-item-0: #443530;
+  --theme-active-item-1: #4b3a34;
+  --theme-side-badge-0: #a3a7f6;
+  --theme-side-badge-1: #b5b9f8;
+  --shadow-rest: 0 1px 2px -1px #00000026, 0 1px 3px -2px #00000017;
+  --shadow-card: 0 14px 40px -24px #0000004d;
+  --color-paper: #242529;
+  --color-cream: #373841;
+  --color-sand: #44454e;
+  --color-line: #5f6067;
+  --color-line-strong: #a3a7f6;
+  --color-ink: #dcd9db;
+  --color-ink-soft: #d1d0d3;
+  --color-muted: #b1b5bb;
+  --color-forest: #a3a7f6;
+  --color-forest-deep: #b5b9f8;
+  --color-moss: #858c95;
+  --color-lime: #242529;
+  --color-lime-soft: #31323e;
+  --color-mint: #2e2f36;
+  --color-sage: #b1b5bb;
+  --color-warn: #f5cf80;
+  --color-warn-soft: #3f3522;
+  --color-danger: #ffafa0;
+  --color-danger-soft: #4c2f30;
+  --grid-alternate: 233.3 8.1% 21.8%;
+  --side-paper: 13.3 11.7% 15.1%;
+  --side-cream: 13.3 11.7% 15.1%;
+  --side-mint: 18.5 14% 18.2%;
+  --side-line: 16.8 13.2% 37.1%;
+  --side-border: 16.8 13.2% 37.1%;
+  --side-ink: 320 4.1% 85.7%;
+  --side-ink-soft: 320 4.1% 85.7%;
+  --side-muted: 215 7.2% 67.5%;
+  --side-accent: 237.1 82.2% 80.2%;
+  --side-accent-deep: 238.3 72.9% 81.2%;
+  --side-sage: 215 7.2% 67.5%;
+  --side-moss: 215 7.2% 67.5%;
+  --side-hover: 18.5 14% 18.2%;
+  --side-lime-soft: 18.7 15.7% 20%;
+  --side-foot: 13.3 11.7% 15.1%;
+  --side-caret: 215 7.2% 67.5%;
+  --side-placeholder: 215 7.2% 67.5%;
+  --side-menu: 13.3 11.7% 15.1%;
+  --side-badge-ink: 12 6.5% 15.1%;
+  --side-track: 13.3 11.7% 15.1%;
+  --side-thumb: 231.4 3% 45.7%;
+  --side-thumb-hover: 237.1 82.2% 80.2%;
+  --side-scroll-arrow: 237.1 82.2% 80.2%;
+  --side-tree-line: 16.8 13.2% 37.1%;
+}
+
+/* اسپکترا — سایدبار */
+html[data-theme="spectra"] .f-side {
+  color-scheme: dark;
+  --paper: 13.3 11.7% 15.1%;
+  --cream: 13.3 11.7% 15.1%;
+  --line: 16.8 13.2% 37.1%;
+  --ink: 320 4.1% 85.7%;
+  --ink-soft: 320 4.1% 85.7%;
+  --muted: 215 7.2% 67.5%;
+  --forest: 237.1 82.2% 80.2%;
+  --forest-deep: 238.3 72.9% 81.2%;
+  --moss: 215 7.2% 67.5%;
+  --lime-soft: 18.7 15.7% 20%;
+  --mint: 18.5 14% 18.2%;
+  --sage: 215 7.2% 67.5%;
+  --foreground: 320 4.1% 85.7%;
+  --background: 13.3 11.7% 15.1%;
+  --muted-foreground: 215 7.2% 67.5%;
+  --popover: 13.3 11.7% 15.1%;
+  --popover-foreground: 320 4.1% 85.7%;
+  --card: 13.3 11.7% 15.1%;
+  --card-foreground: 320 4.1% 85.7%;
+  --border: 16.8 13.2% 37.1%;
+  --input: 16.8 13.2% 37.1%;
+  --ring: 237.1 82.2% 80.2%;
+  --primary: 237.1 82.2% 80.2%;
+  --secondary: 18.5 14% 18.2%;
+  --secondary-foreground: 237.1 82.2% 80.2%;
+  --accent: 18.7 15.7% 20%;
+  --accent-foreground: 237.1 82.2% 80.2%;
+  --tree-line: #6b5952;
+  --palette-source-1: #dcd9db;
+  --palette-source-2: #a3a7f6;
+  --palette-source-3: #858c95;
+  --palette-source-4: #5f6067;
+  --palette-source-5: #373841;
+  --palette-source-6: #242529;
+  --color-paper: #242529;
+  --color-cream: #373841;
+  --color-sand: #44454e;
+  --color-line: #5f6067;
+  --color-line-strong: #a3a7f6;
+  --color-ink: #dcd9db;
+  --color-ink-soft: #d1d0d3;
+  --color-muted: #b1b5bb;
+  --color-forest: #a3a7f6;
+  --color-forest-deep: #b5b9f8;
+  --color-moss: #858c95;
+  --color-lime: #242529;
+  --color-lime-soft: #31323e;
+  --color-mint: #2e2f36;
+  --color-sage: #b1b5bb;
+  --color-warn: #f5cf80;
+  --color-warn-soft: #3f3522;
+  --color-danger: #ffafa0;
+  --color-danger-soft: #4c2f30;
+  --color-check-edge: #8a91a6;
+  --color-sb-track: #33343c;
+  --grid-alternate: 233.3 8.1% 21.8%;
+  --side-paper: 13.3 11.7% 15.1%;
+  --side-cream: 13.3 11.7% 15.1%;
+  --side-mint: 18.5 14% 18.2%;
+  --side-line: 16.8 13.2% 37.1%;
+  --side-border: 16.8 13.2% 37.1%;
+  --side-ink: 320 4.1% 85.7%;
+  --side-ink-soft: 320 4.1% 85.7%;
+  --side-muted: 215 7.2% 67.5%;
+  --side-accent: 237.1 82.2% 80.2%;
+  --side-accent-deep: 238.3 72.9% 81.2%;
+  --side-sage: 215 7.2% 67.5%;
+  --side-moss: 215 7.2% 67.5%;
+  --side-hover: 18.5 14% 18.2%;
+  --side-lime-soft: 18.7 15.7% 20%;
+  --side-foot: 13.3 11.7% 15.1%;
+  --side-caret: 215 7.2% 67.5%;
+  --side-placeholder: 215 7.2% 67.5%;
+  --side-menu: 13.3 11.7% 15.1%;
+  --side-badge-ink: 12 6.5% 15.1%;
+  --side-track: 13.3 11.7% 15.1%;
+  --side-thumb: 231.4 3% 45.7%;
+  --side-thumb-hover: 237.1 82.2% 80.2%;
+  --side-scroll-arrow: 237.1 82.2% 80.2%;
+  --side-tree-line: 16.8 13.2% 37.1%;
+  --theme-sidebar-0: #2b2422;
+  --theme-sidebar-1: #2b2422;
+  --theme-active-item-0: #443530;
+  --theme-active-item-1: #4b3a34;
+  --theme-side-badge-0: #a3a7f6;
+  --theme-side-badge-1: #b5b9f8;
+  --shadow-rest: 0 1px 2px -1px #00000026, 0 1px 3px -2px #00000017;
+  --shadow-card: 0 14px 40px -24px #0000004d;
+}
+
+/* یشمی نئون */
+html[data-theme="retro"] {
+  color-scheme: light;
+  --paper: 206.7 17% 89.6%;
+  --cream: 180 14.3% 98.6%;
+  --sand: 206.7 17% 89.6%;
+  --line: 169.6 17.6% 74.3%;
+  --line-strong: 187.7 33.7% 40.8%;
+  --ink: 186 60.6% 12.9%;
+  --ink-soft: 185.5 47.8% 18%;
+  --muted: 187.5 32.2% 34.1%;
+  --forest: 186.3 90.6% 20.8%;
+  --forest-deep: 186.2 82.8% 18.2%;
+  --moss: 187.7 33.7% 40.8%;
+  --lime: 155.3 68.5% 57.6%;
+  --lime-soft: 185.5 21.6% 90%;
+  --mint: 171.4 17.1% 92%;
+  --sage: 187.5 32.2% 34.1%;
+  --warn: 37.1 72.4% 29.8%;
+  --warn-soft: 42.2 82.2% 91.2%;
+  --danger: 9.9 56.3% 42.2%;
+  --danger-soft: 15.5 72.1% 91.6%;
+  --foreground: 186 60.6% 12.9%;
+  --background: 206.7 17% 89.6%;
+  --muted-foreground: 187.5 32.2% 34.1%;
+  --popover: 180 14.3% 98.6%;
+  --popover-foreground: 186 60.6% 12.9%;
+  --card: 180 14.3% 98.6%;
+  --card-foreground: 186 60.6% 12.9%;
+  --border: 169.6 17.6% 74.3%;
+  --input: 169.6 17.6% 74.3%;
+  --ring: 186.3 90.6% 20.8%;
+  --primary: 186.3 90.6% 20.8%;
+  --primary-foreground: 155.3 68.5% 57.6%;
+  --secondary: 171.4 17.1% 92%;
+  --secondary-foreground: 186.3 90.6% 20.8%;
+  --accent: 185.5 21.6% 90%;
+  --accent-foreground: 186.3 90.6% 20.8%;
+  --palette-source-1: #fbfcfc;
+  --palette-source-2: #e0e5e9;
+  --palette-source-3: #b2c9c5;
+  --palette-source-4: #1bd488;
+  --palette-source-5: #45828b;
+  --palette-source-6: #055b65;
+  --color-check-edge: #397b84;
+  --color-sb-track: #fcfdfd;
+  --theme-grid-alternate: #f2f6f5;
+  --theme-side-paper: #055b65;
+  --theme-side-cream: #13646d;
+  --theme-side-mint: #206d76;
+  --theme-side-line: #29717a;
+  --theme-side-border: #29717a;
+  --theme-side-ink: #fbfcfc;
+  --theme-side-ink-soft: #fbfcfc;
+  --theme-side-muted: #d9e5e3;
+  --theme-side-forest: #adf0d4;
+  --theme-side-forest-deep: #a8eed1;
+  --theme-side-sage: #d9e5e3;
+  --theme-side-moss: #d9e5e3;
+  --theme-side-item-hover: #206d76;
+  --theme-side-lime-soft: #09706b;
+  --theme-side-foot: #055b65;
+  --theme-side-caret: #d9e5e3;
+  --theme-side-placeholder: #d9e5e3;
+  --theme-side-menu: #13646d;
+  --theme-side-badge-ink: #0d3135;
+  --theme-side-track: #055b65;
+  --theme-side-thumb: #45828b;
+  --theme-side-thumb-hover: #1bd488;
+  --theme-side-scroll-arrow: #1bd488;
+  --theme-side-head-overlay: #00000000;
+  --theme-side-tree-line: #29717a;
+  --theme-sidebar-0: #055b65;
+  --theme-sidebar-1: #055b65;
+  --theme-active-item-0: #09706b;
+  --theme-active-item-1: #0a776d;
+  --theme-side-badge-0: #1bd488;
+  --theme-side-badge-1: #b2c9c5;
+  --shadow-rest: 0 1px 2px -1px #0d313526, 0 1px 3px -2px #0d313517;
+  --shadow-card: 0 14px 40px -24px #0d31354d;
+  --color-paper: #e0e5e9;
+  --color-cream: #fbfcfc;
+  --color-sand: #e0e5e9;
+  --color-line: #b2c9c5;
+  --color-line-strong: #45828b;
+  --color-ink: #0d3135;
+  --color-ink-soft: #184044;
+  --color-muted: #3b6c73;
+  --color-forest: #055b65;
+  --color-forest-deep: #084d55;
+  --color-moss: #45828b;
+  --color-lime: #49dda0;
+  --color-lime-soft: #e0eaeb;
+  --color-mint: #e7eeed;
+  --color-sage: #3b6c73;
+  --color-warn: #835915;
+  --color-warn-soft: #fbf0d6;
+  --color-danger: #a8432f;
+  --color-danger-soft: #f9e2da;
+  --grid-alternate: 165 18.2% 95.7%;
+  --side-paper: 186.3 90.6% 20.8%;
+  --side-cream: 186 70.3% 25.1%;
+  --side-mint: 186.3 57.3% 29.4%;
+  --side-line: 186.7 49.7% 32%;
+  --side-border: 186.7 49.7% 32%;
+  --side-ink: 180 14.3% 98.6%;
+  --side-ink-soft: 180 14.3% 98.6%;
+  --side-muted: 170 18.8% 87.5%;
+  --side-accent: 154.9 69.1% 81%;
+  --side-accent-deep: 155.1 67.3% 79.6%;
+  --side-sage: 170 18.8% 87.5%;
+  --side-moss: 170 18.8% 87.5%;
+  --side-hover: 186.3 57.3% 29.4%;
+  --side-lime-soft: 177.1 85.1% 23.7%;
+  --side-foot: 186.3 90.6% 20.8%;
+  --side-caret: 170 18.8% 87.5%;
+  --side-placeholder: 170 18.8% 87.5%;
+  --side-menu: 186 70.3% 25.1%;
+  --side-badge-ink: 186 60.6% 12.9%;
+  --side-track: 186.3 90.6% 20.8%;
+  --side-thumb: 187.7 33.7% 40.8%;
+  --side-thumb-hover: 155.4 77.4% 46.9%;
+  --side-scroll-arrow: 155.4 77.4% 46.9%;
+  --side-tree-line: 186.7 49.7% 32%;
+}
+
+/* یشمی نئون — سایدبار */
+html[data-theme="retro"] .f-side {
+  color-scheme: dark;
+  --paper: 186.3 90.6% 20.8%;
+  --cream: 186 70.3% 25.1%;
+  --line: 186.7 49.7% 32%;
+  --ink: 180 14.3% 98.6%;
+  --ink-soft: 180 14.3% 98.6%;
+  --muted: 170 18.8% 87.5%;
+  --forest: 154.9 69.1% 81%;
+  --forest-deep: 155.1 67.3% 79.6%;
+  --moss: 170 18.8% 87.5%;
+  --lime-soft: 177.1 85.1% 23.7%;
+  --mint: 186.3 57.3% 29.4%;
+  --sage: 170 18.8% 87.5%;
+  --foreground: 180 14.3% 98.6%;
+  --background: 186.3 90.6% 20.8%;
+  --muted-foreground: 170 18.8% 87.5%;
+  --popover: 186 70.3% 25.1%;
+  --popover-foreground: 180 14.3% 98.6%;
+  --card: 186 70.3% 25.1%;
+  --card-foreground: 180 14.3% 98.6%;
+  --border: 186.7 49.7% 32%;
+  --input: 186.7 49.7% 32%;
+  --ring: 154.9 69.1% 81%;
+  --primary: 154.9 69.1% 81%;
+  --secondary: 186.3 57.3% 29.4%;
+  --secondary-foreground: 154.9 69.1% 81%;
+  --accent: 177.1 85.1% 23.7%;
+  --accent-foreground: 154.9 69.1% 81%;
+  --tree-line: #29717a;
+  --palette-source-1: #fbfcfc;
+  --palette-source-2: #e0e5e9;
+  --palette-source-3: #b2c9c5;
+  --palette-source-4: #1bd488;
+  --palette-source-5: #45828b;
+  --palette-source-6: #055b65;
+  --color-paper: #e0e5e9;
+  --color-cream: #fbfcfc;
+  --color-sand: #e0e5e9;
+  --color-line: #b2c9c5;
+  --color-line-strong: #45828b;
+  --color-ink: #0d3135;
+  --color-ink-soft: #184044;
+  --color-muted: #3b6c73;
+  --color-forest: #055b65;
+  --color-forest-deep: #084d55;
+  --color-moss: #45828b;
+  --color-lime: #49dda0;
+  --color-lime-soft: #e0eaeb;
+  --color-mint: #e7eeed;
+  --color-sage: #3b6c73;
+  --color-warn: #835915;
+  --color-warn-soft: #fbf0d6;
+  --color-danger: #a8432f;
+  --color-danger-soft: #f9e2da;
+  --color-check-edge: #397b84;
+  --color-sb-track: #fcfdfd;
+  --grid-alternate: 165 18.2% 95.7%;
+  --side-paper: 186.3 90.6% 20.8%;
+  --side-cream: 186 70.3% 25.1%;
+  --side-mint: 186.3 57.3% 29.4%;
+  --side-line: 186.7 49.7% 32%;
+  --side-border: 186.7 49.7% 32%;
+  --side-ink: 180 14.3% 98.6%;
+  --side-ink-soft: 180 14.3% 98.6%;
+  --side-muted: 170 18.8% 87.5%;
+  --side-accent: 154.9 69.1% 81%;
+  --side-accent-deep: 155.1 67.3% 79.6%;
+  --side-sage: 170 18.8% 87.5%;
+  --side-moss: 170 18.8% 87.5%;
+  --side-hover: 186.3 57.3% 29.4%;
+  --side-lime-soft: 177.1 85.1% 23.7%;
+  --side-foot: 186.3 90.6% 20.8%;
+  --side-caret: 170 18.8% 87.5%;
+  --side-placeholder: 170 18.8% 87.5%;
+  --side-menu: 186 70.3% 25.1%;
+  --side-badge-ink: 186 60.6% 12.9%;
+  --side-track: 186.3 90.6% 20.8%;
+  --side-thumb: 187.7 33.7% 40.8%;
+  --side-thumb-hover: 155.4 77.4% 46.9%;
+  --side-scroll-arrow: 155.4 77.4% 46.9%;
+  --side-tree-line: 186.7 49.7% 32%;
+  --theme-sidebar-0: #055b65;
+  --theme-sidebar-1: #055b65;
+  --theme-active-item-0: #09706b;
+  --theme-active-item-1: #0a776d;
+  --theme-side-badge-0: #1bd488;
+  --theme-side-badge-1: #b2c9c5;
+  --shadow-rest: 0 1px 2px -1px #0d313526, 0 1px 3px -2px #0d313517;
+  --shadow-card: 0 14px 40px -24px #0d31354d;
+}
+
+/* خاکستری مسی */
+html[data-theme="binder"] {
+  color-scheme: light;
+  --paper: 210 9.5% 91.8%;
+  --cream: 0 0% 99.2%;
+  --sand: 213.3 11.1% 84.1%;
+  --line: 225 9.1% 74.1%;
+  --line-strong: 222.6 14% 56.7%;
+  --ink: 4.6 14% 18.2%;
+  --ink-soft: 342.9 6.1% 22.5%;
+  --muted: 224.2 9.9% 37.5%;
+  --forest: 5.5 20% 43.1%;
+  --forest-deep: 5.1 19.1% 35.9%;
+  --moss: 221.4 12.3% 53.9%;
+  --lime: 0 0% 99.2%;
+  --lime-soft: 0 14.3% 93.1%;
+  --mint: 0 14.3% 95.9%;
+  --sage: 224.2 9.9% 37.5%;
+  --warn: 37.1 72.4% 29.8%;
+  --warn-soft: 42.2 82.2% 91.2%;
+  --danger: 9.9 56.3% 42.2%;
+  --danger-soft: 15.5 72.1% 91.6%;
+  --foreground: 4.6 14% 18.2%;
+  --background: 210 9.5% 91.8%;
+  --muted-foreground: 224.2 9.9% 37.5%;
+  --popover: 0 0% 99.2%;
+  --popover-foreground: 4.6 14% 18.2%;
+  --card: 0 0% 99.2%;
+  --card-foreground: 4.6 14% 18.2%;
+  --border: 225 9.1% 74.1%;
+  --input: 225 9.1% 74.1%;
+  --ring: 5.5 20% 43.1%;
+  --primary: 5.5 20% 43.1%;
+  --primary-foreground: 0 0% 99.2%;
+  --secondary: 0 14.3% 95.9%;
+  --secondary-foreground: 5.5 20% 43.1%;
+  --accent: 0 14.3% 93.1%;
+  --accent-foreground: 5.5 20% 43.1%;
+  --palette-source-1: #fdfdfd;
+  --palette-source-2: #e8eaec;
+  --palette-source-3: #d2d6db;
+  --palette-source-4: #b7bac3;
+  --palette-source-5: #8892a9;
+  --palette-source-6: #845c58;
+  --color-check-edge: #7d7d8c;
+  --color-sb-track: #fdfdfd;
+  --theme-grid-alternate: #faf8f8;
+  --theme-side-paper: #845c58;
+  --theme-side-cream: #845c58;
+  --theme-side-mint: #8b6561;
+  --theme-side-line: #b49c9a;
+  --theme-side-border: #b49c9a;
+  --theme-side-ink: #fdfdfd;
+  --theme-side-ink-soft: #fdfdfd;
+  --theme-side-muted: #fbfcfc;
+  --theme-side-forest: #f7f8f9;
+  --theme-side-forest-deep: #f8f9fa;
+  --theme-side-sage: #fbfcfc;
+  --theme-side-moss: #fbfcfc;
+  --theme-side-item-hover: #8b6561;
+  --theme-side-lime-soft: #8c6865;
+  --theme-side-foot: #845c58;
+  --theme-side-caret: #fbfcfc;
+  --theme-side-placeholder: #fbfcfc;
+  --theme-side-menu: #845c58;
+  --theme-side-badge-ink: #292524;
+  --theme-side-track: #845c58;
+  --theme-side-thumb: #b9bfcc;
+  --theme-side-thumb-hover: #f7f8f9;
+  --theme-side-scroll-arrow: #f7f8f9;
+  --theme-side-head-overlay: #00000000;
+  --theme-side-tree-line: #b49c9a;
+  --theme-sidebar-0: #845c58;
+  --theme-sidebar-1: #845c58;
+  --theme-active-item-0: #8d6b68;
+  --theme-active-item-1: #8d6b68;
+  --theme-side-badge-0: #d2d6db;
+  --theme-side-badge-1: #b7bac3;
+  --shadow-rest: 0 1px 2px -1px #35292826, 0 1px 3px -2px #35292817;
+  --shadow-card: 0 14px 40px -24px #3529284d;
+  --color-paper: #e8eaec;
+  --color-cream: #fdfdfd;
+  --color-sand: #d2d6db;
+  --color-line: #b7bac3;
+  --color-line-strong: #818aa0;
+  --color-ink: #352928;
+  --color-ink-soft: #3d3638;
+  --color-muted: #565b69;
+  --color-forest: #845c58;
+  --color-forest-deep: #6d4d4a;
+  --color-moss: #7b8498;
+  --color-lime: #fdfdfd;
+  --color-lime-soft: #f0ebeb;
+  --color-mint: #f6f3f3;
+  --color-sage: #565b69;
+  --color-warn: #835915;
+  --color-warn-soft: #fbf0d6;
+  --color-danger: #a8432f;
+  --color-danger-soft: #f9e2da;
+  --grid-alternate: 0 16.7% 97.6%;
+  --side-paper: 5.5 20% 43.1%;
+  --side-cream: 5.5 20% 43.1%;
+  --side-mint: 5.7 17.8% 46.3%;
+  --side-line: 4.6 14.8% 65.5%;
+  --side-border: 4.6 14.8% 65.5%;
+  --side-ink: 0 0% 99.2%;
+  --side-ink-soft: 0 0% 99.2%;
+  --side-muted: 180 14.3% 98.6%;
+  --side-accent: 210 14.3% 97.3%;
+  --side-accent-deep: 210 16.7% 97.6%;
+  --side-sage: 180 14.3% 98.6%;
+  --side-moss: 180 14.3% 98.6%;
+  --side-hover: 5.7 17.8% 46.3%;
+  --side-lime-soft: 4.6 16.2% 47.3%;
+  --side-foot: 5.5 20% 43.1%;
+  --side-caret: 180 14.3% 98.6%;
+  --side-placeholder: 180 14.3% 98.6%;
+  --side-menu: 5.5 20% 43.1%;
+  --side-badge-ink: 12 6.5% 15.1%;
+  --side-track: 5.5 20% 43.1%;
+  --side-thumb: 221.1 15.7% 76.3%;
+  --side-thumb-hover: 210 14.3% 97.3%;
+  --side-scroll-arrow: 210 14.3% 97.3%;
+  --side-tree-line: 4.6 14.8% 65.5%;
+}
+
+/* خاکستری مسی — سایدبار */
+html[data-theme="binder"] .f-side {
+  color-scheme: dark;
+  --paper: 5.5 20% 43.1%;
+  --cream: 5.5 20% 43.1%;
+  --line: 4.6 14.8% 65.5%;
+  --ink: 0 0% 99.2%;
+  --ink-soft: 0 0% 99.2%;
+  --muted: 180 14.3% 98.6%;
+  --forest: 210 14.3% 97.3%;
+  --forest-deep: 210 16.7% 97.6%;
+  --moss: 180 14.3% 98.6%;
+  --lime-soft: 4.6 16.2% 47.3%;
+  --mint: 5.7 17.8% 46.3%;
+  --sage: 180 14.3% 98.6%;
+  --foreground: 0 0% 99.2%;
+  --background: 5.5 20% 43.1%;
+  --muted-foreground: 180 14.3% 98.6%;
+  --popover: 5.5 20% 43.1%;
+  --popover-foreground: 0 0% 99.2%;
+  --card: 5.5 20% 43.1%;
+  --card-foreground: 0 0% 99.2%;
+  --border: 4.6 14.8% 65.5%;
+  --input: 4.6 14.8% 65.5%;
+  --ring: 210 14.3% 97.3%;
+  --primary: 210 14.3% 97.3%;
+  --secondary: 5.7 17.8% 46.3%;
+  --secondary-foreground: 210 14.3% 97.3%;
+  --accent: 4.6 16.2% 47.3%;
+  --accent-foreground: 210 14.3% 97.3%;
+  --tree-line: #b49c9a;
+  --palette-source-1: #fdfdfd;
+  --palette-source-2: #e8eaec;
+  --palette-source-3: #d2d6db;
+  --palette-source-4: #b7bac3;
+  --palette-source-5: #8892a9;
+  --palette-source-6: #845c58;
+  --color-paper: #e8eaec;
+  --color-cream: #fdfdfd;
+  --color-sand: #d2d6db;
+  --color-line: #b7bac3;
+  --color-line-strong: #818aa0;
+  --color-ink: #352928;
+  --color-ink-soft: #3d3638;
+  --color-muted: #565b69;
+  --color-forest: #845c58;
+  --color-forest-deep: #6d4d4a;
+  --color-moss: #7b8498;
+  --color-lime: #fdfdfd;
+  --color-lime-soft: #f0ebeb;
+  --color-mint: #f6f3f3;
+  --color-sage: #565b69;
+  --color-warn: #835915;
+  --color-warn-soft: #fbf0d6;
+  --color-danger: #a8432f;
+  --color-danger-soft: #f9e2da;
+  --color-check-edge: #7d7d8c;
+  --color-sb-track: #fdfdfd;
+  --grid-alternate: 0 16.7% 97.6%;
+  --side-paper: 5.5 20% 43.1%;
+  --side-cream: 5.5 20% 43.1%;
+  --side-mint: 5.7 17.8% 46.3%;
+  --side-line: 4.6 14.8% 65.5%;
+  --side-border: 4.6 14.8% 65.5%;
+  --side-ink: 0 0% 99.2%;
+  --side-ink-soft: 0 0% 99.2%;
+  --side-muted: 180 14.3% 98.6%;
+  --side-accent: 210 14.3% 97.3%;
+  --side-accent-deep: 210 16.7% 97.6%;
+  --side-sage: 180 14.3% 98.6%;
+  --side-moss: 180 14.3% 98.6%;
+  --side-hover: 5.7 17.8% 46.3%;
+  --side-lime-soft: 4.6 16.2% 47.3%;
+  --side-foot: 5.5 20% 43.1%;
+  --side-caret: 180 14.3% 98.6%;
+  --side-placeholder: 180 14.3% 98.6%;
+  --side-menu: 5.5 20% 43.1%;
+  --side-badge-ink: 12 6.5% 15.1%;
+  --side-track: 5.5 20% 43.1%;
+  --side-thumb: 221.1 15.7% 76.3%;
+  --side-thumb-hover: 210 14.3% 97.3%;
+  --side-scroll-arrow: 210 14.3% 97.3%;
+  --side-tree-line: 4.6 14.8% 65.5%;
+  --theme-sidebar-0: #845c58;
+  --theme-sidebar-1: #845c58;
+  --theme-active-item-0: #8d6b68;
+  --theme-active-item-1: #8d6b68;
+  --theme-side-badge-0: #d2d6db;
+  --theme-side-badge-1: #b7bac3;
+  --shadow-rest: 0 1px 2px -1px #35292826, 0 1px 3px -2px #35292817;
+  --shadow-card: 0 14px 40px -24px #3529284d;
+}
+
+/* مریم‌گلی */
+html[data-theme="moor"] {
+  color-scheme: light;
+  --paper: 0 0% 95.7%;
+  --cream: 0 0% 99.6%;
+  --sand: 240 4.9% 88%;
+  --line: 150 1.6% 74.9%;
+  --line-strong: 163.8 10.4% 49%;
+  --ink: 168 12.8% 15.3%;
+  --ink-soft: 170 11.5% 20.4%;
+  --muted: 163.3 9.8% 36.1%;
+  --forest: 167.7 21.5% 35.5%;
+  --forest-deep: 166.5 20.3% 30%;
+  --moss: 163.8 10.4% 49%;
+  --lime: 0 0% 99.6%;
+  --lime-soft: 165 10.5% 92.5%;
+  --mint: 150 9.1% 95.7%;
+  --sage: 163.3 9.8% 36.1%;
+  --warn: 37.1 72.4% 29.8%;
+  --warn-soft: 42.2 82.2% 91.2%;
+  --danger: 9.9 56.3% 42.2%;
+  --danger-soft: 15.5 72.1% 91.6%;
+  --foreground: 168 12.8% 15.3%;
+  --background: 0 0% 95.7%;
+  --muted-foreground: 163.3 9.8% 36.1%;
+  --popover: 0 0% 99.6%;
+  --popover-foreground: 168 12.8% 15.3%;
+  --card: 0 0% 99.6%;
+  --card-foreground: 168 12.8% 15.3%;
+  --border: 150 1.6% 74.9%;
+  --input: 150 1.6% 74.9%;
+  --ring: 167.7 21.5% 35.5%;
+  --primary: 167.7 21.5% 35.5%;
+  --primary-foreground: 0 0% 99.6%;
+  --secondary: 150 9.1% 95.7%;
+  --secondary-foreground: 167.7 21.5% 35.5%;
+  --accent: 165 10.5% 92.5%;
+  --accent-foreground: 167.7 21.5% 35.5%;
+  --palette-source-1: #fefefe;
+  --palette-source-2: #f4f4f4;
+  --palette-source-3: #dfdfe2;
+  --palette-source-4: #bec0bf;
+  --palette-source-5: #708a83;
+  --palette-source-6: #476e66;
+  --color-check-edge: #69857e;
+  --color-sb-track: #fefefe;
+  --theme-grid-alternate: #f9fafa;
+  --theme-side-paper: #476e66;
+  --theme-side-cream: #476e66;
+  --theme-side-mint: #51766e;
+  --theme-side-line: #90a8a3;
+  --theme-side-border: #90a8a3;
+  --theme-side-ink: #fefefe;
+  --theme-side-ink-soft: #fefefe;
+  --theme-side-muted: #f9f9f9;
+  --theme-side-forest: #f5f6f5;
+  --theme-side-forest-deep: #f6f7f6;
+  --theme-side-sage: #f9f9f9;
+  --theme-side-moss: #f9f9f9;
+  --theme-side-item-hover: #51766e;
+  --theme-side-lime-soft: #53766f;
+  --theme-side-foot: #476e66;
+  --theme-side-caret: #f9f9f9;
+  --theme-side-placeholder: #f9f9f9;
+  --theme-side-menu: #476e66;
+  --theme-side-badge-ink: #292524;
+  --theme-side-track: #476e66;
+  --theme-side-thumb: #b6c3c0;
+  --theme-side-thumb-hover: #f5f6f5;
+  --theme-side-scroll-arrow: #f5f6f5;
+  --theme-side-head-overlay: #00000000;
+  --theme-side-tree-line: #90a8a3;
+  --theme-sidebar-0: #476e66;
+  --theme-sidebar-1: #476e66;
+  --theme-active-item-0: #557871;
+  --theme-active-item-1: #557871;
+  --theme-side-badge-0: #bec0bf;
+  --theme-side-badge-1: #dfdfe2;
+  --shadow-rest: 0 1px 2px -1px #222c2a26, 0 1px 3px -2px #222c2a17;
+  --shadow-card: 0 14px 40px -24px #222c2a4d;
+  --color-paper: #f4f4f4;
+  --color-cream: #fefefe;
+  --color-sand: #dfdfe2;
+  --color-line: #bec0bf;
+  --color-line-strong: #708a83;
+  --color-ink: #222c2a;
+  --color-ink-soft: #2e3a38;
+  --color-muted: #536560;
+  --color-forest: #476e66;
+  --color-forest-deep: #3d5c55;
+  --color-moss: #708a83;
+  --color-lime: #fefefe;
+  --color-lime-soft: #eaeeed;
+  --color-mint: #f3f5f4;
+  --color-sage: #536560;
+  --color-warn: #835915;
+  --color-warn-soft: #fbf0d6;
+  --color-danger: #a8432f;
+  --color-danger-soft: #f9e2da;
+  --grid-alternate: 180 9.1% 97.8%;
+  --side-paper: 167.7 21.5% 35.5%;
+  --side-cream: 167.7 21.5% 35.5%;
+  --side-mint: 167 18.6% 39%;
+  --side-line: 167.5 12.1% 61.2%;
+  --side-border: 167.5 12.1% 61.2%;
+  --side-ink: 0 0% 99.6%;
+  --side-ink-soft: 0 0% 99.6%;
+  --side-muted: 0 0% 97.6%;
+  --side-accent: 120 5.3% 96.3%;
+  --side-accent-deep: 120 5.9% 96.7%;
+  --side-sage: 0 0% 97.6%;
+  --side-moss: 0 0% 97.6%;
+  --side-hover: 167 18.6% 39%;
+  --side-lime-soft: 168 17.4% 39.4%;
+  --side-foot: 167.7 21.5% 35.5%;
+  --side-caret: 0 0% 97.6%;
+  --side-placeholder: 0 0% 97.6%;
+  --side-menu: 167.7 21.5% 35.5%;
+  --side-badge-ink: 12 6.5% 15.1%;
+  --side-track: 167.7 21.5% 35.5%;
+  --side-thumb: 166.2 9.8% 73.9%;
+  --side-thumb-hover: 120 5.3% 96.3%;
+  --side-scroll-arrow: 120 5.3% 96.3%;
+  --side-tree-line: 167.5 12.1% 61.2%;
+}
+
+/* مریم‌گلی — سایدبار */
+html[data-theme="moor"] .f-side {
+  color-scheme: dark;
+  --paper: 167.7 21.5% 35.5%;
+  --cream: 167.7 21.5% 35.5%;
+  --line: 167.5 12.1% 61.2%;
+  --ink: 0 0% 99.6%;
+  --ink-soft: 0 0% 99.6%;
+  --muted: 0 0% 97.6%;
+  --forest: 120 5.3% 96.3%;
+  --forest-deep: 120 5.9% 96.7%;
+  --moss: 0 0% 97.6%;
+  --lime-soft: 168 17.4% 39.4%;
+  --mint: 167 18.6% 39%;
+  --sage: 0 0% 97.6%;
+  --foreground: 0 0% 99.6%;
+  --background: 167.7 21.5% 35.5%;
+  --muted-foreground: 0 0% 97.6%;
+  --popover: 167.7 21.5% 35.5%;
+  --popover-foreground: 0 0% 99.6%;
+  --card: 167.7 21.5% 35.5%;
+  --card-foreground: 0 0% 99.6%;
+  --border: 167.5 12.1% 61.2%;
+  --input: 167.5 12.1% 61.2%;
+  --ring: 120 5.3% 96.3%;
+  --primary: 120 5.3% 96.3%;
+  --secondary: 167 18.6% 39%;
+  --secondary-foreground: 120 5.3% 96.3%;
+  --accent: 168 17.4% 39.4%;
+  --accent-foreground: 120 5.3% 96.3%;
+  --tree-line: #90a8a3;
+  --palette-source-1: #fefefe;
+  --palette-source-2: #f4f4f4;
+  --palette-source-3: #dfdfe2;
+  --palette-source-4: #bec0bf;
+  --palette-source-5: #708a83;
+  --palette-source-6: #476e66;
+  --color-paper: #f4f4f4;
+  --color-cream: #fefefe;
+  --color-sand: #dfdfe2;
+  --color-line: #bec0bf;
+  --color-line-strong: #708a83;
+  --color-ink: #222c2a;
+  --color-ink-soft: #2e3a38;
+  --color-muted: #536560;
+  --color-forest: #476e66;
+  --color-forest-deep: #3d5c55;
+  --color-moss: #708a83;
+  --color-lime: #fefefe;
+  --color-lime-soft: #eaeeed;
+  --color-mint: #f3f5f4;
+  --color-sage: #536560;
+  --color-warn: #835915;
+  --color-warn-soft: #fbf0d6;
+  --color-danger: #a8432f;
+  --color-danger-soft: #f9e2da;
+  --color-check-edge: #69857e;
+  --color-sb-track: #fefefe;
+  --grid-alternate: 180 9.1% 97.8%;
+  --side-paper: 167.7 21.5% 35.5%;
+  --side-cream: 167.7 21.5% 35.5%;
+  --side-mint: 167 18.6% 39%;
+  --side-line: 167.5 12.1% 61.2%;
+  --side-border: 167.5 12.1% 61.2%;
+  --side-ink: 0 0% 99.6%;
+  --side-ink-soft: 0 0% 99.6%;
+  --side-muted: 0 0% 97.6%;
+  --side-accent: 120 5.3% 96.3%;
+  --side-accent-deep: 120 5.9% 96.7%;
+  --side-sage: 0 0% 97.6%;
+  --side-moss: 0 0% 97.6%;
+  --side-hover: 167 18.6% 39%;
+  --side-lime-soft: 168 17.4% 39.4%;
+  --side-foot: 167.7 21.5% 35.5%;
+  --side-caret: 0 0% 97.6%;
+  --side-placeholder: 0 0% 97.6%;
+  --side-menu: 167.7 21.5% 35.5%;
+  --side-badge-ink: 12 6.5% 15.1%;
+  --side-track: 167.7 21.5% 35.5%;
+  --side-thumb: 166.2 9.8% 73.9%;
+  --side-thumb-hover: 120 5.3% 96.3%;
+  --side-scroll-arrow: 120 5.3% 96.3%;
+  --side-tree-line: 167.5 12.1% 61.2%;
+  --theme-sidebar-0: #476e66;
+  --theme-sidebar-1: #476e66;
+  --theme-active-item-0: #557871;
+  --theme-active-item-1: #557871;
+  --theme-side-badge-0: #bec0bf;
+  --theme-side-badge-1: #dfdfe2;
+  --shadow-rest: 0 1px 2px -1px #222c2a26, 0 1px 3px -2px #222c2a17;
+  --shadow-card: 0 14px 40px -24px #222c2a4d;
+}
+
+/* وان‌دارک پرو */
+html[data-theme="onedark"] {
+  color-scheme: dark;
+  --paper: 220 13% 18%;
+  --cream: 218.6 13.7% 20%;
+  --sand: 217.5 13.8% 22.7%;
+  --line: 219.1 13.3% 33.9%;
+  --line-strong: 207 81.6% 65.9%;
+  --ink: 219 13.5% 71%;
+  --ink-soft: 219 13.5% 71%;
+  --muted: 219 12.7% 69%;
+  --forest: 207 81.6% 65.9%;
+  --forest-deep: 94.9 38.1% 62%;
+  --moss: 94.9 38.1% 62%;
+  --lime: 216 13.2% 14.9%;
+  --lime-soft: 204 24.3% 20.2%;
+  --mint: 216 13.2% 14.9%;
+  --sage: 94.9 38.1% 62%;
+  --warn: 39.1 67.1% 69%;
+  --warn-soft: 37.9 19.2% 19.4%;
+  --danger: 354.7 68.7% 71.2%;
+  --danger-soft: 292.5 9.8% 16.1%;
+  --foreground: 219 13.5% 71%;
+  --background: 220 13% 18%;
+  --muted-foreground: 219 12.7% 69%;
+  --popover: 218.6 13.7% 20%;
+  --popover-foreground: 219 13.5% 71%;
+  --card: 218.6 13.7% 20%;
+  --card-foreground: 219 13.5% 71%;
+  --border: 219.1 13.3% 33.9%;
+  --input: 219.1 13.3% 33.9%;
+  --ring: 207 81.6% 65.9%;
+  --primary: 207 81.6% 65.9%;
+  --primary-foreground: 216 13.2% 14.9%;
+  --secondary: 216 13.2% 14.9%;
+  --secondary-foreground: 207 81.6% 65.9%;
+  --accent: 204 24.3% 20.2%;
+  --accent-foreground: 207 81.6% 65.9%;
+  --palette-source-1: #21252b;
+  --palette-source-2: #282c34;
+  --palette-source-3: #abb2bf;
+  --palette-source-4: #61afef;
+  --palette-source-5: #98c379;
+  --palette-source-6: #c678dd;
+  --color-check-edge: #8ebf8e;
+  --color-sb-track: #21252b;
+  --theme-grid-alternate: #272c33;
+  --theme-side-paper: #21252b;
+  --theme-side-cream: #21252b;
+  --theme-side-mint: #2c313a;
+  --theme-side-line: #4b5362;
+  --theme-side-border: #4b5362;
+  --theme-side-ink: #abb2bf;
+  --theme-side-ink-soft: #abb2bf;
+  --theme-side-muted: #abb2bf;
+  --theme-side-forest: #61afef;
+  --theme-side-forest-deep: #98c379;
+  --theme-side-sage: #98c379;
+  --theme-side-moss: #98c379;
+  --theme-side-item-hover: #2c313a;
+  --theme-side-lime-soft: #2d3740;
+  --theme-side-foot: #21252b;
+  --theme-side-caret: #abb2bf;
+  --theme-side-placeholder: #abb2bf;
+  --theme-side-menu: #21252b;
+  --theme-side-badge-ink: #21252b;
+  --theme-side-track: #21252b;
+  --theme-side-thumb: #7f848e;
+  --theme-side-thumb-hover: #61afef;
+  --theme-side-scroll-arrow: #61afef;
+  --theme-side-head-overlay: #00000000;
+  --theme-side-tree-line: #4b5362;
+  --theme-sidebar-0: #21252b;
+  --theme-sidebar-1: #21252b;
+  --theme-active-item-0: #323842;
+  --theme-active-item-1: #323842;
+  --theme-side-badge-0: #61afef;
+  --theme-side-badge-1: #98c379;
+  --shadow-rest: 0 1px 2px -1px #00000026, 0 1px 3px -2px #00000017;
+  --shadow-card: 0 14px 40px -24px #0000004d;
+  --color-paper: #282c34;
+  --color-cream: #2c313a;
+  --color-sand: #323842;
+  --color-line: #4b5362;
+  --color-line-strong: #61afef;
+  --color-ink: #abb2bf;
+  --color-ink-soft: #abb2bf;
+  --color-muted: #a6adba;
+  --color-forest: #61afef;
+  --color-forest-deep: #98c379;
+  --color-moss: #98c379;
+  --color-lime: #21252b;
+  --color-lime-soft: #273640;
+  --color-mint: #21252b;
+  --color-sage: #98c379;
+  --color-warn: #e5c07b;
+  --color-warn-soft: #3b3428;
+  --color-danger: #e8838c;
+  --color-danger-soft: #2c252d;
+  --grid-alternate: 215 13.3% 17.6%;
+  --side-paper: 216 13.2% 14.9%;
+  --side-cream: 216 13.2% 14.9%;
+  --side-mint: 218.6 13.7% 20%;
+  --side-line: 219.1 13.3% 33.9%;
+  --side-border: 219.1 13.3% 33.9%;
+  --side-ink: 219 13.5% 71%;
+  --side-ink-soft: 219 13.5% 71%;
+  --side-muted: 219 13.5% 71%;
+  --side-accent: 207 81.6% 65.9%;
+  --side-accent-deep: 94.9 38.1% 62%;
+  --side-sage: 94.9 38.1% 62%;
+  --side-moss: 94.9 38.1% 62%;
+  --side-hover: 218.6 13.7% 20%;
+  --side-lime-soft: 208.4 17.4% 21.4%;
+  --side-foot: 216 13.2% 14.9%;
+  --side-caret: 219 13.5% 71%;
+  --side-placeholder: 219 13.5% 71%;
+  --side-menu: 216 13.2% 14.9%;
+  --side-badge-ink: 216 13.2% 14.9%;
+  --side-track: 216 13.2% 14.9%;
+  --side-thumb: 220 6.2% 52.7%;
+  --side-thumb-hover: 207 81.6% 65.9%;
+  --side-scroll-arrow: 207 81.6% 65.9%;
+  --side-tree-line: 219.1 13.3% 33.9%;
+}
+
+/* وان‌دارک پرو — سایدبار */
+html[data-theme="onedark"] .f-side {
+  color-scheme: dark;
+  --paper: 216 13.2% 14.9%;
+  --cream: 216 13.2% 14.9%;
+  --line: 219.1 13.3% 33.9%;
+  --ink: 219 13.5% 71%;
+  --ink-soft: 219 13.5% 71%;
+  --muted: 219 13.5% 71%;
+  --forest: 207 81.6% 65.9%;
+  --forest-deep: 94.9 38.1% 62%;
+  --moss: 94.9 38.1% 62%;
+  --lime-soft: 208.4 17.4% 21.4%;
+  --mint: 218.6 13.7% 20%;
+  --sage: 94.9 38.1% 62%;
+  --foreground: 219 13.5% 71%;
+  --background: 216 13.2% 14.9%;
+  --muted-foreground: 219 13.5% 71%;
+  --popover: 216 13.2% 14.9%;
+  --popover-foreground: 219 13.5% 71%;
+  --card: 216 13.2% 14.9%;
+  --card-foreground: 219 13.5% 71%;
+  --border: 219.1 13.3% 33.9%;
+  --input: 219.1 13.3% 33.9%;
+  --ring: 207 81.6% 65.9%;
+  --primary: 207 81.6% 65.9%;
+  --secondary: 218.6 13.7% 20%;
+  --secondary-foreground: 207 81.6% 65.9%;
+  --accent: 208.4 17.4% 21.4%;
+  --accent-foreground: 207 81.6% 65.9%;
+  --tree-line: #4b5362;
+  --palette-source-1: #21252b;
+  --palette-source-2: #282c34;
+  --palette-source-3: #abb2bf;
+  --palette-source-4: #61afef;
+  --palette-source-5: #98c379;
+  --palette-source-6: #c678dd;
+  --color-paper: #282c34;
+  --color-cream: #2c313a;
+  --color-sand: #323842;
+  --color-line: #4b5362;
+  --color-line-strong: #61afef;
+  --color-ink: #abb2bf;
+  --color-ink-soft: #abb2bf;
+  --color-muted: #a6adba;
+  --color-forest: #61afef;
+  --color-forest-deep: #98c379;
+  --color-moss: #98c379;
+  --color-lime: #21252b;
+  --color-lime-soft: #273640;
+  --color-mint: #21252b;
+  --color-sage: #98c379;
+  --color-warn: #e5c07b;
+  --color-warn-soft: #3b3428;
+  --color-danger: #e8838c;
+  --color-danger-soft: #2c252d;
+  --color-check-edge: #8ebf8e;
+  --color-sb-track: #21252b;
+  --grid-alternate: 215 13.3% 17.6%;
+  --side-paper: 216 13.2% 14.9%;
+  --side-cream: 216 13.2% 14.9%;
+  --side-mint: 218.6 13.7% 20%;
+  --side-line: 219.1 13.3% 33.9%;
+  --side-border: 219.1 13.3% 33.9%;
+  --side-ink: 219 13.5% 71%;
+  --side-ink-soft: 219 13.5% 71%;
+  --side-muted: 219 13.5% 71%;
+  --side-accent: 207 81.6% 65.9%;
+  --side-accent-deep: 94.9 38.1% 62%;
+  --side-sage: 94.9 38.1% 62%;
+  --side-moss: 94.9 38.1% 62%;
+  --side-hover: 218.6 13.7% 20%;
+  --side-lime-soft: 208.4 17.4% 21.4%;
+  --side-foot: 216 13.2% 14.9%;
+  --side-caret: 219 13.5% 71%;
+  --side-placeholder: 219 13.5% 71%;
+  --side-menu: 216 13.2% 14.9%;
+  --side-badge-ink: 216 13.2% 14.9%;
+  --side-track: 216 13.2% 14.9%;
+  --side-thumb: 220 6.2% 52.7%;
+  --side-thumb-hover: 207 81.6% 65.9%;
+  --side-scroll-arrow: 207 81.6% 65.9%;
+  --side-tree-line: 219.1 13.3% 33.9%;
+  --theme-sidebar-0: #21252b;
+  --theme-sidebar-1: #21252b;
+  --theme-active-item-0: #323842;
+  --theme-active-item-1: #323842;
+  --theme-side-badge-0: #61afef;
+  --theme-side-badge-1: #98c379;
+  --shadow-rest: 0 1px 2px -1px #00000026, 0 1px 3px -2px #00000017;
+  --shadow-card: 0 14px 40px -24px #0000004d;
+}
+
+
+body{margin:0;padding:18px;background:#dfe1e4;font-family:Vazirmatn,Tahoma,sans-serif;font-size:12px;color:#222}
+h1{font-size:15px;margin:0 0 4px}
+p.sub{margin:0 0 14px;font-size:11px;color:#555}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.cell{background:hsl(var(--paper));border:1px solid hsl(var(--line));border-radius:14px;padding:10px}
+.label{font-size:11px;color:hsl(var(--ink));margin-bottom:8px}
+.label code{font-size:9.5px;opacity:.5;font-weight:400;direction:ltr;display:inline-block}
+.label i{font-style:normal;background:hsl(var(--forest));color:hsl(var(--lime));border-radius:6px;padding:0 5px;font-size:9px;font-weight:700}
+.card{background:hsl(var(--cream));border:1px solid hsl(var(--line));border-radius:12px;padding:10px;box-shadow:var(--shadow-rest)}
+.ttl{font-weight:700;color:hsl(var(--ink));margin-bottom:7px}
+.row{display:flex;gap:5px;align-items:center;margin:7px 0}
+.chip{background:hsl(var(--lime-soft));color:hsl(var(--forest));border-radius:9px;padding:2px 7px;font-size:10px;font-weight:700}
+.mut{color:hsl(var(--muted));font-size:10px}
+.btn{background:hsl(var(--forest));color:hsl(var(--primary-foreground));border:0;border-radius:9px;padding:5px 12px;font-weight:700;font-family:inherit;font-size:11px}
+.btn2{background:hsl(var(--mint));color:hsl(var(--forest));border:1px solid hsl(var(--line));border-radius:9px;padding:5px 12px;font-family:inherit;font-size:11px}
+.btn3{background:hsl(var(--danger-soft));color:hsl(var(--danger));border:1px solid hsl(var(--line));border-radius:9px;padding:5px 12px;font-family:inherit;font-size:11px}
+.sw{display:flex;gap:3px;margin-top:9px}
+.sw span{width:24px;height:11px;border-radius:3px;border:1px solid hsl(var(--line))}
+.side{margin-top:8px;background:hsl(var(--side-paper));border:1px solid hsl(var(--side-border));border-radius:10px;padding:6px;display:flex;gap:4px}
+.s{color:hsl(var(--side-ink));padding:4px 9px;border-radius:7px;font-size:10px;font-weight:500}
+.s.on{background:hsl(var(--side-lime-soft));color:hsl(var(--side-accent));font-weight:700}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+</style></head><body>
+<h1>۹ تم — رنگ‌ها دقیقاً از CSS اصلی .NET</h1>
+<p class="sub">۱۴۸/۱۴۸ رنگ اندازه‌گیری‌شده برابر اصل · تم پیش‌فرض: olive (همان DefaultKey)</p>
+<div class="grid">
+    <div class="cell" data-theme="olive">
+      <div class="label"><b>زیتونی / خاکستری</b> <i>پیش‌فرض</i> <code>olive</code></div>
+      <div class="card">
+        <div class="ttl">فرم اعتبار</div>
+        <div class="row"><span class="chip">BGT-AGR</span><span class="mut">ردیف ۱ / ۲۴</span></div>
+        <div class="row"><button class="btn">ثبت</button><button class="btn2">انصراف</button><button class="btn3">حذف</button></div>
+        <div class="sw"><span style="background:hsl(var(--forest))"></span><span style="background:hsl(var(--lime))"></span><span style="background:hsl(var(--mint))"></span><span style="background:hsl(var(--line))"></span><span style="background:hsl(var(--ink))"></span><span style="background:hsl(var(--warn))"></span></div>
+      </div>
+      <div class="side"><span class="s on">اعتبار</span><span class="s">بانک</span><span class="s">بودجه</span></div>
+    </div>
+    <div class="cell" data-theme="forest">
+      <div class="label"><b>جنگلی</b> <code>forest</code></div>
+      <div class="card">
+        <div class="ttl">فرم اعتبار</div>
+        <div class="row"><span class="chip">BGT-AGR</span><span class="mut">ردیف ۱ / ۲۴</span></div>
+        <div class="row"><button class="btn">ثبت</button><button class="btn2">انصراف</button><button class="btn3">حذف</button></div>
+        <div class="sw"><span style="background:hsl(var(--forest))"></span><span style="background:hsl(var(--lime))"></span><span style="background:hsl(var(--mint))"></span><span style="background:hsl(var(--line))"></span><span style="background:hsl(var(--ink))"></span><span style="background:hsl(var(--warn))"></span></div>
+      </div>
+      <div class="side"><span class="s on">اعتبار</span><span class="s">بانک</span><span class="s">بودجه</span></div>
+    </div>
+    <div class="cell" data-theme="sunrise">
+      <div class="label"><b>آفتابی</b> <code>sunrise</code></div>
+      <div class="card">
+        <div class="ttl">فرم اعتبار</div>
+        <div class="row"><span class="chip">BGT-AGR</span><span class="mut">ردیف ۱ / ۲۴</span></div>
+        <div class="row"><button class="btn">ثبت</button><button class="btn2">انصراف</button><button class="btn3">حذف</button></div>
+        <div class="sw"><span style="background:hsl(var(--forest))"></span><span style="background:hsl(var(--lime))"></span><span style="background:hsl(var(--mint))"></span><span style="background:hsl(var(--line))"></span><span style="background:hsl(var(--ink))"></span><span style="background:hsl(var(--warn))"></span></div>
+      </div>
+      <div class="side"><span class="s on">اعتبار</span><span class="s">بانک</span><span class="s">بودجه</span></div>
+    </div>
+    <div class="cell" data-theme="aftercare">
+      <div class="label"><b>آبی آرام</b> <code>aftercare</code></div>
+      <div class="card">
+        <div class="ttl">فرم اعتبار</div>
+        <div class="row"><span class="chip">BGT-AGR</span><span class="mut">ردیف ۱ / ۲۴</span></div>
+        <div class="row"><button class="btn">ثبت</button><button class="btn2">انصراف</button><button class="btn3">حذف</button></div>
+        <div class="sw"><span style="background:hsl(var(--forest))"></span><span style="background:hsl(var(--lime))"></span><span style="background:hsl(var(--mint))"></span><span style="background:hsl(var(--line))"></span><span style="background:hsl(var(--ink))"></span><span style="background:hsl(var(--warn))"></span></div>
+      </div>
+      <div class="side"><span class="s on">اعتبار</span><span class="s">بانک</span><span class="s">بودجه</span></div>
+    </div>
+    <div class="cell" data-theme="spectra">
+      <div class="label"><b>اسپکترا</b> <code>spectra</code></div>
+      <div class="card">
+        <div class="ttl">فرم اعتبار</div>
+        <div class="row"><span class="chip">BGT-AGR</span><span class="mut">ردیف ۱ / ۲۴</span></div>
+        <div class="row"><button class="btn">ثبت</button><button class="btn2">انصراف</button><button class="btn3">حذف</button></div>
+        <div class="sw"><span style="background:hsl(var(--forest))"></span><span style="background:hsl(var(--lime))"></span><span style="background:hsl(var(--mint))"></span><span style="background:hsl(var(--line))"></span><span style="background:hsl(var(--ink))"></span><span style="background:hsl(var(--warn))"></span></div>
+      </div>
+      <div class="side"><span class="s on">اعتبار</span><span class="s">بانک</span><span class="s">بودجه</span></div>
+    </div>
+    <div class="cell" data-theme="retro">
+      <div class="label"><b>یشمی نئون</b> <code>retro</code></div>
+      <div class="card">
+        <div class="ttl">فرم اعتبار</div>
+        <div class="row"><span class="chip">BGT-AGR</span><span class="mut">ردیف ۱ / ۲۴</span></div>
+        <div class="row"><button class="btn">ثبت</button><button class="btn2">انصراف</button><button class="btn3">حذف</button></div>
+        <div class="sw"><span style="background:hsl(var(--forest))"></span><span style="background:hsl(var(--lime))"></span><span style="background:hsl(var(--mint))"></span><span style="background:hsl(var(--line))"></span><span style="background:hsl(var(--ink))"></span><span style="background:hsl(var(--warn))"></span></div>
+      </div>
+      <div class="side"><span class="s on">اعتبار</span><span class="s">بانک</span><span class="s">بودجه</span></div>
+    </div>
+    <div class="cell" data-theme="binder">
+      <div class="label"><b>خاکستری مسی</b> <code>binder</code></div>
+      <div class="card">
+        <div class="ttl">فرم اعتبار</div>
+        <div class="row"><span class="chip">BGT-AGR</span><span class="mut">ردیف ۱ / ۲۴</span></div>
+        <div class="row"><button class="btn">ثبت</button><button class="btn2">انصراف</button><button class="btn3">حذف</button></div>
+        <div class="sw"><span style="background:hsl(var(--forest))"></span><span style="background:hsl(var(--lime))"></span><span style="background:hsl(var(--mint))"></span><span style="background:hsl(var(--line))"></span><span style="background:hsl(var(--ink))"></span><span style="background:hsl(var(--warn))"></span></div>
+      </div>
+      <div class="side"><span class="s on">اعتبار</span><span class="s">بانک</span><span class="s">بودجه</span></div>
+    </div>
+    <div class="cell" data-theme="moor">
+      <div class="label"><b>مریم‌گلی</b> <code>moor</code></div>
+      <div class="card">
+        <div class="ttl">فرم اعتبار</div>
+        <div class="row"><span class="chip">BGT-AGR</span><span class="mut">ردیف ۱ / ۲۴</span></div>
+        <div class="row"><button class="btn">ثبت</button><button class="btn2">انصراف</button><button class="btn3">حذف</button></div>
+        <div class="sw"><span style="background:hsl(var(--forest))"></span><span style="background:hsl(var(--lime))"></span><span style="background:hsl(var(--mint))"></span><span style="background:hsl(var(--line))"></span><span style="background:hsl(var(--ink))"></span><span style="background:hsl(var(--warn))"></span></div>
+      </div>
+      <div class="side"><span class="s on">اعتبار</span><span class="s">بانک</span><span class="s">بودجه</span></div>
+    </div>
+    <div class="cell" data-theme="onedark">
+      <div class="label"><b>وان‌دارک پرو</b> <code>onedark</code></div>
+      <div class="card">
+        <div class="ttl">فرم اعتبار</div>
+        <div class="row"><span class="chip">BGT-AGR</span><span class="mut">ردیف ۱ / ۲۴</span></div>
+        <div class="row"><button class="btn">ثبت</button><button class="btn2">انصراف</button><button class="btn3">حذف</button></div>
+        <div class="sw"><span style="background:hsl(var(--forest))"></span><span style="background:hsl(var(--lime))"></span><span style="background:hsl(var(--mint))"></span><span style="background:hsl(var(--line))"></span><span style="background:hsl(var(--ink))"></span><span style="background:hsl(var(--warn))"></span></div>
+      </div>
+      <div class="side"><span class="s on">اعتبار</span><span class="s">بانک</span><span class="s">بودجه</span></div>
+    </div></div></body></html>

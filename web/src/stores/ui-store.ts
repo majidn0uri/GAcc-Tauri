@@ -68,7 +68,8 @@ export const useUI = create<UIState>()(
       setActive: (section, code) =>
         set((s) => ({ activeBySection: { ...s.activeBySection, [section]: code } })),
 
-      theme: "forest",
+      // تم پیش‌فرض: olive — همان ColorThemes.DefaultKey در نسخهٔ اصلی
+      theme: "olive",
       setTheme: (theme) => set({ theme }),
 
       activeFormTab: {},
@@ -76,7 +77,7 @@ export const useUI = create<UIState>()(
         set((s) => ({ activeFormTab: { ...s.activeFormTab, [code]: tab } }))
     }),
     {
-      name: "gacc.ui.v2",
+      name: "gacc.ui.v3",
       partialize: (s) => ({
         railCollapsed: s.railCollapsed,
         tabsBySection: s.tabsBySection,

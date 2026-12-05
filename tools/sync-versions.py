@@ -5,8 +5,8 @@ Single source of truth for script versions.
 `VERSION` holds the one version string every wrapper reports.
 Rules enforced here:
 
-  * run-pc.bat, run-pc-debug.bat, fix-rust.bat, cargo-net.bat, run-web.bat and
-    run-web.sh all print the SAME version, taken from VERSION
+  * run-pc.bat, run-pc-debug.bat, fix-rust.bat, cargo-net.bat, run-web.bat,
+    build-app.bat and run-web.sh all print the SAME version, taken from VERSION
   * that version also sits in the header comment of each script, so a stale
     copy is visible without running it
   * --check exits 1 on any disagreement (used by CI and by run-pc.bat)
@@ -26,7 +26,8 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 VERSION_FILE = ROOT / "VERSION"
 
-BATS = ["run-pc.bat", "run-pc-debug.bat", "fix-rust.bat", "cargo-net.bat", "run-web.bat"]
+BATS = ["run-pc.bat", "run-pc-debug.bat", "fix-rust.bat", "cargo-net.bat", "run-web.bat",
+        "build-app.bat"]
 SHELLS = ["run-web.sh"]
 
 
