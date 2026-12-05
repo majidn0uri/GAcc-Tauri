@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================================
-rem  GAcc 2 | run-pc.bat   v2026-12-04.16
+rem  GAcc 2 | run-pc.bat   v2026-12-04.18
 rem  Builds and runs the WINDOWS app (Tauri 2 + Rust core).
 rem  Missing prerequisites are installed AUTOMATICALLY with winget:
 rem    Node.js LTS, Rustup (cargo), VS 2026/2022 C++ toolset, WebView2 Runtime
@@ -16,7 +16,7 @@ rem
 rem  every step is also written to run-pc.log next to this file,
 rem  so even a window that flashes shut leaves evidence behind.
 rem ============================================================================
-set "BATVER=2026-12-04.16"
+set "BATVER=2026-12-04.18"
 set "LOG=%~dp0run-pc.log"
 set "HERE=%~dp0"
 set "ARGS=%*"
@@ -69,6 +69,11 @@ rem ---------- 1b) is this checkout up to date with the scripts we expect? -----
 rem A half-pulled tree (new scripts, old sources) produces errors that look like
 rem code bugs, so detect it here instead of guessing later.
 set "STALE="
+rem The window-visibility fix needs all three markers to be present.
+findstr /c:"allow-show" "%ROOT%\src-tauri\capabilities\default.json" >nul 2>&1
+if errorlevel 1 if not defined STALE set "STALE=window show permission missing"
+findstr /c:"forcing show" "%ROOT%\src-tauri\src\lib.rs" >nul 2>&1
+if errorlevel 1 if not defined STALE set "STALE=rust window failsafe missing"
 if not exist "%ROOT%\core\Cargo.toml" set "STALE=missing core crate"
 if exist "%ROOT%\src-tauri\src\db.rs" set "STALE=old src-tauri modules"
 findstr /c:"features = []" "%ROOT%\src-tauri\Cargo.toml" >nul 2>&1
