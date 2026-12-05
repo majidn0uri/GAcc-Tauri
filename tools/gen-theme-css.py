@@ -120,6 +120,33 @@ SIDEBAR = {
     "--theme-side-badge-1": "--side-badge-1",
 }
 
+# ----------------------------------------------------------------------------
+# رنگ‌هایی که نسخهٔ اصلی به‌صورت قاعدهٔ هاردکد نوشته است (نه متغیر)، به‌همراه
+# گرادیان‌های Palette.Olive.xaml. استخراج‌گر توکن نمی‌تواند ببیندشان، پس
+# صریح این‌جا نگه داشته می‌شوند تا مولد و گیت هر دو یک منبع داشته باشند.
+#
+# منبع هر ردیف در کامنت آمده: یا قاعدهٔ CSS اصلی، یا XAML.
+# ----------------------------------------------------------------------------
+XAML_OVERRIDES: dict[str, dict[str, str]] = {
+    "olive": {
+        # web: [data-theme="olive"] .f-side-head .badge
+        #      background: linear-gradient(160deg, #4e6a18, #3d5412); color: #eef2e2
+        # XAML: SideBadgeGradient #FF4E6A18 -> #FF3D5412
+        #       SideBadgeInkColor  #FFEEF2E2
+        "--side-badge-0": "80.5 63.1% 25.5%",     # #4E6A18
+        "--side-badge-1": "80.9 64.7% 20%",       # #3D5412
+        "--side-badge-ink": "75 38.1% 91.8%",     # #EEF2E2
+        # web: [data-theme="olive"] .f-item.cur
+        #      background: linear-gradient(90deg, #39421f 0%, #464f28 100%)
+        # XAML: ActiveItemGradient #FF39421F -> #FF464F28
+        "--side-active-0": "75.4 36.1% 19%",      # #39421F
+        "--side-active-1": "78.5 32.5% 23.3%",    # #464F28
+        # نکته: تیک آیتم جاری در وب #c9e08c است که همان --color-forest
+        # (→ --side-accent) در این تم است؛ توکن جدا لازم نیست.
+    },
+}
+
+
 THEME_ORDER = [
     "olive", "forest", "sunrise", "aftercare",
     "spectra", "retro", "binder", "moor", "onedark",
@@ -309,6 +336,15 @@ def build() -> str:
                     "--side-badge-1": g("--forest-deep"),
                 }
                 tokens = {k: v for k, v in tokens.items() if v}
+
+            # ---------- override صریح از XAML ----------
+            # چند رنگ سایدبار در نسخهٔ اصلی «قاعدهٔ هاردکد» هستند، نه توکن:
+            #   [data-theme="olive"] .f-side-head .badge { background: ... }
+            #   [data-theme="olive"] .f-item.cur   { background: ... }
+            # استخراج‌گر توکن‌ها این‌ها را نمی‌بیند، پس مولد ناچار بود حدس بزند
+            # و badge را از --forest (لیمویی روشن) می‌ساخت — یعنی برعکس WPF.
+            # این جدول همان قواعد هاردکد + گرادیان‌های Palette.Olive.xaml است.
+            tokens.update(XAML_OVERRIDES.get(key, {}))
 
             out.append(f"/* {NAMES[key]} — سایدبار */")
             out.append(f'html[data-theme="{key}"] .f-side {{')

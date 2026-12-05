@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================================
-rem  GAcc 2 | run-pc.bat   v2026-12-05.16
+rem  GAcc 2 | run-pc.bat   v2026-12-05.17
 rem  Builds and runs the WINDOWS app (Tauri 2 + Rust core).
 rem  Missing prerequisites are installed AUTOMATICALLY with winget:
 rem    Node.js LTS, Rustup (cargo), VS 2026/2022 C++ toolset, WebView2 Runtime
@@ -23,7 +23,7 @@ rem
 rem  every step is also written to run-pc.log next to this file,
 rem  so even a window that flashes shut leaves evidence behind.
 rem ============================================================================
-set "BATVER=2026-12-05.16"
+set "BATVER=2026-12-05.17"
 set "LOG=%~dp0run-pc.log"
 set "HERE=%~dp0"
 set "ARGS=%*"
@@ -456,10 +456,20 @@ goto :stop
 
 :e_themecss
 echo.
-echo [X] The theme palette no longer matches the original .NET CSS.
-echo     Fix it with:
+echo [X] web\src\themes\themes.css is out of sync with tools\palette.json.
+echo.
+echo     This is a SOURCE-INTEGRITY check, not a problem with your PC.
+echo     Colours are generated from the original .NET palette so nobody
+echo     hand-edits them; someone changed the file or the generator and
+echo     forgot to re-run it.
+echo.
+echo     One-time fix, from this folder:
 echo         python tools\gen-theme-css.py
-echo     then commit web\src\themes\themes.css.
+echo     ...then commit web\src\themes\themes.css.
+echo.
+echo     If you only want to RUN the app and touched no code:
+echo         git pull
+echo     then run this script again. Upstream must not ship a stale file.
 >>"%LOG%" echo ERROR theme palette check failed
 goto :stop
 

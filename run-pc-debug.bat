@@ -1,12 +1,12 @@
 @echo off
 rem ============================================================================
-rem  GAcc 2 | run-pc-debug.bat   v2026-12-05.16
+rem  GAcc 2 | run-pc-debug.bat   v2026-12-05.17
 rem  If run-pc.bat closes immediately, run THIS file instead.
 rem  It never exits early: every step pauses so you can read the error,
 rem  and the full transcript goes to run-pc-debug.log.
 rem ============================================================================
 setlocal DisableDelayedExpansion
-set "BATVER=2026-12-05.16"
+set "BATVER=2026-12-05.17"
 set "LOG=%~dp0run-pc-debug.log"
 chcp 65001 >nul
 title GAcc 2 - Desktop DEBUG
