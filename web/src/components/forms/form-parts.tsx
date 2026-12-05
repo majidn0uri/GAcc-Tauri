@@ -83,7 +83,10 @@ export function GridTable({ form, rows }: { form: FormShellModel; rows: GridRow[
       // `.gwrap { overflow:auto; min-height:0 }` + پرکردن فضای آزاد زون گرید؛
       // بدون `flex-1` جدول فقط ارتفاع محتوا را می‌گرفت و پایین زون خالی می‌ماند.
       className="gwrap min-h-0 flex-1 overflow-auto"
-      style={{ overscrollBehavior: "contain" }}
+      // `direction:rtl` صریح: ترتیب ستون‌ها باید از **راست به چپ** باشد مثل نسخهٔ
+      // .NET. ریشهٔ برنامه و <html> هر دو rtl هستند، ولی این تضمین می‌کند اگر
+      // یک Provider/قاب بالادست جهت را عوض کند، گرید همچنان راست‌به‌چپ بماند.
+      style={{ overscrollBehavior: "contain", direction: "rtl" }}
     >
       <table
         className="w-full border-collapse"
@@ -139,9 +142,17 @@ export function GridTable({ form, rows }: { form: FormShellModel; rows: GridRow[
                               label={`انتخاب ردیف ${row.rowNumber}`} />
                       </td>
                     ) : col.key === "status" ? (
+                      // `text-align:start` = راست در RTL — پیل وضعیت مثل نسخهٔ .NET
+                      // از لبهٔ شروع سلول می‌آید، نه چسبیده به چپ.
                       <td
                         key={col.key}
-                        style={{ padding: "0 7px", height: 22, lineHeight: "22px" }}
+                        style={{
+                          padding: "0 7px",
+                          height: 22,
+                          lineHeight: "22px",
+                          textAlign: "start",
+                          whiteSpace: "nowrap"
+                        }}
                       >
                         <StatusBadge status={row.status} />
                       </td>

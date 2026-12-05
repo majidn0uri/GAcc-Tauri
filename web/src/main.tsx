@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { RouterProvider } from "react-router-dom";
+import { DirectionProvider } from "@radix-ui/react-direction";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { router } from "@/app/router";
@@ -60,13 +61,24 @@ async function focusWindow() {
     console.debug("[tauri] setFocus skipped:", err);
   }
 }
+/**
+ * `DirectionProvider` رادیکس **الزامی** است، نه تزئینی.
+ * `useDirection()` در `@radix-ui/react-direction` وقتی نه prop محلی و نه
+ * Provider باشد به `LTR` برمی‌گردد — به `dir` روی <html> اصلاً نگاه نمی‌کند.
+ * نتیجه: `Tabs.Root` صفت `dir="ltr"` را روی ریشهٔ کارت می‌گذاشت و کل زیردرخت
+ * (که گرید ردیف‌ها هم داخلش است) چپ‌به‌راست می‌شد؛ یعنی ترتیب ستون‌های درست،
+ * برعکسِ نسخهٔ .NET دیده می‌شد. با این Provider همان `dir="rtl"` صفحه به
+ * همهٔ کامپوننت‌های رادیکس (Tabs، Select، Dropdown، Tooltip) می‌رسد.
+ */
 root.render(
   <React.StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider delayDuration={250}>
-        <RouterProvider router={router} />
-      </TooltipProvider>
-    </QueryClientProvider>
+    <DirectionProvider dir="rtl">
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider delayDuration={250}>
+          <RouterProvider router={router} />
+        </TooltipProvider>
+      </QueryClientProvider>
+    </DirectionProvider>
   </React.StrictMode>
 );
 
