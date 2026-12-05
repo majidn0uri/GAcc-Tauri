@@ -9,16 +9,34 @@
   * {
     @apply border-border;
   }
+  /* زنجیرهٔ ارتفاع کامل: html → body → #root. بدون این، `.gacc-viewport`
+     فقط به اندازهٔ محتوا قد می‌کشد و پایین صفحه خالی می‌ماند. */
   html {
     @apply antialiased;
+    height: 100%;
   }
+  /*
+   * خارج از قاب گرد پنجره، پس‌زمینهٔ سند باید **تیره‌تر از paper** باشد،
+   * وگرنه گردی گوشه‌ها دیده نمی‌شود (هم‌رنگ با دیوار پشت). نسخهٔ WPF هم
+   * `AllowsTransparency="True"` با `Background="Transparent"` دارد و گردی از
+   * Border گوشه‌دار می‌آید، نه از رنگ.
+   */
   body {
-    @apply bg-paper text-ink font-sans text-sm;
+    @apply text-ink font-sans text-sm;
+    background: hsl(var(--sand));
+    height: 100%;
   }
   ::selection {
     background: hsl(var(--lime) / 0.55);
     color: hsl(var(--ink));
   }
+}
+
+/* `#root` بیرون از `@layer base` است چون قواعد لایه‌ای پایین‌تر از
+   قواعد لایه‌بندی‌نشده قرار می‌گیرند و Tailwind ممکن است ارتفاع را
+   بازنویسی کند — همان چیزی که باعث شد `body` ۹۰۰px باشد ولی `#root` ۷۳۴px. */
+#root {
+  height: 100%;
 }
 
 @layer components {
@@ -51,6 +69,32 @@
 .f-grid-zone {
   flex: 1 1 auto;
 }
+/* ---------------------------------------------------------- قاب گرد پنجره
+   معادل `<Border x:Name="Shell" Background="Paper" CornerRadius="14"
+   ClipToBounds="True">` در `FormWindow.xaml`. خودِ کامنت XAML می‌گوید:
+   «بدون AllowsTransparency + این Border، ویندوز گوشه‌ها را تیز می‌کشد».
+
+   «پنجره» در وب همان چیزی است که WPF با `AllowsTransparency="True"` +
+   `Width=1280 Height=760` می‌سازد: قابی گرد ۱۴px که اطرافش — نه داخلش —
+   فضای خالی دیده می‌شود. بدون padding بیرونی، گردی همیشه بیرون از قاب دید
+   است و کاربر «گوشه‌های تیز» می‌بیند، هرچند radius اعمال شده باشد.
+
+   ⚠️ این دو قاعده باید **بیرون** از `@media` بمانند. یک‌بار داخل
+   `@media (max-width:860px)` افتادند (همسایگی `.f-grid-zone`) و در عرض
+   ۱۴۴۰px هیچ اثری نداشتند — دقیقاً همان «گوشه‌ها گرد نیست». */
+.gacc-viewport {
+  box-sizing: border-box;
+  height: 100%;
+  padding: 10px;
+  background: hsl(var(--sand));
+}
+
+.gacc-window {
+  --radius-window: 14px;
+  box-sizing: border-box;
+  height: 100%;
+}
+
 @media (max-width: 860px) {
   .f-grid-zone {
     flex: 0 0 auto;

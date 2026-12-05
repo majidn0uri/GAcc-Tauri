@@ -258,3 +258,71 @@ public const string DefaultKey = "olive";
 `tools/check-grid-direction.py` در Chromium واقعی می‌سنجد که `.gwrap` `rtl` است و
 راستی‌ترین ستون `ردیف` و چپی‌ترین ستون `وضعیت` است. با برداشتن موقت هر دو رفع،
 اسکریپت با کد ۱ شکست خورد — پس واقعاً باگ را می‌گیرد. به CI اضافه شد.
+
+
+---
+
+## گوشه‌های گرد پنجرهٔ اصلی
+
+منبع حقیقت: `pc/src/GAcc.Desktop/Views/FormWindow.xaml`، خطِ
+
+```xml
+<Border x:Name="Shell" Background="{DynamicResource Paper}" CornerRadius="14" ClipToBounds="True">
+```
+
+و کامنت خودِ سازنده بالای آن:
+
+> «پوستهٔ گرد پنجره: بدون AllowsTransparency + این Border، ویندوز گوشه‌ها را
+> تیز می‌کشد (وب: کارت‌ها همه radius دارند). محتوا ۱۰px مارجین دارد، پس چیزی
+> روی گوشه‌ها نقاشی نمی‌شود.»
+
+### وضعیت پیش از رفع
+
+`app-shell.tsx` ریشه‌اش `grid h-dvh overflow-hidden bg-paper` بود — **هیچ
+`border-radius`**. کارت‌های داخل (سایدبار ۱۴، عنوان ۱۲، وضعیت ۱۰) گرد بودند،
+ولی خودِ قاب پنجره مستطیل تیز.
+
+نکتهٔ ظریف: در WPF پنجره ۱۲۸۰×۷۶۰ با `AllowsTransparency="True"` است، پس
+**دسکتاپ پشتش** دیده می‌شود و گردی واقعاً دیده می‌شود. در وب، صفحه تمام
+viewport را پر می‌کند و چیزی پشتش نیست — پس `border-radius` تنها کافی نیست؛
+باید فاصله‌ای هم از لبهٔ صفحه باشد.
+
+### رفع
+
+| # | تغییر | فایل |
+|---|---|---|
+| ۱ | `.gacc-viewport` — `padding:10px` + پس‌زمینهٔ sand، ارتفاع کامل | `index.css` |
+| ۲ | `.gacc-window` — `border-radius: var(--radius-window, 14px)` + `overflow:hidden` | `index.css` + `app-shell.tsx` |
+| ۳ | زنجیرهٔ ارتفاع `html` → `body` → `#root` → `.gacc-viewport` | `index.css` |
+| ۴ | `body` پس‌زمینهٔ sand (نه paper) تا گردی از دیوار پشت جدا شود | `index.css` |
+
+### باگ دوم که در همین مسیر پیدا شد
+
+قواعد `.gacc-viewport` و `.gacc-window` را اول کنار `.f-grid-zone` گذاشتم که
+**داخل `@media (max-width:860px)`** است. نتیجه: در عرض ۱۴۴۰px هیچ اثری نداشتند
+و کاربر همچنان گوشه‌های تیز می‌دید — حتی با `border-radius` درست در کد.
+
+نشانه در خروجی ساخت: `grep -c '@media(max-width:860px){.gacc-viewport'` عدد ۱
+برمی‌گرداند. اکنون ۰ است و دو قاعده بیرون از هر media هستند.
+
+### اندازه‌گیری پس از رفع (۱۴۴۰×۹۰۰)
+
+پنجره: **(۱۰, ۱۰)** · ابعاد **۱۴۲۰×۸۸۰** · `border-radius: 14px` ·
+`overflow: hidden` · پس‌زمینهٔ paper روی دیوار sand.
+
+### گارد
+
+`tools/check-grid-direction.py` علاوه بر جهت گرید، سه چیز را در Chromium
+واقعی می‌سنجد: `radius ≥ 10px`، فاصلهٔ قاب از لبهٔ صفحه `≥ 4px` در هر دو محور،
+و اینکه قاب تقریباً کل عرض viewport را بگیرد. با برگرداندن باگ (گذاشتن قواعد
+داخل `@media`)، اسکریپت شکست خورد:
+
+```
+[dir] FAILED — window frame touches the viewport edge (top=0px, left=0px)
+```
+
+### درس
+
+قاعده‌ای که «بیرون از media query» است، اگر در فایل کنار یک media query
+قرار بگیرد، به‌سادگی داخلش می‌افتد. کامنت هشدار در `index.css` گذاشته شد
+و گارد مرورگری آن را می‌گیرد.

@@ -39,8 +39,23 @@ export function AppShell() {
   if (!user && !guest) return null;
 
   return (
+    /*
+     * قاب گرد پنجره — معادل `<Border x:Name="Shell" CornerRadius="14"
+     * ClipToBounds="True">` در `FormWindow.xaml`. خودِ کامنت XAML می‌گوید:
+     * «بدون AllowsTransparency + این Border، ویندوز گوشه‌ها را تیز می‌کشد».
+     * همهٔ کارت‌های داخل ۱۰px مارجین دارند، پس محتوایی روی منحنی گوشه
+     * نقاشی نمی‌شود و `overflow:hidden` امن است.
+     */
+    <div className="gacc-viewport">
     <div
-      className="grid h-dvh overflow-hidden bg-paper"
+      className="gacc-window overflow-hidden"
+      style={{
+        background: "hsl(var(--paper))",
+        borderRadius: "var(--radius-window, 14px)"
+      }}
+    >
+    <div
+      className="grid h-full overflow-hidden bg-paper"
       style={{
         gridTemplateColumns: `calc(${railCollapsed ? "54px" : "204px"} + 10px) 1fr`,
         gridTemplateRows: "auto minmax(0, 1fr) auto",
@@ -77,6 +92,8 @@ export function AppShell() {
           ruleCount={form?.rules.length}
         />
       </div>
+    </div>
+    </div>
     </div>
   );
 }

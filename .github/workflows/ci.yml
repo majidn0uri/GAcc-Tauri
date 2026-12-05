@@ -21,7 +21,7 @@ jobs:
           python3 tools/gen-theme-css.py --check
       - name: ترتیب و عنوان ستون‌های گرید باید با FormCatalog.cs یکی باشند
         run: python3 tools/check-grid-columns.py
-      - name: گرید باید راست‌به‌چپ رندر شود (نه چپ‌به‌راست)
+      - name: گرید راست‌به‌چپ + قاب گرد پنجره (۱۴px با فاصله از لبه)
         run: python3 tools/check-grid-direction.py
         env:
           PLAYWRIGHT_PATH: ${{ github.workspace }}/node_modules/playwright

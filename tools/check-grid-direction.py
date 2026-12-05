@@ -71,11 +71,24 @@ await p.goto("http://127.0.0.1:{PORT}/forms/{FORM}?guest=1", {{ waitUntil: "netw
 await p.waitForTimeout(900);
 const r = await p.evaluate(() => {{
   const g = document.querySelector(".gwrap");
+  const win = document.querySelector(".gacc-window");
   if (!g) return {{ error: "grid not found" }};
+  if (!win) return {{ error: "window frame (.gacc-window) not found" }};
   const ths = [...document.querySelectorAll("table thead th")];
+  const wr = win.getBoundingClientRect();
+  const wcs = getComputedStyle(win);
   return {{
     direction: getComputedStyle(g).direction,
-    columns: ths.map(t => ({{ title: t.innerText.trim(), x: Math.round(t.getBoundingClientRect().x) }}))
+    columns: ths.map(t => ({{ title: t.innerText.trim(), x: Math.round(t.getBoundingClientRect().x) }})),
+    window: {{
+      radius: parseFloat(wcs.borderTopLeftRadius),
+      overflow: wcs.overflow,
+      insetTop: Math.round(wr.top),
+      insetLeft: Math.round(wr.left),
+      width: Math.round(wr.width),
+      viewportW: window.innerWidth,
+      viewportH: window.innerHeight
+    }}
   }};
 }});
 await b.close();
@@ -109,8 +122,31 @@ console.log(JSON.stringify(r));
             return fail(f"leftmost column is '{leftmost}', expected 'وضعیت'")
 
         order = " → ".join(c["title"] for c in reversed(cols))
+
+        win = data["window"]
+        if win["radius"] < 10:
+            return fail(
+                f"window frame radius is {win['radius']}px, expected ~14px — "
+                ".gacc-window may have fallen inside a @media block again"
+            )
+        if win["insetTop"] < 4 or win["insetLeft"] < 4:
+            return fail(
+                f"window frame touches the viewport edge (top={win['insetTop']}px, "
+                f"left={win['insetLeft']}px) — rounded corners cannot be seen"
+            )
+        if win["width"] < win["viewportW"] - 40:
+            return fail(
+                f"window frame is {win['width']}px wide in a {win['viewportW']}px "
+                "viewport — it should nearly fill it"
+            )
+
         print(f"[dir] OK — grid renders right-to-left ({len(cols)} columns)")
         print(f"       {order}")
+        print(
+            f"[dir] OK — window frame: radius {win['radius']:g}px, "
+            f"inset {win['insetTop']}px/{win['insetLeft']}px, "
+            f"width {win['width']}px"
+        )
         return 0
     finally:
         preview.terminate()
