@@ -13,7 +13,7 @@ import { demoRows, statusLabel } from "@/data/demo";
 import { useUI } from "@/stores/ui-store";
 import { cn } from "@/lib/utils";
 import { toPersianDigits } from "@/lib/persian";
-import { TabStrip } from "@/components/layout/tab-strip";
+import { TabStrip, TAB_METRICS } from "@/components/layout/tab-strip";
 
 const TAB_ICONS = {
   fields: FileText,
@@ -76,37 +76,33 @@ export function FormShellPage() {
       {/* workaround: پوستهٔ بیرونی باید فقط ستون باشد، کارت خودش ارتفاع را پر کند */}
 
       {/* --------------------------------------------------- زون تب (tabzone)
-          بازسازی `FormTabsHost`: نوار تب **بیرون** کارت است و تب فعال با
-          گردن به لبهٔ بالای کارت دوخته می‌شود. قبلاً همه‌چیز داخل یک کارت
-          ۱۸px با ریل قرصی بود که اصلاً شبیه دسکتاپ نبود. */}
+          بازسازی `FormTabsHost`: یک سطح Canvas فیزیکی LTR که کارت در
+          `top: 45.5` می‌نشیند و تب فعال با گردن به لبهٔ بالای آن دوخته می‌شود.
+          ارتفاع سرصفحه = ScrollRow(12) + RowGap(6) + TabRow(30.5) = 48.5 */}
       <div
         className="relative flex min-h-0 min-w-0 flex-1 flex-col"
         style={{ margin: "14px 10px 12px" }}
       >
-        <TabStrip
-          tabs={tabs}
-          activeCode={form.code}
-          onSelect={goTab}
-          onClose={close}
-          colors={{
-            tabActive: "hsl(var(--mint))",
-            tabIdle: "hsl(var(--muted))",
-            line: "hsl(var(--line-strong))"
-          }}
-        />
+        <div className="relative" style={{ minHeight: TAB_METRICS.headerHeight }}>
+          <TabStrip
+            tabs={tabs}
+            activeCode={form.code}
+            onSelect={goTab}
+            onClose={close}
+          />
+        </div>
 
-        {/* کارت Z0 — قاب ۳px با LineStrong، شعاع ۱۴، از زیر نوار تب شروع می‌شود */}
+        {/* کارت Z0 — Canvas.Top=45.5، قاب ۳px LineStrong، شعاع ۱۴ */}
         <div
           className="flex min-h-0 flex-1 flex-col overflow-hidden bg-paper"
           style={{
-            border: "3px solid var(--line-strong)",
-            borderRadius: 14,
-            // تب فعال با marginBottom:-3 روی قاب کارت می‌نشیند
+            border: `${TAB_METRICS.border}px solid var(--line-strong)`,
+            borderRadius: TAB_METRICS.cardCornerRadius,
+            marginTop: -(TAB_METRICS.headerHeight - TAB_METRICS.cardTop),
             position: "relative",
-            zIndex: 0
+            zIndex: TAB_METRICS.cardLayer
           }}
         >
-          {/* سرِ Z0 = نوار گردش (در XAML: Border Mint، MinHeight 26، Padding 10,0) */}
           {/* سرِ Z0: نوار گردش — Mint، ۲۶px، گوشهٔ بالا ۱۴ (XAML: CornerRadius 13,13,0,0) */}
           <div
             className="relative flex flex-none flex-wrap items-center gap-[10px] border-b border-line bg-mint px-2.5 text-2xs"

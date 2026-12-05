@@ -1,39 +1,25 @@
-import { useMemo } from "react";
-import { X } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { M, TabViewport, rail, type Change, type Frame, type Placement } from "@/lib/tab-viewport";
 
 /**
- * نوار تب مرورگری — بازنویسی `FormTabsHost` + `FormPageTabButton` دسکتاپ.
+ * نوار تب — بازنویسی `FormTabsHost` + `FormPageTabButton`.
  *
- * هندسه از `FormTabsMetrics.cs` (واحد DIP، عیناً به px نگاشت می‌شود):
- *   Border 3 · TabHeight 24 · ActiveLift 6.5 · ScrollRowHeight 12
- *   RowGap 6 (=2×Border) · TabCornerRadius 9 · CardCornerRadius 14
- *   TabGap 4 · ViewportInset 28 (=2×CardCornerRadius)
- *
- * تفاوت بنیادی با طراحی قبلی: تب‌ها **روی** لبهٔ بالای کارت می‌نشینند، نه داخل
- * یک ریل قرصی. تب فعال ۶.۵px «بالا می‌آید» (ActiveLift) و با یک گردن (neck)
- * به بدنهٔ کارت دوخته می‌شود؛ همان کاری که `FormTabNeck.OnRender` با دو
- * fillet بادکنکی انجام می‌دهد.
+ * سطح یک ناحیهٔ **فیزیکی LTR** است (dir="ltr" روی ریشه) که داخلش هر تب خودش
+ * RTL می‌شود. دلیل: در XAML همین کار را می‌کند تا آفست اسکرول و پیکان فلش‌ها
+ * آینه نشوند، وگرنه دو بار آینه‌سازی، اسکرول را برعکس می‌کند.
  */
 
 export type ShellTab = { code: string; label: string };
 
-const M = {
-  border: 3,
-  tabHeight: 24,
-  activeLift: 6.5,
-  tabRowHeight: 24 + 6.5,
-  scrollRowHeight: 12,
-  rowGap: 6,
-  tabRowTop: 12 + 6,
-  tabCornerRadius: 9,
-  cardCornerRadius: 14,
-  tabGap: 4,
-  neckRadius: 7
-} as const;
+/**
+ * پهنای ثابت هر تب به‌جز متن — از `FormPageTabButton.Update`:
+ *   3(قاب) + 11(padding) + 13(آیکن) + 5(گپ) + 5(گپ) + 15(بستن) + 3 = 55
+ * به‌علاوهٔ ۱۱px padding سمت مقابل = ۶۶ که در کد اصلی جمع می‌شود.
+ */
+const TAB_CHROME = 66;
 
-/** آیکن تب — همان مسیر Path در `FormPageTabButton.xaml` (Canvas 14×14، stroke 1.35). */
-function TabGlyph({ className }: { className?: string }) {
+/** مسیر آیکن — عیناً `Path Data` در `FormPageTabButton.xaml` (Canvas 14×14). */
+function TabGlyph({ opacity }: { opacity: number }) {
   return (
     <svg
       width={13}
@@ -41,10 +27,10 @@ function TabGlyph({ className }: { className?: string }) {
       viewBox="0 0 14 14"
       fill="none"
       aria-hidden="true"
-      className={className}
+      style={{ flex: "none", opacity, transition: "opacity .16s ease" }}
     >
       <path
-        d="M7 2.2 L12 4.6 L7 7 L2 4.6 Z M2 7.4 L7 9.8 L12 7.4 M2 10.2 L7 12.6 L12 10.2"
+        d="M7,2.2 L12,4.6 L7,7 L2,4.6 Z M2,7.4 L7,9.8 L12,7.4 M2,10.2 L7,12.6 L12,10.2"
         stroke="currentColor"
         strokeWidth={1.35}
         strokeLinejoin="round"
@@ -53,109 +39,608 @@ function TabGlyph({ className }: { className?: string }) {
   );
 }
 
+/**
+ * گردن — `FormTabNeck.OnRender`:
+ *
+ *   body   = Rect(Radius, 0, BodyWidth, Radius)  با Fill
+ *   fillet = Exclude(مربع, بیضی‌بیرونی)          → Fill
+ *            Exclude(بیضی‌بیرونی, بیضی‌داخلی)     → Line
+ *
+ * یعنی خط ۳px **روی کمان** ادامه می‌یابد، نه این‌که با یک مثلث تقریب زده شود.
+ * این‌جا با دو مربع که هرکدام یک radial-gradient دارند رسم می‌شود:
+ * گوشهٔ مقعر = حلقه‌ای بین شعاع (r−3) و r.
+ */
+function Neck({
+  neck,
+  fill,
+  line
+}: {
+  neck: NonNullable<Frame["neck"]>;
+  fill: string;
+  line: string;
+}) {
+  const r = neck.radius;
+  const b = M.border;
+  // حلقهٔ خط: از (r−b) تا r. داخلش رنگ بدنه، بیرونش شفاف.
+  // radial-gradient روی هر مربع، گوشهٔ مقعر را می‌سازد:
+  //   - ناحیهٔ بیرون دایرهٔ r        → شفاف (گوشهٔ بریده)
+  //   - حلقهٔ r−b..r                  → رنگ خط
+  //   - داخل r−b                      → رنگ بدنه
+  const fillet = (side: "left" | "right") => {
+    // مرکز دایره در گوشهٔ پایینِ داخل است (لبهٔ کارت)
+    const at = side === "left" ? 0 : r + neck.width;
+    const origin = `${side === "left" ? "100%" : "0%"} 100%`;
+    return (
+      <span
+        key={side}
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          left: at,
+          top: 0,
+          width: r,
+          height: r,
+          background: `radial-gradient(circle at ${origin},
+            ${fill} 0,
+            ${fill} ${r - b}px,
+            ${line} ${r - b}px,
+            ${line} ${r}px,
+            transparent ${r}px)`
+        }}
+      />
+    );
+  };
+
+  return (
+    <div
+      aria-hidden="true"
+      style={{
+        position: "absolute",
+        left: neck.left,
+        top: neck.top,
+        width: neck.bottomWidth,
+        height: r,
+        zIndex: M.neckLayer,
+        pointerEvents: "none"
+      }}
+    >
+      {fillet("left")}
+      <span
+        style={{
+          position: "absolute",
+          left: r,
+          top: 0,
+          width: neck.width,
+          height: r,
+          background: fill
+        }}
+      />
+      {fillet("right")}
+    </div>
+  );
+}
+
+/** ریل اسکرول — ZIndex 7، ارتفاع ۱۲، فلش ۱۸ هر طرف، شیار ۱۰ با thumb ۸. */
+function ScrollRail({
+  frame,
+  hostWidth,
+  onStep,
+  onTrackClick,
+  onDrag
+}: {
+  frame: Frame;
+  hostWidth: number;
+  onStep: (forward: boolean) => void;
+  onTrackClick: (x: number) => void;
+  onDrag: (offset: number) => void;
+}) {
+  const over = frame.maximumOffset > 1;
+  const track = Math.max(0, hostWidth - 58);
+  const thumb = rail.width(frame.viewportWidth, frame.extent, track);
+  const left = rail.left(frame.offset, frame.maximumOffset, track, thumb);
+  const dragRef = useRef<{ x: number; offset: number; maximum: number; free: number } | null>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+
+  const arrow = (dir: "next" | "prev") => (
+    <button
+      type="button"
+      disabled={!over}
+      onClick={() => onStep(dir === "next")}
+      title={dir === "next" ? "تب‌های بعدی (به چپ)" : "تب‌های قبلی (به راست)"}
+      aria-label={dir === "next" ? "تب‌های بعدی" : "تب‌های قبلی"}
+      style={{
+        width: 18,
+        height: 10,
+        padding: 0,
+        border: 0,
+        borderRadius: 4,
+        background: "hsl(var(--cream))",
+        color: "hsl(var(--muted))",
+        cursor: over ? "pointer" : "default",
+        opacity: over ? 1 : 0.35,
+        display: "grid",
+        placeItems: "center"
+      }}
+    >
+      <svg width={7} height={7} viewBox="0 0 7 7" fill="none" aria-hidden="true">
+        <path
+          d={dir === "next" ? "M 4.5,0.5 L 1.5,3.5 L 4.5,6.5" : "M 2.5,0.5 L 5.5,3.5 L 2.5,6.5"}
+          stroke="currentColor"
+          strokeWidth={1.2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </button>
+  );
+
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: 6,
+        top: 0,
+        height: M.scrollRowHeight,
+        width: Math.max(0, hostWidth - 12),
+        display: "flex",
+        alignItems: "center",
+        gap: 5,
+        zIndex: 7
+      }}
+    >
+      {arrow("next")}
+      <div
+        ref={trackRef}
+        onMouseDown={(e) => {
+          if (!over) return;
+          const rect = e.currentTarget.getBoundingClientRect();
+          onTrackClick(rail.clickTarget(e.clientX - rect.left, rect.width, frame.maximumOffset));
+        }}
+        style={{ position: "relative", flex: 1, height: 10, cursor: over ? "pointer" : "default" }}
+      >
+        <div
+          onPointerDown={(e) => {
+            if (!over) return;
+            e.stopPropagation();
+            const rect = trackRef.current!.getBoundingClientRect();
+            dragRef.current = {
+              x: e.clientX - rect.left,
+              offset: frame.offset,
+              maximum: frame.maximumOffset,
+              free: Math.max(0, rect.width - thumb)
+            };
+            e.currentTarget.setPointerCapture(e.pointerId);
+          }}
+          onPointerMove={(e) => {
+            const d = dragRef.current;
+            if (!d) return;
+            const rect = trackRef.current!.getBoundingClientRect();
+            onDrag(rail.dragTarget(d.offset, e.clientX - rect.left - d.x, d.maximum, d.free));
+          }}
+          onPointerUp={() => (dragRef.current = null)}
+          onPointerCancel={() => (dragRef.current = null)}
+          role="scrollbar"
+          aria-controls="form-tab-strip"
+          aria-valuenow={Math.round(frame.offset)}
+          aria-valuemin={0}
+          aria-valuemax={Math.round(frame.maximumOffset)}
+          aria-label="دستگیرهٔ اسکرول تب‌ها"
+          style={{
+            position: "absolute",
+            left,
+            top: 0,
+            width: thumb,
+            height: 10,
+            background: "transparent",
+            cursor: over ? "grab" : "default",
+            opacity: over ? 1 : 0.35,
+            touchAction: "none"
+          }}
+        >
+          <span
+            aria-hidden="true"
+            style={{
+              display: "block",
+              height: 8,
+              marginTop: 1,
+              borderRadius: 4,
+              background: "hsl(var(--forest))",
+              opacity: 0.42
+            }}
+          />
+        </div>
+      </div>
+      {arrow("prev")}
+    </div>
+  );
+}
+
 type Props = {
   tabs: ShellTab[];
   activeCode: string;
   onSelect: (code: string) => void;
   onClose: (code: string) => void;
-  /** رنگ‌های تم — از CSS var پاس می‌شوند تا در هر ۶ تم درست باشند. */
-  colors: { tabActive: string; tabIdle: string; line: string };
+  /** ارتفاع کل سرصفحه = 48.5 (نوار اسکرول + ردیف تب) */
+  onHeight?: (h: number) => void;
 };
 
-export function TabStrip({ tabs, activeCode, onSelect, onClose, colors }: Props) {
-  const any = useMemo(() => tabs.length > 0, [tabs.length]);
+export function TabStrip({ tabs, activeCode, onSelect, onClose, onHeight }: Props) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const probeRefs = useRef<Record<string, HTMLSpanElement | null>>({});
+  const viewport = useRef(new TabViewport()).current;
+  const [frame, setFrame] = useState<Frame>(() => viewport.Frame);
+  const [hostWidth, setHostWidth] = useState(0);
+  const [hover, setHover] = useState<string | null>(null);
+  const changeRef = useRef<Change>("initial");
+  const revisionRef = useRef(0);
+  const prevCodes = useRef<string>("");
+  const animRef = useRef<number | null>(null);
+
+  // ── تغییر نوع (opened / selected / closed)
+  // XAML سه نوع تغییر را از هم جدا می‌کند و هر کدام رفتار اسکرول متفاوتی دارند:
+  //   Opened   → نمایان‌کردن تب جدید (تنها اسکرول خودکار)
+  //   Selected → انتخاب تب موجود؛ فقط با انتخاب کاربر «حداقل حرکت»
+  //   Closed   → حفظ نسبت آفست
+  // نکتهٔ مهم: تغییر **تب فعال** هم باید revision را جلو ببرد، وگرنه
+  // `changed` هرگز true نمی‌شود و هیچ اسکرولی رخ نمی‌دهد.
+  const signature = tabs.map((t) => t.code).join("|");
+  const activeSig = `${signature}#${activeCode}`;
+  if (activeSig !== prevCodes.current) {
+    const before = prevCodes.current ? prevCodes.current.split("#")[0].split("|") : [];
+    const after = tabs.map((t) => t.code);
+    const wasEmpty = prevCodes.current === "";
+    const added = after.some((c) => !before.includes(c));
+    const removed = before.some((c) => !after.includes(c));
+    changeRef.current = wasEmpty || added ? "opened" : removed ? "closed" : "selected";
+    revisionRef.current += 1;
+    prevCodes.current = activeSig;
+  }
+
+  const reflow = useCallback(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    const w = host.clientWidth;
+    const widths: Record<string, number> = {};
+    for (const [code, el] of Object.entries(probeRefs.current)) {
+      if (!el) continue;
+      // عرض متن را با هر دو وزن بگیر: تب فعال bold است و نباید بجهد.
+      const w = Math.max(el.scrollWidth, el.getBoundingClientRect().width);
+      widths[code] = Math.ceil(w) + TAB_CHROME;
+    }
+    const f = viewport.reflow(
+      tabs,
+      activeCode,
+      widths,
+      w,
+      changeRef.current,
+      revisionRef.current
+    );
+    changeRef.current = "initial";
+    revisionRef.current += 1; // هر رندر یک نسخهٔ تازه است
+    setFrame(f);
+    setHostWidth(w);
+  }, [tabs, activeCode, viewport]);
+
+  useLayoutEffect(() => {
+    reflow();
+  }, [reflow]);
+
+  useEffect(() => {
+    const el = hostRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => reflow());
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [reflow]);
+
+  useEffect(() => {
+    onHeight?.(M.headerHeight);
+  }, [onHeight]);
+
+  // ── اسکرول انیمیشنی ۱۵۰ms با ease-out مکعبی
+  const animateTo = useCallback(
+    (target: number) => {
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduce) {
+        viewport.scrollTo(target);
+        setFrame({ ...viewport.Frame });
+        return;
+      }
+      const from = viewport.Frame.offset;
+      const max = viewport.Frame.maximumOffset;
+      const to = Math.min(Math.max(target, 0), max);
+      const t0 = performance.now();
+      const tick = (now: number) => {
+        const p = Math.min(Math.max((now - t0) / 150, 0), 1);
+        const eased = 1 - Math.pow(1 - p, 3);
+        viewport.scrollTo(from + (to - from) * eased);
+        setFrame({ ...viewport.Frame });
+        if (p < 1) animRef.current = requestAnimationFrame(tick);
+        else animRef.current = null;
+      };
+      animRef.current = requestAnimationFrame(tick);
+    },
+    [viewport]
+  );
+
+  const step = useCallback(
+    (forward: boolean) => {
+      const f = viewport.Frame;
+      if (f.maximumOffset <= 1) return;
+      const active = f.tabs.find((t) => t.active);
+      const width = (active?.width ?? f.tabs[0]?.width ?? 120) + M.tabGap;
+      animateTo(rail.stepTarget(f.offset, width - M.tabGap, forward, f.maximumOffset));
+    },
+    [viewport, animateTo]
+  );
+
+  // ── چرخ ماوس: ساده = یک قدم، Shift = اسکرول فوری (delta/120 × 48)
+  useEffect(() => {
+    const el = hostRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      const f = viewport.Frame; // زنده، نه state رندر
+      if (f.maximumOffset <= 1) return;
+      if (e.shiftKey) {
+        // Shift+wheel → اسکرول افقی فوری: delta/120 × 48
+        viewport.scrollTo(f.offset + (e.deltaY / 120) * 48);
+        setFrame({ ...viewport.Frame });
+      } else {
+        step(e.deltaY < 0);
+      }
+      e.preventDefault();
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [step, viewport]);
+
+  // ── کلید چپ/راست روی سرصفحه
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      step(true);
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      step(false);
+    }
+  };
+
+  const over = frame.maximumOffset > 1;
+  const styleOf = (p: Placement) => ({
+    position: "absolute" as const,
+    left: p.left,
+    // تب عادی ۶.۵px پایین‌تر؛ فقط فعال کامل بالاست
+    top: p.top,
+    width: p.width,
+    height: M.tabHeight,
+    zIndex: p.active ? M.activeLayer : M.ordinaryLayer,
+    visibility: (p.visible ? "visible" : "hidden") as "visible" | "hidden",
+    // کلیپ تب نیمه‌دیده در لبهٔ ویوپورت
+    clipPath:
+      p.clipLeft > 0 || p.clipWidth < p.width
+        ? `inset(0 ${Math.max(0, p.width - p.clipLeft - p.clipWidth)}px 0 ${p.clipLeft}px)`
+        : undefined
+  });
 
   return (
     <div
-      role="tablist"
-      aria-label="فرم‌های باز"
-      className="relative flex w-max max-w-full flex-none items-end"
+      ref={hostRef}
+      id="form-tab-strip"
+      dir="ltr"
+      onKeyDown={onKeyDown}
+      tabIndex={-1}
       style={{
-        // ردیف تب‌ها روی لبهٔ بالای کارت می‌نشیند: ارتفاع = ۲۴ تب + ۶.۵ بالاآمدن
-        height: M.tabRowHeight,
-        marginInlineStart: M.cardCornerRadius,
-        gap: M.tabGap,
-        // ۳px روی قاب کارت می‌خوابد تا درز سفید نماند
-        marginBlockEnd: -M.border,
-        zIndex: 2
+        position: "relative",
+        width: "100%",
+        height: M.headerHeight, // 48.5
+        flex: "none",
+        outline: "none"
       }}
     >
-      {!any && (
-        <span className="px-2 pb-2 text-2xs text-muted">
-          تبی باز نیست — از سایدبار یک فرم انتخاب کنید.
-        </span>
-      )}
-      {tabs.map((tab) => {
-        const active = tab.code === activeCode;
+      <style>{`
+        #form-tab-strip [role="tab"]:focus-visible .tab-focus-ring { opacity: 1; }
+        #form-tab-strip [role="tab"]:focus:not(:focus-visible) .tab-focus-ring { opacity: 0; }
+      `}</style>
+      {/* probeهای عرض — معادل:
+            MeasuredWidth = ceil(max(Measure(Normal), Measure(Bold))) + 66
+          و ۶۶ = ۳(قاب کناره) + ۱۱(padding) + ۱۳(آیکن) + ۵ + ۵ + ۱۵(بستن) + ۳ + ۱۱؟ 
+          دقیقاً از XAML: 3+11 + 13 + 5 + 5 + 15 + 3 = 55؛ +11 padding دیگر = 66.
+          پس padding/گپ/آیکن/بستن ثابت‌اند و فقط متن سنجیده می‌شود. */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 0,
+          height: 0,
+          overflow: "hidden",
+          visibility: "hidden",
+          pointerEvents: "none"
+        }}
+      >
+        {tabs.map((t) => (
+          <span
+            key={t.code}
+            ref={(el) => {
+              probeRefs.current[t.code] = el;
+            }}
+            style={{
+              display: "block",
+              whiteSpace: "nowrap",
+              fontSize: 11.5,
+              fontWeight: 400,
+              // placeholder عرض برای رفلو بعدی؛ عنصر باید در جریان باشد تا
+              // scrollWidth واقعی داشته باشد
+              width: "max-content"
+            }}
+          >
+            {t.label}
+          </span>
+        ))}
+      </div>
+
+      {/* ریل اسکرول — بالای همه (ZIndex 7) */}
+      <ScrollRail
+        frame={frame}
+        hostWidth={hostWidth}
+        onStep={step}
+        onTrackClick={(o) => animateTo(o)}
+        onDrag={(o) => {
+          viewport.scrollTo(o);
+          setFrame({ ...viewport.Frame });
+        }}
+      />
+
+      {/* تب‌ها */}
+      {tabs.map((t) => {
+        const p = frame.tabs.find((x) => x.code === t.code);
+        if (!p) return null;
+        const active = p.active;
+        const hov = hover === t.code;
+        // آیکن: 1 فعال · 0.95 هاور · 0.7 عادی (UpdateHover)
+        const glyph = active ? 1 : hov ? 0.95 : 0.7;
         return (
           <div
-            key={tab.code}
+            key={t.code}
             role="tab"
-            tabIndex={0}
             aria-selected={active}
-            onClick={() => onSelect(tab.code)}
+            tabIndex={0}
+            title={`${t.label} · ${t.code}`}
+            onMouseEnter={() => setHover(t.code)}
+            onMouseLeave={() => setHover((h) => (h === t.code ? null : h))}
+            onClick={() => onSelect(t.code)}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
-                onSelect(tab.code);
+                onSelect(t.code);
               }
             }}
-            className={cn(
-              "group relative flex flex-none cursor-pointer select-none items-center transition-colors",
-              active ? "font-bold" : "font-normal hover:bg-sand"
-            )}
             style={{
-              // تب فعال بلندتر است (بالا می‌آید) و از پایین هم‌تراز می‌ماند
-              height: active ? M.tabHeight + M.activeLift : M.tabHeight,
-              alignSelf: "flex-end",
+              ...styleOf(p),
+              outline: "none",
+              // هاور تب غیرفعال = ۳px بالا آمدن (TranslateTransform(0, -Border))
+              transform: !active && hov ? `translateY(${-M.border}px)` : undefined,
+              transition: "transform .12s ease",
+              display: "flex",
+              alignItems: "center",
+              direction: "rtl", // محتوای تب RTL می‌شود، سطح LTR می‌ماند
               paddingInlineStart: 11,
-              // فاصلهٔ متن تا دکمهٔ بستن (XAML: Grid ستون ۱۵ + ۵ بین)
               paddingInlineEnd: 5,
               gap: 5,
               fontSize: 11.5,
               lineHeight: 1,
-              // شعاع فقط بالا؛ پایین صاف تا به کارت بدوزد
+              fontWeight: active ? 700 : 400,
+              cursor: "pointer",
+              userSelect: "none",
+              boxSizing: "border-box",
               borderRadius: active
                 ? `${M.tabCornerRadius}px ${M.tabCornerRadius}px 0 0`
                 : M.tabCornerRadius,
-              background: active ? colors.tabActive : "transparent",
-              color: active ? "hsl(var(--forest-deep))" : colors.tabIdle,
+              background: active ? "hsl(var(--mint))" : hov ? "hsl(var(--sand))" : "transparent",
+              color: active ? "hsl(var(--forest-deep))" : "hsl(var(--muted))",
               // Face: BorderThickness 3,3,3,0 با LineStrong
-              borderTop: active ? `${M.border}px solid ${colors.line}` : "none",
-              borderInlineStart: active ? `${M.border}px solid ${colors.line}` : "none",
-              borderInlineEnd: active ? `${M.border}px solid ${colors.line}` : "none",
-              // خط پایین با رنگ همان Mint پوشانده می‌شود → به بدنه می‌دوزد
-              borderBottom: active
-                ? `${M.border}px solid ${colors.tabActive}`
-                : "none",
-              marginBottom: active ? -M.border : 0,
-              boxSizing: "border-box"
+              borderTop: active ? `${M.border}px solid var(--line-strong)` : "none",
+              borderInlineStart: active ? `${M.border}px solid var(--line-strong)` : "none",
+              borderInlineEnd: active ? `${M.border}px solid var(--line-strong)` : "none",
+              borderBottom: active ? `${M.border}px solid hsl(var(--mint))` : "none",
+              marginBottom: active ? -M.border : 0
             }}
           >
-            <TabGlyph
-              className={cn("flex-none", active ? "opacity-100" : "opacity-70")}
-            />
-            <span className="max-w-40 truncate">{tab.label}</span>
+            {/* TabKeyboardFocus: Rectangle Margin="5,4,5,3" Radius 3
+                Stroke=ForestDeep StrokeDashArray="2,2" — فقط روی فوکوس کیبورد */}
             <span
-              role="presentation"
               aria-hidden="true"
-              className="grid flex-none place-items-center rounded-[7px] transition-colors group-hover:bg-danger/15"
+              className="tab-focus-ring"
+              style={{
+                position: "absolute",
+                inset: "4px 5px 3px 5px",
+                border: "1px dashed hsl(var(--forest-deep))",
+                borderRadius: 3,
+                opacity: 0,
+                pointerEvents: "none"
+              }}
+            />
+            <TabGlyph opacity={glyph} />
+            <span
+              style={{
+                flex: 1,
+                minWidth: 0,
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap"
+              }}
+            >
+              {t.label}
+            </span>
+            {/* بستن — خواهرِ تب، نه فرزندِ دکمهٔ فعال‌ساز */}
+            <button
+              type="button"
+              title={`بستن ${t.label}`}
+              aria-label={`بستن ${t.label}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                onClose(t.code);
+              }}
               style={{
                 width: 15,
                 height: 15,
-                background: active ? "transparent" : "hsl(var(--forest) / 0.08)"
+                flex: "none",
+                padding: 0,
+                border: 0,
+                borderRadius: 7,
+                cursor: "pointer",
+                display: "grid",
+                placeItems: "center",
+                // Background=Forest با Opacity .08 روی صورت
+                background: "hsl(var(--forest) / 0.08)",
+                color: "hsl(var(--muted))",
+                fontSize: 11,
+                lineHeight: 1
               }}
-              onClick={(e) => {
-                e.stopPropagation();
-                onClose(tab.code);
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = "#B3261E";
+                e.currentTarget.style.opacity = "0.18";
               }}
-              title={`بستن ${tab.label}`}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = "hsl(var(--forest) / 0.08)";
+                e.currentTarget.style.opacity = "1";
+              }}
             >
-              <X style={{ width: 9, height: 9 }} className="text-muted opacity-80" />
-            </span>
+              <svg width={9} height={9} viewBox="0 0 10 10" fill="none" aria-hidden="true">
+                <path d="M2,2 L8,8 M8,2 L2,8" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" />
+              </svg>
+            </button>
           </div>
         );
       })}
+
+      {/* گردن — بالای کارت (ZIndex 5) ولی زیر تب فعال (6) */}
+      {frame.neck && (
+        <Neck neck={frame.neck} fill="hsl(var(--mint))" line="var(--line-strong)" />
+      )}
+
+      {/* پیام خالی */}
+      {tabs.length === 0 && (
+        <span
+          style={{
+            position: "absolute",
+            right: M.viewportInset,
+            top: M.tabRowTop,
+            fontSize: 10,
+            color: "hsl(var(--muted))"
+          }}
+        >
+          تبی باز نیست — از سایدبار یک فرم انتخاب کنید.
+        </span>
+      )}
+
+      {/* نشانگر overflow برای تست */}
+      <span data-testid="tabs-overflow" hidden>
+        {over ? "1" : "0"}
+      </span>
     </div>
   );
 }
+
+export { M as TAB_METRICS };
