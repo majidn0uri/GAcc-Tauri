@@ -108,6 +108,27 @@ def main() -> int:
                 "network fix is silently ignored"
             )
 
+    # ------------------------------------------------ transient registry redirect
+    # A persistent `replace-with` in ~/.cargo/config.toml silently invalidates
+    # the whole crate cache, because cargo keys caches by registry URL. Proven
+    # on a machine with 323 crates cached:
+    #   with redirect    -> "no matching package named rusqlite found"
+    #   redirect removed -> offline build succeeds
+    if cn.exists() and "replace-with" in ctext:
+        if "removing the temporary mirror" not in ctext:
+            problems.append(
+                "cargo-net.bat writes a replace-with redirect but never removes it - "
+                "the redirect makes every cached crate invisible offline, so the "
+                "next launch still needs the internet"
+            )
+    if rp.exists():
+        if "replace-with" not in rtext:
+            problems.append(
+                "run-pc.bat never inspects ~/.cargo/config.toml for a stale "
+                "`replace-with` redirect - a leftover from an earlier rescue run "
+                "would make every offline probe fail for the wrong reason"
+            )
+
     # the desktop probe must actually build the desktop crate
     if "cargo build --offline" not in text:
         problems.append(

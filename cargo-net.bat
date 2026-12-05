@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================================
-rem  GAcc 2 | cargo-net.bat   v2026-12-05.14
+rem  GAcc 2 | cargo-net.bat   v2026-12-05.15
 rem  Makes cargo able to download crates on a restricted connection.
 rem
 rem  Symptom it fixes:
@@ -25,7 +25,7 @@ rem  Switches:  /auto   no pauses (used by run-pc.bat)
 rem  Log:       cargo-net.log
 rem ============================================================================
 setlocal DisableDelayedExpansion
-set "BATVER=2026-12-05.14"
+set "BATVER=2026-12-05.15"
 chcp 65001 >nul
 title GAcc 2 - cargo network fix
 set "HERE=%~dp0"
@@ -40,7 +40,7 @@ if /i "%~1"=="/auto" set "AUTO=1"
 if /i "%~1"=="--reset-lock" set "RESETLOCK=1"
 if /i "%~2"=="--reset-lock" set "RESETLOCK=1"
 >>"%LOG%" echo.
->>"%LOG%" echo ==== %DATE% %TIME% cargo-net v2026-12-05.14 start
+>>"%LOG%" echo ==== %DATE% %TIME% cargo-net v2026-12-05.15 start
 
 echo.
 echo  ============================================================
@@ -266,13 +266,54 @@ set "FRC=%ERRORLEVEL%"
 popd
 >>"%LOG%" echo [auto] cargo build exit %FRC%
 if not "%FRC%"=="0" goto :fetch_failed
+
+rem ------------------------------------------------------------------
+rem THE MIRROR MUST NOT SURVIVE THIS SCRIPT.
+rem
+rem Cargo keys its cache by registry URL. While
+rem   [source.crates-io] replace-with = "rsproxy-sparse"
+rem sits in config.toml, EVERY crate is looked up under rsproxy-sparse,
+rem not under index.crates.io-*. The 300+ .crate files already on disk
+rem become invisible and `--offline` fails with
+rem   "no matching package named rusqlite found"
+rem even though nothing is actually missing. That is exactly what made
+rem every launch need the internet again.
+rem
+rem So: the mirror is a TEMPORARY rescue hatch. Once the build works we
+rem remove the redirect and keep only the proxy. The crates that were just
+rem downloaded from the mirror still land in the local cache, and cargo
+rem re-resolves them under crates-io on the next run - offline, no network.
+if not defined USE_MIRROR goto :cfg_keep
+echo       removing the temporary mirror - restoring crates-io
+>>"%LOG%" echo [auto] removing temporary mirror redirect
+
+rem Cargo stores a SEPARATE cache per registry URL, so everything the mirror
+rem just downloaded sits under index.rsproxy-* / index.<mirror-hash>-*, not
+rem under index.crates.io-*. Move those .crate archives across before the
+rem redirect disappears, otherwise the offline build afterwards cannot see
+rem them and we would be back to "no matching package found".
+for /d %%d in ("%USERPROFILE%\.cargo\registry\cache\index.*") do (
+    if /i not "%%~nxd"=="index.crates.io-1949cf8c6b5b557f" (
+        echo       importing crates from %%~nxd
+        if not exist "%USERPROFILE%\.cargo\registry\cache\index.crates.io-1949cf8c6b5b557f" mkdir "%USERPROFILE%\.cargo\registry\cache\index.crates.io-1949cf8c6b5b557f" >nul 2>&1
+        copy /y "%%d\*.crate" "%USERPROFILE%\.cargo\registry\cache\index.crates.io-1949cf8c6b5b557f\" >nul 2>&1
+    )
+)
+
+rem rebuild config.toml with ONLY the proxy section (no source redirect)
+copy /y nul "%CFG%" >nul 2>&1
+if not defined SYS_PROXY goto :cfg_keep
+>>"%CFG%" echo [http]
+>>"%CFG%" echo proxy = "http://%SYS_PROXY%"
+>>"%CFG%" echo timeout = 120
+:cfg_keep
 echo.
 echo  ============================================================
 echo   OK - cargo can download crates now
 echo  ============================================================
 if defined SYS_PROXY echo   proxy:  http://%SYS_PROXY%
-if defined USE_MIRROR echo   mirror: %MIRROR%
 echo   config: %CFG%
+if defined USE_MIRROR echo   mirror was used once and removed again
 echo.
 >>"%LOG%" echo [auto] cargo build OK
 goto :done_ok

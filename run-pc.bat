@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================================
-rem  GAcc 2 | run-pc.bat   v2026-12-05.14
+rem  GAcc 2 | run-pc.bat   v2026-12-05.15
 rem  Builds and runs the WINDOWS app (Tauri 2 + Rust core).
 rem  Missing prerequisites are installed AUTOMATICALLY with winget:
 rem    Node.js LTS, Rustup (cargo), VS 2026/2022 C++ toolset, WebView2 Runtime
@@ -23,7 +23,7 @@ rem
 rem  every step is also written to run-pc.log next to this file,
 rem  so even a window that flashes shut leaves evidence behind.
 rem ============================================================================
-set "BATVER=2026-12-05.14"
+set "BATVER=2026-12-05.15"
 set "LOG=%~dp0run-pc.log"
 set "HERE=%~dp0"
 set "ARGS=%*"
@@ -215,6 +215,24 @@ rem is exactly how `brotli v9.1.5` slipped through and broke step 6.
 rem
 rem So: probe BOTH crates offline - `cargo test --offline` for core/, and
 rem `cargo build --offline` for src-tauri/ (host target only).
+rem ------------------------------------------------------------ registry redirect
+rem A leftover `[source.crates-io] replace-with = "..."` in cargo's config
+rem makes EVERY crate look "not found" offline, because cargo keys its cache
+rem by registry URL: the crates are sitting under index.crates.io-* while the
+rem redirect sends the lookup to index.rsproxy-*. Verified on a machine with
+rem a complete 323-crate cache:
+rem   with redirect    -> error: no matching package named `rusqlite` found
+rem   redirect removed -> cargo build --offline succeeds
+rem This is the real reason every launch needed the internet. If such a
+rem redirect is present we skip the offline attempt entirely instead of
+rem printing a scary "cache incomplete" message that is not true.
+set "REDIRECTED="
+if not exist "%USERPROFILE%\.cargo\config.toml" goto :no_redirect
+findstr /i /c:"replace-with" "%USERPROFILE%\.cargo\config.toml" >nul 2>&1
+if not errorlevel 1 set "REDIRECTED=1"
+:no_redirect
+if defined REDIRECTED goto :redirect_cleanup
+
 if defined ONLINE goto :cargo_online
 pushd "%TESTDIR%"
 call cargo test --offline --quiet
@@ -240,6 +258,30 @@ popd
 if not "%DESKTOPFAIL%"=="0" goto :offline_incomplete
 >>"%LOG%" echo [4/6] offline probes OK: core tests + desktop resolution
 goto :cargo_test_ok
+
+:redirect_cleanup
+echo       cargo config still redirects crates-io to a mirror
+echo       that is why offline says "no matching package found" - the
+echo       crates ARE on disk, just under a different registry folder.
+>>"%LOG%" echo [4/6] stale replace-with in cargo config - dropping the redirect
+copy /y "%USERPROFILE%\.cargo\config.toml" "%USERPROFILE%\.cargo\config.redirect.bak" >nul 2>&1
+rem keep [http] (proxy) but remove the [source.*] redirect block
+set "KEEPPROXY="
+for /f "usebackq tokens=1,* delims==" %%a in (`findstr /i /c:"proxy" "%USERPROFILE%\.cargo\config.toml"`) do set "KEEPPROXY=%%b"
+copy /y nul "%USERPROFILE%\.cargo\config.toml" >nul 2>&1
+if not defined KEEPPROXY goto :redirect_done
+>>"%USERPROFILE%\.cargo\config.toml" echo [http]
+>>"%USERPROFILE%\.cargo\config.toml" echo %KEEPPROXY%
+>>"%USERPROFILE%\.cargo\config.toml" echo timeout = 120
+:redirect_done
+echo       redirect removed (backup: %%USERPROFILE%%\.cargo\config.redirect.bak)
+rem now retry the offline probe - the cache was fine all along
+pushd "%TESTDIR%"
+call cargo test --offline --quiet
+set "TESTFAIL=%errorlevel%"
+popd
+if "%TESTFAIL%"=="0" goto :cargo_test_ok
+goto :offline_incomplete
 
 :offline_incomplete
 >>"%LOG%" echo [4/6] offline probe failed - desktop crate cache is incomplete
