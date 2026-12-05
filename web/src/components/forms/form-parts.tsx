@@ -14,15 +14,16 @@ const KIND_ICON = { number: Hash, text: Type, select: ListFilter, date: Calendar
 export function FieldControl({ field, span = 4 }: { field: FormField; span?: number }) {
   const Icon = KIND_ICON[field.kind];
   return (
-    <div style={{ gridColumn: `span ${span} / span ${span}` }} className="min-w-0">
-      <label className="field-label">
+    <div style={{ gridColumn: `span ${span} / span ${span}` }} className="flex min-w-0 flex-col gap-[3px]">
+      <label className="text-muted" style={{ fontSize: "var(--fs-hint, 10px)" }}>
         {field.label}
         {field.required && <span className="req">*</span>}
       </label>
       {field.kind === "select" ? (
         <button
           type="button"
-          className="flex h-9 w-full items-center gap-2 rounded-lg border border-input bg-cream px-3 text-right text-xs text-muted/80 shadow-rest transition-colors hover:border-line-strong/60"
+          className="flex w-full items-center gap-2 border border-line bg-paper px-2 text-start text-sage transition-colors hover:border-line-strong"
+          style={{ height: 28, borderRadius: "var(--radius-field, 8px)", fontSize: "var(--fs-cell, 12px)" }}
         >
           <Icon className="h-3.5 w-3.5 flex-none text-sage" />
           <span className="flex-1 truncate">{field.placeholder}</span>
@@ -31,7 +32,8 @@ export function FieldControl({ field, span = 4 }: { field: FormField; span?: num
       ) : field.kind === "upload" ? (
         <button
           type="button"
-          className="flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-dashed border-line-strong/60 bg-mint/40 text-xs text-forest transition-colors hover:bg-mint"
+          className="flex w-full items-center justify-center gap-2 border border-dashed border-line-strong/60 bg-mint/40 text-forest transition-colors hover:bg-mint"
+          style={{ height: 28, borderRadius: "var(--radius-field, 8px)", fontSize: "var(--fs-cell, 12px)" }}
         >
           <Paperclip className="h-3.5 w-3.5" />
           {field.placeholder}
@@ -40,7 +42,12 @@ export function FieldControl({ field, span = 4 }: { field: FormField; span?: num
         <div className="relative">
           <Input
             dir={field.kind === "number" || field.kind === "date" ? "ltr" : "rtl"}
-            className={cn("text-xs", field.kind === "number" && "text-left num")}
+            className={cn(
+              // `.fld .inp` نسخهٔ اصلی: ارتفاع ۲۸px · شعاع radius-field · پس‌زمینهٔ paper
+              "h-7 border-line bg-paper px-2 py-0 shadow-none focus-visible:ring-1",
+              field.kind === "number" && "text-left num"
+            )}
+            style={{ borderRadius: "var(--radius-field, 8px)", fontSize: "var(--fs-cell, 12px)" }}
             placeholder={field.placeholder === "—" ? "" : field.placeholder}
             inputMode={field.kind === "number" ? "decimal" : undefined}
             readOnly
@@ -66,56 +73,100 @@ export function GridTable({ form, rows }: { form: FormShellModel; rows: GridRow[
   }
 
   return (
-    <div className="overflow-auto rounded-xl border border-line">
-      <table className="w-full min-w-[760px] border-collapse text-xs">
+    /* گریـد — هندسه از `table.tbl` نسخهٔ اصلی:
+         • هدر چسبان (sticky) با bg sand و شعاع ۱۲px در دو گوشهٔ بالا
+         • th: padding 5px 7px · font-weight 500 · muted · border-bottom 1px
+         • td: padding 4px 7px · height 22px · خط پایین ۶۰٪ line
+         • ردیف زوج: mint 45٪ (همان راه‌راه اصلی)
+         • ستون «ردیف» ۳۰px با چک‌باکس ۱۵px و شعاع ۴٫۵px (RowMark) */
+    <div className="gwrap overflow-auto" style={{ minHeight: 0 }}>
+      <table
+        className="w-full border-collapse"
+        style={{ fontSize: "var(--fs-cell, 12px)" }}
+      >
         <thead>
-          <tr className="border-b border-line bg-sand/50 text-right text-2xs text-muted">
-            <th className="w-11 px-2 py-2">
+          <tr>
+            <th
+              className="sticky top-0 z-[1] border-b border-line bg-sand text-start font-medium text-muted"
+              style={{ padding: "5px 6px", width: 30, borderStartStartRadius: 12 }}
+            >
               <span className="sr-only">انتخاب</span>
+            </th>
+            <th
+              className="sticky top-0 z-[1] border-b border-line bg-sand text-start font-medium text-muted"
+              style={{ padding: "5px 7px", width: 44 }}
+            >
+              ردیف
             </th>
             {form.gridColumns
               .filter((c) => c.key !== "row")
-              .map((col) => (
-                <th key={col.key} className={cn("px-3 py-2 font-medium", col.numeric && "text-left")} style={{ width: col.width }}>
+              .map((col, i, arr) => (
+                <th
+                  key={col.key}
+                  className={cn(
+                    "sticky top-0 z-[1] whitespace-nowrap border-b border-line bg-sand text-start font-medium text-muted",
+                    col.numeric && "text-left"
+                  )}
+                  style={{
+                    padding: "5px 7px",
+                    width: col.width,
+                    ...(i === arr.length - 1 ? { borderStartEndRadius: 12 } : {})
+                  }}
+                >
                   {col.title}
                 </th>
               ))}
           </tr>
         </thead>
+
         <tbody>
           {rows.map((row) => {
             const isSel = selected.has(row.rowNumber);
             return (
               <tr
                 key={row.rowNumber}
+                style={{ height: 22, lineHeight: "22px" }}
                 className={cn(
-                  "border-b border-line/60 transition-colors last:border-0",
-                  isSel ? "bg-mint/60" : "hover:bg-mint/30"
+                  "transition-colors",
+                  isSel
+                    ? "bg-mint/60"
+                    : "hover:bg-mint/25 [&:nth-child(even)]:bg-mint/45 [&:nth-child(even)]:hover:bg-mint/60"
                 )}
               >
-                <td className="px-2 py-2 text-center">
-                  <input
-                    type="checkbox"
-                    checked={isSel}
-                    onChange={() => toggle(row.rowNumber)}
-                    className="h-3.5 w-3.5 accent-forest"
-                    aria-label={`انتخاب ردیف ${row.rowNumber}`}
-                  />
+                <td className="text-center" style={{ padding: "0 6px", width: 30, height: 22 }}>
+                  <Rsel checked={isSel} onChange={() => toggle(row.rowNumber)}
+                        label={`انتخاب ردیف ${row.rowNumber}`} />
                 </td>
-                <td className="px-3 py-2 text-2xs text-muted num" style={{ width: "44px" }}>
+                <td
+                  className="num text-2xs text-muted"
+                  style={{ padding: "0 7px", width: 44, height: 22, lineHeight: "22px" }}
+                >
                   {row.rowNumber.toLocaleString("fa-IR")}
                 </td>
                 {form.gridColumns
                   .filter((c) => c.key !== "row")
                   .map((col) =>
                     col.key === "status" ? (
-                      <td key={col.key} className="px-3 py-2">
+                      <td
+                        key={col.key}
+                        style={{ padding: "0 7px", height: 22, lineHeight: "22px" }}
+                      >
                         <StatusBadge status={row.status} />
                       </td>
                     ) : (
                       <td
                         key={col.key}
-                        className={cn("truncate px-3 py-2 text-ink-soft", col.numeric && "text-left num")}
+                        className={cn(
+                          "overflow-hidden text-ellipsis whitespace-nowrap text-ink-soft",
+                          col.numeric && "text-left num"
+                        )}
+                        style={{
+                          padding: "0 7px",
+                          height: 22,
+                          lineHeight: "22px",
+                          borderBottom:
+                            "1px solid color-mix(in srgb, hsl(var(--line)) 60%, transparent)"
+                        }}
                       >
                         {row.cells[col.key] ?? "—"}
                       </td>
@@ -126,7 +177,11 @@ export function GridTable({ form, rows }: { form: FormShellModel; rows: GridRow[
           })}
           {rows.length === 0 && (
             <tr>
-              <td colSpan={form.gridColumns.length} className="px-3 py-10 text-center text-xs text-muted">
+              <td
+                colSpan={form.gridColumns.length + 1}
+                className="text-center text-xs text-muted"
+                style={{ padding: "10px 7px" }}
+              >
                 ردیفی وجود ندارد — «+ ردیف» را بزنید (نسخهٔ ۲ فقط نمایشی است).
               </td>
             </tr>
@@ -137,9 +192,66 @@ export function GridTable({ form, rows }: { form: FormShellModel; rows: GridRow[
   );
 }
 
+/**
+ * چک‌باکس ردیف — عیناً `RowMark` نسخهٔ اصلی:
+ *   ضلع ۱۵px · شعاع ۴٫۵px · حاشیه ۱٫۵px · تیک ۱٫۸px
+ * رنگ‌ها: فعال forest با تیک lime؛ غیرفعال cream با حاشیهٔ moss/forest.
+ */
+function Rsel({ checked, onChange, label }: {
+  checked: boolean;
+  onChange: () => void;
+  label: string;
+}) {
+  return (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={onChange}
+      className="relative inline-flex items-center justify-center align-middle transition-colors"
+      style={{
+        inlineSize: 15,
+        blockSize: 15,
+        boxSizing: "border-box",
+        border: `1.5px solid ${checked ? "hsl(var(--forest))" : "color-mix(in srgb, hsl(var(--moss)) 82%, hsl(var(--forest)))"}`,
+        borderRadius: 4.5,
+        background: checked ? "hsl(var(--forest))" : "hsl(var(--cream))"
+      }}
+    >
+      <svg
+        viewBox="0 0 15 15"
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          inset: -1.5,
+          inlineSize: 15,
+          blockSize: 15,
+          overflow: "visible",
+          fill: "none",
+          stroke: "hsl(var(--lime))",
+          strokeWidth: 1.8,
+          strokeLinecap: "round",
+          strokeLinejoin: "round",
+          opacity: checked ? 1 : 0,
+          transform: checked ? "scale(1)" : "scale(.72)",
+          transition: "opacity .12s ease, transform .12s ease"
+        }}
+      >
+        <path d="M3.5 8.2l2.6 2.6 5.4-6" />
+      </svg>
+    </button>
+  );
+}
+
 export function StatusBadge({ status }: { status: GridRow["status"] }) {
   const tone = status === "approved" ? "good" : status === "closed" ? "neutral" : status === "draft" ? "warn" : "forest";
-  return <Badge tone={tone}>{statusLabel(status)}</Badge>;
+  // پیل وضعیت داخل سلول — فشرده تا ارتفاع ردیف ۲۲px بماند (مثل اصلی)
+  return (
+    <Badge tone={tone} className="!py-0 leading-[16px]" style={{ fontSize: 10 }}>
+      {statusLabel(status)}
+    </Badge>
+  );
 }
 
 /* ------------------------------------------------------------- جدول کلید/مقدار */

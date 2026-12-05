@@ -158,9 +158,61 @@
   "font-size": "var(--fs-body-sm)"
  },
  ".zb": {
-  "flex": "1"
+  "flex": "1",
+  "padding": "8px 10px"
  },
  ".gwrap": {
   "overflow": "auto"
+ },
+ ".fields-6": {
+  "display": "grid",
+  "grid-template-columns": "repeat(6, minmax(0, 1fr))",
+  "gap": "8px 10px"
+ },
+ ".fld .inp": {
+  "height": "28px",
+  "padding": "0 8px",
+  "border-radius": "var(--radius-field)"
+ },
+ "table.tbl th": {
+  "position": "sticky",
+  "padding": "5px 7px",
+  "font-weight": "500",
+  "background": "var(--color-sand)",
+  "border-bottom": "1px solid var(--color-line)",
+  "radius(ends)": "12px"
+ },
+ "table.tbl td": {
+  "padding": "4px 7px",
+  "height": "22px",
+  "border-bottom": "line 60%"
+ },
+ "tbody tr:nth-child(even)": {
+  "background": "mint 45%"
+ },
+ "td.sel": {
+  "width": "30px",
+  "padding": "4px 6px"
+ },
+ ".rsel": {
+  "inline-size": "15px",
+  "block-size": "15px",
+  "border": "1.5px",
+  "border-radius": "4.5px",
+  "check-stroke": "1.8"
+ },
+ ".zone.grid-zone": {
+  "flex": "0 0 auto",
+  "height": "300px",
+  "min-height": "150px"
+ },
+ ".gtools": {
+  "gap": "6px",
+  "margin-bottom": "8px"
+ },
+ ".gfoot": {
+  "padding": "5px 10px 7px",
+  "gap": "12px",
+  "border-top": "1px solid var(--color-line)"
  }
 }
