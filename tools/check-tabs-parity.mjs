@@ -213,6 +213,19 @@ console.log("\n── native-contract ports ──");
   const tabGapOk = /gap:\s*0,[\s\S]{0,120}fontSize: 11\.5/.test(stripSrc);
   if (!tabGapOk) fail++;
   console.log(`${tabGapOk ? "ok  " : "FAIL"}  tab grid uses spacer columns, not flex gap`);
+
+  // قاب بیرونی «زون تب» — FormWindow.xaml:
+  //   <Border Grid.Row="1" Margin="10,14,10,12" Padding="6"
+  //           Background="Cream" BorderBrush="Line" BorderThickness="1" CornerRadius="18">
+  // این قاب هر دو را در بر می‌گیرد: نوار تب و کارت Z0. بدون آن، تب‌ها روی
+  // صفحه شناورند و «همهٔ آیتم‌های زیر تب داخل یک زون‌اند» برقرار نمی‌شود.
+  const outerOk =
+    /borderRadius:\s*18/.test(shellSrc) &&
+    /padding:\s*6/.test(shellSrc) &&
+    /bg-cream/.test(shellSrc) &&
+    /border:\s*"1px solid hsl\(var\(--line\)\)"/.test(shellSrc);
+  if (!outerOk) fail++;
+  console.log(`${outerOk ? "ok  " : "FAIL"}  outer tab-zone frame (r18, p6, Cream, 1px Line)`);
 }
 
 console.log(`\n${fail === 0 ? "[tabs] OK — constants, rail math and native-contract ports all match .NET" : `[tabs] FAIL — ${fail} mismatch(es)`}`);

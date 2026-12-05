@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================================
-rem  GAcc 2 | build-app.bat   v2026-12-05.23
+rem  GAcc 2 | build-app.bat   v2026-12-05.24
 rem  Builds the standalone Windows application - no cmd window, no dev server.
 rem
 rem  Why this exists:
@@ -24,7 +24,7 @@ rem ============================================================================
 setlocal DisableDelayedExpansion
 chcp 65001 >nul
 title GAcc 2 - build standalone app
-set "BATVER=2026-12-05.23"
+set "BATVER=2026-12-05.24"
 set "HERE=%~dp0"
 set "LOG=%HERE%build-app.log"
 set "PORTABLE="

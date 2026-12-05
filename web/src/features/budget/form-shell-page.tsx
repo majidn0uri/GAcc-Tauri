@@ -79,9 +79,20 @@ export function FormShellPage() {
           بازسازی `FormTabsHost`: یک سطح Canvas فیزیکی LTR که کارت در
           `top: 45.5` می‌نشیند و تب فعال با گردن به لبهٔ بالای آن دوخته می‌شود.
           ارتفاع سرصفحه = ScrollRow(12) + RowGap(6) + TabRow(30.5) = 48.5 */}
+      {/* ---------------------------------------- قاب بیرونی «زون تب» (FormWindow.xaml)
+          `<Border Grid.Row="1" Margin="10,14,10,12" Padding="6"
+                  Background="Cream" BorderBrush="Line" BorderThickness="1"
+                  CornerRadius="18">` — این قاب **هر دو** را در بر می‌گیرد: نوار تب
+          و کارت Z0. بدون آن، تب‌ها شناور روی صفحه دیده می‌شوند و «همهٔ آیتم‌ها
+          داخل یک زون‌اند» برقرار نمی‌شود. */}
       <div
-        className="relative flex min-h-0 min-w-0 flex-1 flex-col"
-        style={{ margin: "14px 10px 12px" }}
+        className="relative flex min-h-0 min-w-0 flex-1 flex-col bg-cream"
+        style={{
+          margin: "14px 10px 12px",
+          border: "1px solid hsl(var(--line))",
+          borderRadius: 18,
+          padding: 6
+        }}
       >
         {/* ردیف سرصفحه — فقط ۴۸.۵px، جدا از کارت. بدون این wrapper، TabStrip
             به‌عنوان flex item جمع می‌شد. */}

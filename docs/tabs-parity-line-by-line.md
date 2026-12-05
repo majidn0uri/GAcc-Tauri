@@ -423,3 +423,66 @@ assert قبلی (`zoneH - TAB_METRICS.cardTop`) به **امضای یک عبار�
 و همین باعث شده بود باگ خودارجاع را «درست» بشمارد. جایگزینش قرارداد را
 می‌سنجد: کارت `flex` باقی‌مانده است، `minHeight:0` دارد، حاشیهٔ منفی درست
 است، و هیچ `zoneH` در فایل نیست.
+
+---
+
+## ۱۶. دور ششم — قاب بیرونی «زون تب» که غایب بود
+
+گزارش کاربر: «در نسخهٔ دات‌نت وقتی روی فرم ۱ کلیک می‌کنم یک تب باز می‌شود که با گردن
+به یک زون وصل شده و **همهٔ آیتم‌های زیر آن داخل این زون هستند**.»
+
+اندازه‌گیری پورت، همهٔ آیتم‌ها را داخل کارت نشان می‌داد (`insideCard: true`) — پس
+مشکل «بیرون بودن آیتم» نبود. مشکل این بود که در پورت من **دو سطح** وجود داشت
+(نوار تب + کارت Z0) و در .NET **سه سطح**:
+
+```
+XAML · FormWindow.xaml:1011
+<Border Grid.Row="1" Grid.Column="1" Margin="10,14,10,12" Padding="6"
+        Background="{DynamicResource Cream}"
+        BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="18">
+    <tabs:FormTabsHost …>
+        …
+        <Border x:Name="ZoneCard" Background="Paper"
+                BorderBrush="LineStrong" BorderThickness="3" CornerRadius="14">
+```
+
+یعنی یک **قاب بیرونی Cream با شعاع ۱۸، قاب ۱px و پدینگ ۶** که هر دو را در بر
+می‌گیرد: نوار تب و کارت Z0. بدون آن، تب‌ها روی پس‌زمینهٔ صفحه شناور دیده می‌شدند و
+«یک زون» حس نمی‌شد.
+
+پورت پیش از این دور:
+
+```tsx
+<div className="relative flex min-h-0 min-w-0 flex-1 flex-col"
+     style={{ margin: "14px 10px 12px" }}>   // ← بدون پس‌زمینه، بدون قاب، بدون پدینگ
+```
+
+اکنون:
+
+```tsx
+<div className="relative flex min-h-0 min-w-0 flex-1 flex-col bg-cream"
+     style={{ margin: "14px 10px 12px",
+              border: "1px solid hsl(var(--line))",
+              borderRadius: 18, padding: 6 }}>
+```
+
+اندازه‌گیری پس از اصلاح (۱۲۸۰×۸۰۰، DPR ۲):
+
+```
+outer   x20 y80 w1026 h664   r18 · p6 · border 1
+strip   x27 y87  w1012 h48.5      = outer + 1 + 6
+card    x27 y132.5 w1012 h604.5
+فاصلهٔ کارت تا قاب:  gapRight 7 · gapBottom 7 · gapLeft 7   (۱ قاب + ۶ پدینگ)
+فاصلهٔ بالا:         52.5 = ۱ + ۶ + ۴۸.۵ (نوار تب)
+stripInOuter / cardInOuter / tabInOuter = true
+pageErrors []
+```
+
+نوار قواعد (`y705…734`) هم داخل کارت ماند (`insideCard: true`) و نوار وضعیت
+(`y756`) بیرون — که با `Grid.Row="2"` در XAML مطابق است.
+
+گیت یک assert گرفت:
+
+```
+ok    outer tab-zone frame (r18, p6, Cream, 1px Line)
+```
