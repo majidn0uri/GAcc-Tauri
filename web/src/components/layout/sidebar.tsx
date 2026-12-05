@@ -74,10 +74,15 @@ export function Sidebar({ section }: { section?: string }) {
 
   return (
     <aside
-      className={cn(
-        "f-side flex h-full flex-none flex-col border-l border-sidebar-line bg-sidebar text-sidebar-ink transition-[width] duration-200",
-        railCollapsed ? "w-[54px]" : "w-[204px]"
-      )}
+      className="f-side flex min-h-0 flex-none flex-col overflow-hidden border border-sidebar-line bg-sidebar text-sidebar-ink shadow-rest transition-[width] duration-200 ease-out"
+      style={{
+        // عیناً `.f-side` نسخهٔ اصلی: کارت گرد شناور ۱۴px از لبه‌ها فاصله دارد
+        gridArea: "side",
+        width: railCollapsed ? 54 : 204,
+        marginBlock: 10,
+        marginInline: "10px 0",
+        borderRadius: "var(--radius-card, 14px)"
+      }}
       aria-label="سایدبار سامانه"
     >
       {/* انتخاب‌گر واحد */}

@@ -1,26 +1,40 @@
 import { Minus, Square, X, PanelRightClose, PanelRightOpen, ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { Button } from "@/components/ui/button";
 import { IconTip, Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ThemePicker } from "@/components/layout/theme-picker";
 import { useUI } from "@/stores/ui-store";
 import { isTauri } from "@/lib/tauri";
+import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
 
+type Kpi = { label: string; value: string; tone?: "good" | "warn" };
+
 /**
- * نوار عنوان ۴۶px — تمام‌عرض، هم‌سنگ پوستهٔ اصلی.
- * در Tauri دکمه‌های پنجره (کوچک/بزرگ/بستن) به پنجرهٔ واقعی وصل‌اند؛ در وب فقط نمایشی‌اند
- * و «بستن» به داشبورد برمی‌گردد.
+ * نوار عنوان — کارت شناور، عیناً `.f-tbar` نسخهٔ اصلی:
+ *   height 46px · margin 10px 10px 0 · padding 0 8px
+ *   background cream · border 1px line · radius 12px · shadow-rest
+ *
+ * ترتیب اجزا هم همان است: دکمهٔ سایدبار · شناسه · جداکننده · وضعیت · KPI ·
+ * فضای کشسان · (تم، کوچک، بزرگ، بستن).
  */
-export function TitleBar({ title, subtitle, kpis, children }: {
+export function TitleBar({
+  title,
+  subtitle,
+  status,
+  kpis,
+  children
+}: {
   title: string;
   subtitle?: string;
-  kpis?: ReactNode;
+  status?: string;
+  kpis?: Kpi[];
   children?: ReactNode;
 }) {
   const navigate = useNavigate();
   const railCollapsed = useUI((s) => s.railCollapsed);
   const toggleRail = useUI((s) => s.toggleRail);
+  const minimized = useUI((s) => s.formMinimized);
+  const toggleMin = useUI((s) => s.toggleFormMin);
 
   async function windowAction(action: "minimize" | "maximize" | "close") {
     if (isTauri()) {
@@ -36,54 +50,94 @@ export function TitleBar({ title, subtitle, kpis, children }: {
 
   return (
     <header
-      className="flex h-[46px] flex-none items-center gap-2 border-b border-line bg-cream px-2"
+      className="flex h-[46px] items-center gap-2 border border-line bg-cream px-2 shadow-rest"
+      style={{ margin: "10px 10px 0", borderRadius: 12 }}
       data-tauri-drag-region
     >
+      {/* ☰ — دکمهٔ سایدبار (۳۰×۳۰) */}
       <IconTip label={railCollapsed ? "بازکردن سایدبار" : "جمع‌کردن سایدبار"}>
-        <Button variant="ghost" size="icon" onClick={toggleRail} aria-label="جمع/باز کردن سایدبار">
+        <button
+          type="button"
+          onClick={toggleRail}
+          aria-label={railCollapsed ? "بازکردن سایدبار" : "جمع‌کردن سایدبار"}
+          className="grid h-[30px] w-[30px] flex-none place-items-center rounded-[10px] text-muted transition-colors hover:bg-mint hover:text-forest"
+        >
           {railCollapsed ? <PanelRightOpen className="h-4 w-4" /> : <PanelRightClose className="h-4 w-4" />}
-        </Button>
+        </button>
       </IconTip>
 
+      {/* شناسهٔ فرم */}
       <div className="min-w-0 leading-tight">
         <div className="truncate text-[13px] font-bold text-ink">{title}</div>
         {subtitle && <div className="truncate text-2xs text-muted">{subtitle}</div>}
       </div>
 
-      {kpis && (
+      {status && (
         <>
-          <span className="mx-1 h-5 w-px bg-line" aria-hidden="true" />
-          <div className="hidden items-center gap-1 lg:flex">{kpis}</div>
+          <span className="mx-1 h-4 w-px flex-none bg-line" aria-hidden="true" />
+          <span className="hidden flex-none items-center gap-1 rounded-full bg-mint px-2 py-0.5 text-2xs font-medium text-forest sm:flex">
+            <span className="h-1.5 w-1.5 rounded-full bg-forest" aria-hidden="true" />
+            {status}
+          </span>
         </>
       )}
 
-      <div className="flex-1" />
+      {kpis && kpis.length > 0 && (
+        <div className="hidden items-center gap-3 text-2xs lg:flex">
+          {kpis.map((k) => (
+            <span key={k.label} className="flex items-center gap-1">
+              <span className="text-muted">{k.label}</span>
+              <b className={cn("font-bold", k.tone === "good" ? "text-forest" : "text-ink")}>
+                {k.value}
+              </b>
+            </span>
+          ))}
+        </div>
+      )}
+
+      <span className="flex-1" />
 
       {children}
 
-      <ThemePicker />
+      {/* کنترل پنجره — تم · کوچک‌کردن · بزرگ‌نمایی · بستن (۳۰×۳۰) */}
+      <div className="flex flex-none items-center gap-0.5" role="group" aria-label="کنترل پنجرهٔ فرم">
+        <ThemePicker />
 
-      <div className="mr-1 flex items-center gap-0.5" role="group" aria-label="کنترل پنجره">
-        <IconTip label="کوچک‌کردن">
-          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => windowAction("minimize")} aria-label="کوچک‌کردن">
-            <Minus className="h-3.5 w-3.5" />
-          </Button>
+        <IconTip label={minimized ? "بازگردانی" : "کوچک‌کردن"}>
+          <button
+            type="button"
+            onClick={toggleMin}
+            aria-pressed={minimized}
+            aria-label={minimized ? "بازگردانی فرم" : "کوچک‌کردن فرم"}
+            className={cn(
+              "grid h-[30px] w-[30px] place-items-center rounded-[10px] text-muted transition-colors",
+              minimized ? "bg-lime-soft text-forest" : "hover:bg-mint hover:text-forest"
+            )}
+          >
+            {minimized ? <ArrowLeft className="h-3.5 w-3.5 -rotate-45" /> : <Minus className="h-3.5 w-3.5" />}
+          </button>
         </IconTip>
+
         <IconTip label="بزرگ‌نمایی">
-          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => windowAction("maximize")} aria-label="بزرگ‌نمایی">
+          <button
+            type="button"
+            onClick={() => void windowAction("maximize")}
+            aria-label="بزرگ‌نمایی"
+            className="grid h-[30px] w-[30px] place-items-center rounded-[10px] text-muted transition-colors hover:bg-mint hover:text-forest"
+          >
             <Square className="h-3 w-3" />
-          </Button>
+          </button>
         </IconTip>
+
         <IconTip label="بستن">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-7 w-7 hover:bg-danger hover:text-white"
-            onClick={() => windowAction("close")}
+          <button
+            type="button"
+            onClick={() => void windowAction("close")}
             aria-label="بستن"
+            className="grid h-[30px] w-[30px] place-items-center rounded-[10px] text-muted transition-colors hover:bg-danger-soft hover:text-danger"
           >
             <X className="h-3.5 w-3.5" />
-          </Button>
+          </button>
         </IconTip>
       </div>
     </header>
@@ -96,10 +150,14 @@ export function BackToDashboard() {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Button variant="ghost" size="sm" onClick={() => navigate("/")} className="text-muted">
+        <button
+          type="button"
+          onClick={() => navigate("/")}
+          className="flex items-center gap-1 rounded-[10px] px-2 py-1 text-2xs text-muted transition-colors hover:bg-mint hover:text-forest"
+        >
           <ArrowLeft className="h-3.5 w-3.5" />
           داشبورد
-        </Button>
+        </button>
       </TooltipTrigger>
       <TooltipContent side="bottom">بازگشت به داشبورد</TooltipContent>
     </Tooltip>

@@ -1,19 +1,30 @@
 import { useEffect } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import { useUI } from "@/stores/ui-store";
 import { Sidebar } from "@/components/layout/sidebar";
 import { StatusBar } from "@/components/layout/status-bar";
 import { useSession } from "@/stores/session-store";
+import { TitleBar } from "@/components/layout/title-bar";
 import { getForm } from "@/data/forms";
 
 /**
- * پوستهٔ مشترک اپ: سایدبار تمام‌قد + محتوای صفحه + نوار وضعیت.
- * نگهبان نشست: بدون ورود، هر مسیر محافظت‌شده به /login می‌رود
- * (همان قاعدهٔ SessionGate نسخهٔ ASP.NET؛ با ?guest=1 حالا می‌توان بدون حساب دید).
+ * پوستهٔ مشترک اپ — هندسه عیناً از `.form-shell` نسخهٔ اصلی .NET:
+ *
+ *   grid-template-columns: calc(var(--side-w) + 10px) 1fr
+ *   grid-template-rows:    auto minmax(0, 1fr) auto
+ *   grid-template-areas:   "side tbar"
+ *                          "side tabzone"
+ *                          "side sbar"
+ *
+ * یعنی سایدبار تمام‌قد است و عنوان/محتوا/وضعیت فقط تا لبهٔ سایدبار می‌آیند.
+ * هر ناحیه کارت شناور خودش است: سایدبار گرد ۱۴px با فاصلهٔ ۱۰px از لبه‌ها،
+ * نوار عنوان گرد ۱۲px با margin 10px، نوار وضعیت گرد ۱۰px با margin 10px.
  */
 export function AppShell() {
   const user = useSession((s) => s.user);
   const navigate = useNavigate();
   const location = useLocation();
+  const railCollapsed = useUI((s) => s.railCollapsed);
 
   const guest = new URLSearchParams(location.search).get("guest") === "1";
   const formMatch = location.pathname.match(/^\/forms\/([^/]+)/);
@@ -28,18 +39,44 @@ export function AppShell() {
   if (!user && !guest) return null;
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden">
-      <div className="flex min-h-0 flex-1">
-        <Sidebar section={form?.section} />
-        <main className="min-w-0 flex-1 overflow-hidden" aria-label="محتوای اصلی">
-          <Outlet />
-        </main>
+    <div
+      className="grid h-dvh overflow-hidden bg-paper"
+      style={{
+        gridTemplateColumns: `calc(${railCollapsed ? "54px" : "204px"} + 10px) 1fr`,
+        gridTemplateRows: "auto minmax(0, 1fr) auto",
+        gridTemplateAreas: '"side tbar" "side tabzone" "side sbar"'
+      }}
+    >
+      <Sidebar section={form?.section} />
+
+      <div style={{ gridArea: "tbar" }}>
+        <TitleBar
+          title={form ? form.title : "داشبورد مدیریتی"}
+          subtitle={
+            form
+              ? `${form.code} · ${form.section}`
+              : "نمای کلی سامانه"
+          }
+          status={form ? "پیش‌نویس" : undefined}
+          kpis={form?.kpis?.slice(0, 3).map((k) => ({
+            label: k.label,
+            value: String(k.value),
+            tone: (k.tone === "good" ? "good" : undefined) as "good" | undefined
+          }))}
+        />
       </div>
-      <StatusBar
-        section={form?.section}
-        fieldCount={form?.fields.length}
-        ruleCount={form?.rules.length}
-      />
+
+      <div style={{ gridArea: "tabzone" }} className="min-h-0 min-w-0">
+        <Outlet />
+      </div>
+
+      <div style={{ gridArea: "sbar" }}>
+        <StatusBar
+          section={form?.section}
+          fieldCount={form?.fields.length}
+          ruleCount={form?.rules.length}
+        />
+      </div>
     </div>
   );
 }

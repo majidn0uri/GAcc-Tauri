@@ -6,12 +6,11 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge, PageTitle } from "@/components/ui/misc";
-import { TitleBar } from "@/components/layout/title-bar";
 import { EChart } from "@/components/charts/echart";
 import { faFont, tokenColor } from "@/lib/echarts";
 import { DASHBOARD_KPIS, FLOW_DISTRIBUTION, MONTHLY_SERIES, RECENT_ACTIVITY } from "@/data/demo";
 import { FORMS } from "@/data/forms";
-import { formatJalaliLong, formatNumber, toPersianDigits } from "@/lib/persian";
+import { formatNumber, toPersianDigits } from "@/lib/persian";
 import { useSession } from "@/stores/session-store";
 import { cn } from "@/lib/utils";
 
@@ -131,7 +130,6 @@ export function DashboardPage() {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <PageTitle>داشبورد</PageTitle>
-      <TitleBar title="داشبورد مدیریتی" subtitle={`${formatJalaliLong()} — نمای کلی سامانه`} />
 
       <div className="min-h-0 flex-1 overflow-auto p-3">
         {/* خوش‌آمد */}

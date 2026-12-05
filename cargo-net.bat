@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================================
-rem  GAcc 2 | cargo-net.bat   v2026-12-05.5
+rem  GAcc 2 | cargo-net.bat   v2026-12-05.6
 rem  Makes cargo able to download crates on a restricted connection.
 rem
 rem  Symptom it fixes:
@@ -25,7 +25,7 @@ rem  Switches:  /auto   no pauses (used by run-pc.bat)
 rem  Log:       cargo-net.log
 rem ============================================================================
 setlocal DisableDelayedExpansion
-set "BATVER=2026-12-05.5"
+set "BATVER=2026-12-05.6"
 chcp 65001 >nul
 title GAcc 2 - cargo network fix
 set "HERE=%~dp0"
@@ -37,7 +37,7 @@ set "USE_MIRROR="
 set "AUTO="
 if /i "%~1"=="/auto" set "AUTO=1"
 >>"%LOG%" echo.
->>"%LOG%" echo ==== %DATE% %TIME% cargo-net v2026-12-05.5 start
+>>"%LOG%" echo ==== %DATE% %TIME% cargo-net v2026-12-05.6 start
 
 echo.
 echo  ============================================================

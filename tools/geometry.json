@@ -1,0 +1,166 @@
+{
+ ".form-shell": {
+  "height": "100vh",
+  "background": "var(--color-paper)",
+  "display": "grid",
+  "grid-template-columns": "calc(var(--side-w) + 10px) 1fr",
+  "grid-template-rows": "auto minmax(0, 1fr) auto",
+  "grid-template-areas": "\"side tbar\"\n    \"side tabzone\"\n    \"side sbar\"",
+  "overflow": "hidden"
+ },
+ ".f-side": {
+  "width": "var(--side-w)",
+  "margin-block": "10px",
+  "margin-inline": "10px 0",
+  "padding": "0",
+  "border-radius": "var(--radius-card)",
+  "box-shadow": "var(--shadow-rest)",
+  "border": "1px solid var(--color-line)",
+  "background": "radial-gradient(120% 60% at 100% 0%, #ffffffd9 0%, transparent 62%),\n    linear-gradient(180deg, var(--color-cream) 0%, var(--color-mint) 100%)",
+  "display": "flex",
+  "overflow": "hidden",
+  "position": "relative",
+  "min-height": "0"
+ },
+ ".f-tbar": {
+  "height": "46px",
+  "margin": "10px 10px 0",
+  "padding": "0 8px",
+  "border-radius": "12px",
+  "box-shadow": "var(--shadow-rest)",
+  "border": "1px solid var(--color-line)",
+  "gap": "8px",
+  "background": "var(--color-cream)",
+  "display": "flex",
+  "align-items": "center"
+ },
+ ".f-sbar": {
+  "height": "24px",
+  "margin": "0 10px 10px",
+  "padding": "0 8px",
+  "border-radius": "10px",
+  "box-shadow": "var(--shadow-rest)",
+  "border": "1px solid var(--color-line)",
+  "gap": "12px",
+  "background": "var(--color-cream)",
+  "display": "flex",
+  "align-items": "center",
+  "font-size": "var(--fs-hint)"
+ },
+ ".f-tabs": {
+  "height": "33px",
+  "width": "max-content",
+  "margin": "6px 8px 0",
+  "padding": "3px",
+  "border-radius": "999px",
+  "border": "1px solid var(--color-line)",
+  "gap": "3px",
+  "background": "var(--color-sand)",
+  "display": "flex",
+  "align-items": "center",
+  "max-width": "calc(100% - 16px)"
+ },
+ ".f-tab": {
+  "height": "27px",
+  "padding": "0 11px",
+  "border-radius": "999px",
+  "border": "0",
+  "gap": "6px",
+  "background": "transparent",
+  "display": "inline-flex",
+  "align-items": "center",
+  "font-size": "var(--fs-field)"
+ },
+ ".f-flow": {
+  "padding": "0 10px",
+  "gap": "10px",
+  "background": "var(--color-paper)",
+  "display": "flex",
+  "align-items": "center",
+  "font-size": "var(--fs-hint)",
+  "min-height": "24px"
+ },
+ ".f-zones": {
+  "gap": "10px",
+  "flex": "1",
+  "display": "flex",
+  "overflow": "hidden",
+  "min-height": "0"
+ },
+ ".f-wc": {
+  "height": "30px",
+  "width": "30px",
+  "padding": "0",
+  "border-radius": "10px",
+  "border": "0",
+  "background": "transparent",
+  "display": "grid"
+ },
+ ".f-side-head": {
+  "padding": "9px 10px",
+  "gap": "8px",
+  "background": "linear-gradient(180deg, #ffffffb3 0%, transparent 100%)",
+  "display": "flex",
+  "align-items": "center",
+  "position": "relative"
+ },
+ ".f-side-search": {
+  "padding": "6px 9px",
+  "gap": "6px",
+  "display": "flex",
+  "align-items": "center"
+ },
+ ".f-tree": {
+  "margin": "0",
+  "padding": "6px 0 8px",
+  "flex": "1",
+  "position": "relative",
+  "min-height": "0"
+ },
+ ".f-unit-selector-btn": {
+  "width": "100%",
+  "padding": "5px 6px",
+  "border-radius": "11px",
+  "box-shadow": "var(--shadow-rest)",
+  "border": "1px solid var(--color-line)",
+  "gap": "8px",
+  "background": "var(--color-cream)",
+  "display": "flex",
+  "align-items": "center"
+ },
+ ".f-icon-btn": {
+  "height": "30px",
+  "width": "30px",
+  "border-radius": "var(--radius-control)",
+  "border": "1px solid transparent",
+  "background": "transparent",
+  "flex": "none",
+  "display": "grid"
+ },
+ ".f-grp": {
+  "width": "100%",
+  "padding": "5px 10px",
+  "border-radius": "9px",
+  "border": "0",
+  "gap": "8px",
+  "background": "transparent",
+  "display": "flex",
+  "align-items": "center",
+  "position": "relative",
+  "font-size": "var(--fs-body-sm)"
+ },
+ ".f-item": {
+  "padding": "5px 8px",
+  "border-radius": "9px",
+  "display": "block",
+  "overflow": "hidden",
+  "position": "relative",
+  "font-size": "var(--fs-body-sm)"
+ },
+ ".zb": {
+  "flex": "1"
+ },
+ ".gwrap": {
+  "overflow": "auto"
+ }
+}

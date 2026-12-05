@@ -7,9 +7,8 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge, PageTitle } from "@/components/ui/misc";
-import { TitleBar } from "@/components/layout/title-bar";
 import { FieldControl, GridTable, MiniTable } from "@/components/forms/form-parts";
-import { getForm, unitOfSection } from "@/data/forms";
+import { getForm } from "@/data/forms";
 import { demoRows, statusLabel } from "@/data/demo";
 import { useUI } from "@/stores/ui-store";
 import { cn } from "@/lib/utils";
@@ -35,7 +34,6 @@ export function FormShellPage() {
   const navigate = useNavigate();
 
   const form = getForm(code);
-  const unit = unitOfSection(form.section);
   const rows = useMemo(() => demoRows(form), [form]);
 
   const openTab = useUI((s) => s.openTab);
@@ -74,36 +72,23 @@ export function FormShellPage() {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <PageTitle>{`${form.title} — ${form.section}`}</PageTitle>
+      {/* workaround: پوستهٔ بیرونی باید فقط ستون باشد، کارت خودش ارتفاع را پر کند */}
 
-      <TitleBar
-        title={`${form.title} · ${form.code}`}
-        subtitle={`${form.section} — ${unit?.title ?? ""}`}
-        kpis={
-          <>
-            <span className="flex items-center gap-1 rounded-full border border-line bg-mint/70 px-2 py-0.5 text-2xs text-forest">
-              <span className="h-1.5 w-1.5 rounded-full bg-forest" />
-              {form.status}
-            </span>
-            {form.kpis.map((k) => (
-              <span
-                key={k.label}
-                className={cn(
-                  "flex items-center gap-1 rounded-md border border-line bg-paper px-1.5 py-0.5 text-2xs text-muted",
-                  k.tone === "good" && "border-forest/25 bg-mint text-forest"
-                )}
-              >
-                <span>{k.label}</span>
-                <b className="font-bold num">{k.value}</b>
-              </span>
-            ))}
-          </>
-        }
-      />
-
-      <div className="min-h-0 flex-1 overflow-hidden px-2.5 pb-2.5 pt-2">
-        <div className="flex h-full min-h-0 flex-col">
-          {/* نوار تب فرم‌های باز */}
-          <div className="mb-1 flex items-center gap-1 overflow-x-auto pb-0.5" role="tablist" aria-label="فرم‌های باز">
+      {/* --------------------------------------------------- زون تب (tabzone)
+          عیناً ساختار نسخهٔ اصلی: یک کارت گرد ۱۸px که تب‌های بخش را در بالا
+          دارد و کارت Z0 داخلش نشسته. margin: 14px 10px 12px · padding: 6px
+          · background cream · border 1px line · radius 18px */}
+      <div
+        className="relative flex min-h-0 min-w-0 flex-1 flex-col border border-line bg-cream"
+        style={{ margin: "14px 10px 12px", padding: 6, borderRadius: 18 }}
+      >
+          {/* ردیف تب‌های باز — قرص (pill) با چرخ‌های ۲۷px داخل ریل ۳۳px */}
+          <div
+            className="mb-1 flex h-[33px] w-max max-w-[calc(100%-16px)] flex-none items-center gap-[3px] self-start overflow-x-auto rounded-full border border-line bg-sand"
+            style={{ margin: "0 2px 6px", padding: 3 }}
+            role="tablist"
+            aria-label="فرم‌های باز"
+          >
             {tabs.length === 0 && (
               <span className="px-2 text-2xs text-muted">تبی باز نیست — از سایدبار یک فرم انتخاب کنید.</span>
             )}
@@ -118,10 +103,10 @@ export function FormShellPage() {
                   onClick={() => goTab(tab.code)}
                   onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && goTab(tab.code)}
                   className={cn(
-                    "group flex h-7 flex-none cursor-pointer select-none items-center gap-1.5 rounded-t-lg border border-b-0 px-2.5 text-2xs transition-colors",
+                    "group flex h-[27px] flex-none cursor-pointer select-none items-center gap-1.5 rounded-full px-[11px] text-2xs transition-colors",
                     active
-                      ? "border-line bg-cream font-bold text-forest"
-                      : "border-transparent bg-sand/40 text-muted hover:bg-sand/70"
+                      ? "bg-cream font-bold text-forest shadow-rest"
+                      : "text-muted hover:bg-cream/60 hover:text-ink"
                   )}
                 >
                   <FileText className="h-3 w-3" />
@@ -141,8 +126,8 @@ export function FormShellPage() {
             })}
           </div>
 
-          {/* نوار گردش */}
-          <div className="flex flex-wrap items-center gap-1.5 rounded-t-2xl border border-b-0 border-line bg-cream px-3 py-1.5 text-2xs">
+          {/* نوار گردش — داخل همان کارت، با خط جداکنندهٔ بالا */}
+          <div className="mb-1 flex min-h-6 flex-wrap items-center gap-[10px] border-b border-line bg-paper px-2 py-1 text-2xs">
             <span className="text-muted">گردش:</span>
             {form.flow.map((step, i) => (
               <span key={step.title} className="flex items-center gap-1.5">
@@ -170,12 +155,17 @@ export function FormShellPage() {
           </div>
 
           {/* بدنهٔ تب‌ها */}
+          {/* کارت Z0 — قاب ۳px با خط قوی، داخل زون تب */}
           <Tabs.Root
             value={activeTab}
             onValueChange={selectTab}
-            className="flex min-h-0 flex-1 flex-col rounded-b-2xl border border-t-0 border-line bg-cream shadow-rest"
+            className="flex min-h-0 flex-1 flex-col overflow-hidden bg-cream"
+            style={{ border: "3px solid var(--line-strong)", borderRadius: 12 }}
           >
-            <Tabs.List className="flex flex-none items-center gap-0.5 overflow-x-auto border-b border-line px-2 pt-1" aria-label="تب‌های فرم">
+            <Tabs.List
+              className="flex flex-none items-center gap-0.5 overflow-x-auto border-b border-line bg-cream px-2 pt-1"
+              aria-label="تب‌های فرم"
+            >
               {form.tabs.map((tab) => {
                 const Icon = TAB_ICONS[tab.key as keyof typeof TAB_ICONS] ?? FileText;
                 return (
@@ -198,7 +188,7 @@ export function FormShellPage() {
               })}
             </Tabs.List>
 
-            <div className="min-h-0 flex-1 overflow-auto p-3">
+            <div className="min-h-0 flex-1 overflow-auto bg-paper p-3">
               {/* ---------------------------------------------------- مشخصات */}
               <Tabs.Content value="fields" className="animate-fade-in focus:outline-none">
                 <section className="zone-card">
@@ -368,7 +358,6 @@ export function FormShellPage() {
               </a>
             </div>
           </Tabs.Root>
-        </div>
       </div>
     </div>
   );

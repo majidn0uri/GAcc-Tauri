@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { Check, MonitorSmartphone, Database, Info, LogOut, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge, PageTitle } from "@/components/ui/misc";
-import { TitleBar } from "@/components/layout/title-bar";
 import { useTheme } from "@/hooks/use-theme";
 import { useSession } from "@/stores/session-store";
 import { api, isTauri, type AppInfo } from "@/lib/tauri";
@@ -38,7 +37,6 @@ export function SettingsPage() {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <PageTitle>تنظیمات</PageTitle>
-      <TitleBar title="تنظیمات" subtitle="پالت رنگی، حساب کاربری و اتصال هستهٔ Rust" />
 
       <div className="min-h-0 flex-1 overflow-auto p-3">
         <div className="mx-auto grid max-w-4xl gap-2.5 lg:grid-cols-2">
