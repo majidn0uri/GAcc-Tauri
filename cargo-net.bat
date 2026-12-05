@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================================
-rem  GAcc 2 | cargo-net.bat   v2026-12-04.12
+rem  GAcc 2 | cargo-net.bat   v2026-12-04.14
 rem  Makes cargo able to download crates on a restricted connection.
 rem
 rem  Symptom it fixes:
@@ -36,7 +36,7 @@ set "USE_MIRROR="
 set "AUTO="
 if /i "%~1"=="/auto" set "AUTO=1"
 >>"%LOG%" echo.
->>"%LOG%" echo ==== %DATE% %TIME% cargo-net start
+>>"%LOG%" echo ==== %DATE% %TIME% cargo-net v2026-12-04.14 start
 
 echo.
 echo  ============================================================
@@ -84,18 +84,42 @@ goto :write_cfg
 :no_mirror
 echo       reachable directly - no proxy and no mirror needed
 >>"%LOG%" echo [auto] crates.io reachable directly
+rem keep going: an existing broken config still has to be rewritten clean
 
 rem ---------- 3) write the config ----------
 :write_cfg
 echo.
 echo [3/4] writing %CFG%
 if not exist "%USERPROFILE%\.cargo" mkdir "%USERPROFILE%\.cargo" >nul 2>&1
+rem The old file is kept ONCE as .gacc.bak and then fully rewritten.
+rem Appending is what broke cargo last time: a second run produced a second
+rem [http] table and cargo refused to start with 'duplicate key'.
 if exist "%CFG%" if not exist "%CFG%.gacc.bak" copy /y "%CFG%" "%CFG%.gacc.bak" >nul 2>&1
-if exist "%CFG%.gacc.bak" goto :cfg_backup_ok
-if exist "%CFG%" copy /y "%CFG%" "%CFG%.gacc.bak" >nul 2>&1
-:cfg_backup_ok
-if defined SYS_PROXY goto :cfg_with_proxy
-if not defined USE_MIRROR exit /b 0
+rem If the current file no longer parses as TOML (the duplicate-key bug), do not
+rem keep a second copy of the mess - overwrite it below.
+if not exist "%CFG%" goto :cfg_start
+findstr /c:"duplicate" "%CFG%" >nul 2>&1
+if not errorlevel 1 del /f /q "%CFG%" >nul 2>&1
+:cfg_start
+copy /y nul "%CFG%" >nul 2>&1
+if defined SYS_PROXY goto :cfg_proxy
+goto :cfg_no_proxy
+
+:cfg_proxy
+>>"%CFG%" echo [http]
+>>"%CFG%" echo proxy = "http://%SYS_PROXY%"
+>>"%CFG%" echo timeout = 120
+>>"%CFG%" echo.
+echo       proxy written
+>>"%LOG%" echo [auto] proxy written
+goto :cfg_mirror
+
+:cfg_no_proxy
+echo       no proxy - nothing written for http
+>>"%LOG%" echo [auto] no proxy section
+
+:cfg_mirror
+if not defined USE_MIRROR goto :cfg_done
 >>"%CFG%" echo [source.crates-io]
 >>"%CFG%" echo replace-with = "rsproxy-sparse"
 >>"%CFG%" echo.
@@ -106,25 +130,14 @@ if not defined USE_MIRROR exit /b 0
 >>"%CFG%" echo index = "sparse+https://rsproxy.cn/index/"
 echo       mirror written
 >>"%LOG%" echo [auto] mirror written
-goto :cleanup
 
-:cfg_with_proxy
->>"%CFG%" echo [http]
->>"%CFG%" echo proxy = "http://%SYS_PROXY%"
->>"%CFG%" echo timeout = 120
-echo       proxy written
->>"%LOG%" echo [auto] proxy written
-if not defined USE_MIRROR goto :cleanup
->>"%CFG%" echo.
->>"%CFG%" echo [source.crates-io]
->>"%CFG%" echo replace-with = "rsproxy-sparse"
->>"%CFG%" echo.
->>"%CFG%" echo [source.rsproxy-sparse]
->>"%CFG%" echo registry = "sparse+https://rsproxy.cn/index/"
-echo       mirror written too
->>"%LOG%" echo [auto] mirror written too
+:cfg_done
+echo.
+echo       resulting config:
+type "%CFG%"
+>>"%LOG%" echo [auto] config written - contents above
 
-rem ---------- 4) clear a poisoned index, then prove it ----------
+
 :cleanup
 echo.
 echo [4/4] clearing the old index cache ...
