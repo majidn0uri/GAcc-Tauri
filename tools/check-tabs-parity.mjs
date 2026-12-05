@@ -151,5 +151,41 @@ for (const [fn, ...args] of cases) {
 }
 console.log(`ok    ${cases.length} rail vectors identical`);
 
-console.log(`\n${fail === 0 ? "[tabs] OK — every constant and rail function matches .NET" : `[tabs] FAIL — ${fail} mismatch(es)`}`);
+// ── قراردادهای بومی که به معادل وب نگاشت شده‌اند ──────────────────────────
+// این‌ها عدد نیستند، ولی اگر روزی کسی پیاده‌سازی را ساده کند باید بشکند.
+console.log("\n── native-contract ports ──");
+{
+  const stripSrc = read(path.join(ROOT, "web/src/components/layout/tab-strip.tsx"));
+  const must = [
+    // WM_MOUSEHWHEEL: شنونده در سطح پنجره + فیلتر مستطیل سرصفحه
+    ["window-level wheel listener", /window\.addEventListener\("wheel"/],
+    ["header rect filter", /py > M\.headerHeight/],
+    ["horizontal wheel sign", /offset - \(e\.deltaX \/ 120\) \* 48/],
+    // Manipulation*: کشیدن لمسی افقی روی میزبان
+    ["touch gesture handler", /pointerType === "mouse"/],
+    ["touch threshold", /Math\.abs\(dx\) < 8/],
+    ["pan-y on host", /touchAction: "pan-y"/],
+    // WM_CANCELMODE / LostMouseCapture
+    ["pointercancel ends drag", /onPointerCancel/],
+    ["lostpointercapture ends drag", /onLostPointerCapture/],
+    // Window_Deactivated
+    ["deactivate stops animation", /visibilitychange/],
+    // OnDpiChanged
+    ["dpi change re-measure", /resolution: \$\{window\.devicePixelRatio\}dppx/],
+    // Escape cancels a drag
+    ["escape cancels drag", /e\.key === "Escape" && dragging\(\)/]
+  ];
+  for (const [label, re] of must) {
+    const ok = re.test(stripSrc);
+    if (!ok) fail++;
+    console.log(`${ok ? "ok  " : "FAIL"}  ${label}`);
+  }
+
+  const shellSrc = read(path.join(ROOT, "web/src/features/budget/form-shell-page.tsx"));
+  const cardOk = /zoneH - TAB_METRICS\.cardTop/.test(shellSrc);
+  if (!cardOk) fail++;
+  console.log(`${cardOk ? "ok  " : "FAIL"}  CardPresenter.Height = zoneH - CardTop`);
+}
+
+console.log(`\n${fail === 0 ? "[tabs] OK — constants, rail math and native-contract ports all match .NET" : `[tabs] FAIL — ${fail} mismatch(es)`}`);
 process.exit(fail === 0 ? 0 : 1);

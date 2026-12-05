@@ -261,9 +261,16 @@
 **باقی‌مانده و پذیرفته‌شده (۱ مورد):**
 1. `aria` به‌جای `AutomationProperties` — نگاشت استاندارد وب است.
 
-**غایب و بومی (۲ مورد):** `HwndSource.AddHook` (زیرساخت پیام ویندوز) و
-`ManipulationStarting/Delta` لمسی WPF — که در وب خودِ مرورگر pointer event
-می‌دهد و `touch-action: none` روی thumb کافی است.
+**اصلاح‌شده در دور چهارم — دو مورد آخر (۰ مورد غایب):**
+16. `HwndSource.AddHook(WindowMessage)` → شنوندهٔ `wheel` در سطح **پنجره** با
+    فیلتر مستطیل سرصفحه. قرارداد اصلی «در سطح پنجره شنیدن و خودت فیلتر کن»
+    است، نه «روی المان گوش بده». تفاوت عملی وقتی است که نشانگر روی یک تب یا
+    روی شیار اسکرول باشد: شنوندهٔ المانی رویداد را از دست می‌دهد.
+17. `ManipulationStarting/ManipulationDelta` → ژست pointer لمسی افقی روی کل
+    میزبان با `touchAction: pan-y`. آستانهٔ ۸px جهت را تشخیص می‌دهد: عمودی
+    رها می‌شود تا صفحه اسکرول شود، افقی `ScrollImmediately(offset − Δx)`.
+
+**غایب: هیچ.** — هر ۲۳ رفتار شناسایی‌شده پیاده شده‌اند.
 
 ---
 
@@ -291,4 +298,18 @@ card height      zoneH 624 − cardH 579 = 46  ≈ CardTop 45.5
 Escape→drag      48 → 48  (لغو شد، درگ ادامه نیافت)
 visibilitychange  بی‌خطا
 page errors      []
+```
+
+و در دور چهارم، پنجرهٔ ۵۶۰×۷۴۰ با `hasTouch`:
+
+```
+overflow 1 · strip w=333.6 · touchAction pan-y
+deltaY down   26 → 20   OK (یک قدم)
+deltaY up     20 → 26   OK
+deltaX        26 → 20   OK (اسکرول افقی فوری)
+shift+wheel   20 → 26   OK (۴۸×)
+below header  26 → 26   OK (رد شد)
+swipe left    26 → 148  OK (کشیدن لمسی روی خودِ تب‌ها)
+swipe down    148 → 148 OK (رد شد)
+page errors   []
 ```

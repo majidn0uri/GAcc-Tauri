@@ -457,11 +457,24 @@ export function TabStrip({ tabs, activeCode, section, onSelect, onClose, onHeigh
       const f = viewport.Frame; // زنده، نه state رندر
       if (f.maximumOffset <= 1) return;
 
+      // WindowMessage: نقطه از صفحه به مختصات میزبان؛ اگر خارج از سرصفحه بود،
+      // رویداد را رد کن و اجازه بده جای دیگر مصرف شود.
+      const host = hostRef.current;
+      if (!host) return;
+      const rect = host.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+      if (px < 0 || px > rect.width || py < 0 || py > M.headerHeight) return;
+
       // ── چرخ افقی — معادل WM_MOUSEHWHEEL در FormTabsHost.WindowMessage
-      //    XAML: ScrollImmediately(offset - delta/120 * 48)
-      //    مرورگر این را به‌صورت deltaX می‌دهد (ترک‌پد و ماوس شیب‌دار).
-      //    علامت معکوس است چون deltaX مثبت یعنی «به راست»، و در این دستگاه
-      //    «راست» یعنی آفست کمتر.
+      //    XAML، سه شرط دارد که همه باید برقرار باشند:
+      //      1) msg == WM_MOUSEHWHEEL          → چرخ افقی، نه عمودی
+      //      2) HasOverflow                    → (بالاتر چک شد)
+      //      3) مکان نشانگر داخل ناحیهٔ سرصفحه → 0 ≤ Y ≤ HeaderHeight
+      //    شرط سوم مهم است: در XAML هوک در سطح پنجره است، پس چرخ افقی
+      //    **هر جای پنجره** به هوک می‌رسد و فقط محدودهٔ سرصفحه آن را مصرف
+      //    می‌کند. اگر فقط به المان گوش بدهیم، شرط دوم به‌طور طبیعی برقرار
+      //    است ولی ترتیب deltaX/deltaY را باید خودمان تفکیک کنیم.
       if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
         viewport.scrollTo(f.offset - (e.deltaX / 120) * 48);
         setFrame({ ...viewport.Frame });
@@ -478,9 +491,105 @@ export function TabStrip({ tabs, activeCode, section, onSelect, onClose, onHeigh
       }
       e.preventDefault();
     };
-    el.addEventListener("wheel", onWheel, { passive: false });
-    return () => el.removeEventListener("wheel", onWheel);
+    // ── `HwndSource.AddHook(WindowMessage)` — شنونده در سطح **پنجره**
+    //
+    //  در XAML هوک روی HWND است، نه روی کنترل. یعنی چرخ ماوس هر جای پنجره
+    //  به آن می‌رسد و خودش تصمیم می‌گیرد:
+    //     Header_MouseWheel:  Y > HeaderHeight  → return  (رد)
+    //     WindowMessage:      خروجی محدودهٔ X/Y → return  (رد)
+    //  پس «در سطح پنجره شنیدن + فیلتر کردن» همان قرارداد است، نه «روی المان
+    //  گوش دادن». تفاوت عملی وقتی دیده می‌شود که نشانگر روی یک تب یا روی
+    //  شیار اسکرول باشد: با شنوندهٔ المانی، آن‌ها رویداد را می‌بلعند.
+    window.addEventListener("wheel", onWheel, { passive: false });
+    return () => window.removeEventListener("wheel", onWheel);
   }, [step, viewport]);
+
+  // ── `ManipulationStarting` / `ManipulationDelta` — کشیدن لمسی افقی
+  //
+  //  XAML این را روی **کل میزبان** می‌گیرد، نه فقط روی شیار اسکرول:
+  //    Starting: اگر _dragging، یا اشاره‌گری نیست، یا Y > HeaderHeight
+  //              → Mode = None (یعنی هیچ کاری نکن)
+  //              وگرنه StopAnimation(); Mode = TranslateX
+  //    Delta:    اگر HasOverflow → ScrollImmediately(offset + Translation.X)
+  //
+  //  پس کشیدن انگشت روی خودِ تب‌ها (جایی که در موبایل طبیعی است) باید نوار
+  //  را جابه‌جا کند. در وب این با pointer event لمسی و touch-action: pan-y
+  //  انجام می‌شود: عمودی (pan-y) به مرورگر می‌رسد تا صفحه اسکرول شود،
+  //  افقی را خودمان می‌گیریم.
+  useEffect(() => {
+    const el = hostRef.current;
+    if (!el) return;
+    let id: number | null = null;
+    let lastX = 0;
+    let startY = 0;
+    let active = false;
+
+    const down = (e: PointerEvent) => {
+      // فقط لمس/قلم. ماوس همان رفتار کشیدن-انتخاب متن را دارد.
+      if (e.pointerType === "mouse") return;
+      // Starting: _dragging || Y > HeaderHeight → Mode = None
+      if (dragging()) return;
+      const localY = e.clientY - el.getBoundingClientRect().top;
+      if (localY > M.headerHeight) return;
+      if (viewport.Frame.maximumOffset <= 1) return;
+      id = e.pointerId;
+      lastX = e.clientX;
+      startY = e.clientY;
+      active = false; // تا مشخص نشود جهت افقی است، دست نمی‌زنیم
+    };
+
+    const move = (e: PointerEvent) => {
+      if (id !== e.pointerId) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - startY;
+      // آستانهٔ ۸px: اگر کاربر عمودی می‌کشد، رها کن تا اسکرول صفحه کار کند
+      if (!active) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        if (Math.abs(dy) > Math.abs(dx)) {
+          id = null; // ژست عمودی — به مرورگر واگذار
+          return;
+        }
+        active = true;
+        // ManipulationContainer = this. روی اشاره‌گر مصنوعی/غیرفعال خطا می‌دهد
+        // و گرفتن آن اختیاری است — بدون آن هم move روی همان المان می‌رسد.
+        try {
+          el.setPointerCapture(e.pointerId);
+        } catch {
+          /* pointer already released */
+        }
+      }
+      const f = viewport.Frame;
+      if (f.maximumOffset <= 1) return;
+      // Delta: ScrollImmediately(offset + Translation.X)
+      // کشیدن به چپ (dx<0) در این دستگاه یعنی «جلو» → آفست بیشتر
+      viewport.scrollTo(f.offset - dx);
+      setFrame({ ...viewport.Frame });
+      lastX = e.clientX;
+      e.preventDefault();
+    };
+
+    const up = (e: PointerEvent) => {
+      if (id !== e.pointerId) return;
+      try {
+        if (active && el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
+      } catch {
+        /* capture already gone */
+      }
+      id = null;
+      active = false;
+    };
+
+    el.addEventListener("pointerdown", down, { passive: true });
+    el.addEventListener("pointermove", move, { passive: false });
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", up);
+    return () => {
+      el.removeEventListener("pointerdown", down);
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerup", up);
+      el.removeEventListener("pointercancel", up);
+    };
+  }, [viewport]);
 
   // ── کلید چپ/راست روی سرصفحه
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -528,7 +637,10 @@ export function TabStrip({ tabs, activeCode, section, onSelect, onClose, onHeigh
         width: "100%",
         height: M.headerHeight, // 48.5
         flex: "none",
-        outline: "none"
+        outline: "none",
+        // pan-y: عمودی به مرورگر می‌رسد (صفحه اسکرول شود)، افقی مال ماست.
+        // بدون این، مرورگر ژست افقی را هم می‌قاپد و کشیدن لمسی کار نمی‌کند.
+        touchAction: "pan-y"
       }}
     >
       <style>{`
