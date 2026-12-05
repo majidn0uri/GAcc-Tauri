@@ -144,7 +144,10 @@ html[data-theme="olive"] .f-side {
   --side-caret: 204 5.6% 64.7%;
   --side-placeholder: 203.1 5.6% 45.7%;
   --side-menu: 202.5 9.5% 16.5%;
-  --side-badge-ink: 210 10% 11.8%;
+  /* Palette.Olive.xaml: SideBadgeInkColor=#EEF2E2 — متن badge باید روشن باشد،
+     نه #1B1E21. قبلاً مقدار تیره گرفته بود و badge لیمویی با متن سیاه
+     دقیقاً برعکس WPF دیده می‌شد. */
+  --side-badge-ink: 75 38.1% 91.8%;
   --side-track: 210 10% 11.8%;
   --side-thumb: 203.1 5.6% 45.7%;
   --side-thumb-hover: 76.4 57.5% 71.4%;
@@ -153,10 +156,12 @@ html[data-theme="olive"] .f-side {
   --side-tree-line: 207.3 8.7% 24.9%;
   --side-grad-0: 202.5 9.5% 16.5%;
   --side-grad-1: 210 10% 11.8%;
-  --side-active-0: 75.4 36.1% 19%;
-  --side-active-1: 75.4 36.1% 19%;
-  --side-badge-0: 76.4 57.5% 71.4%;
-  --side-badge-1: 78 43.3% 59.2%;
+  --side-active-0: 75.4 36.1% 19%;   /* #39421F */
+  --side-active-1: 78.5 32.5% 23.3%; /* #464F28 — ActiveItemGradient stop2 */
+  /* SideBadgeGradient در XAML: #4E6A18 → #3D5412 (زیتونی تیره).
+     قبلاً روی رنگ‌های accent روشن (#C9E08C/#A9C46A) تنظیم شده بود. */
+  --side-badge-0: 80.5 63.1% 25.5%;
+  --side-badge-1: 80.9 64.7% 20%;
   --tree-line: #3d4448;
 }
 

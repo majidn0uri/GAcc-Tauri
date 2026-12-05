@@ -99,23 +99,57 @@ export function Sidebar({ section }: { section?: string }) {
           </IconTip>
         ) : (
           <div className="relative">
+            {/* کمبوی واحد — عیناً `UnitSelector` در FormWindow.xaml:
+                Height=38 · Padding=6,5 · CornerRadius=11 ·
+                BorderBrush=SideLine 1px · Background=SideCream ·
+                hover → BorderBrush=SideSage ·
+                badge 26×26 r9 با SideBadgeGradient #4E6A18→#3D5412 ·
+                عنوان fs12.5 medium (SideInk) · زیرنویس fs10 (SideMuted) ·
+                شورون «▾» fs9 با margin 6,0,2,0 */}
             <button
               type="button"
               onClick={() => setUnitMenuOpen((v) => !v)}
               aria-haspopup="listbox"
               aria-expanded={unitMenuOpen}
-              className="flex w-full items-center gap-2 rounded-xl bg-sidebar-mint px-2 py-1.5 text-right transition-colors hover:bg-sidebar-hover"
+              className={cn(
+                "flex w-full items-center text-start transition-colors",
+                // رنگ قاب صریح: کلاس برهنهٔ `border` رنگ پیش‌فرض Tailwind
+                // (خاکستری روشن) را می‌گرفت و روی زمینهٔ تیره هالهٔ سفید می‌ساخت.
+                // XAML: BorderBrush=SideLine، hover → SideSage.
+                "border border-sidebar-line hover:border-sidebar-sage",
+                unitMenuOpen && "!border-sidebar-accent"
+              )}
+              style={{ height: 38, padding: "5px 6px", gap: 8, borderRadius: 11 }}
             >
-              <span className="grid h-6 w-6 flex-none place-items-center rounded-md bg-sidebar-accent text-2xs font-bold text-sidebar-badge-ink">
+              <span
+                className="grid flex-none place-items-center font-bold text-sidebar-badge-ink"
+                style={{
+                  width: 26,
+                  height: 26,
+                  borderRadius: 9,
+                  fontSize: 13,
+                  // SideBadgeGradient: StartPoint 0.15,0 → EndPoint 0.85,1
+                  backgroundImage:
+                    "linear-gradient(135deg, hsl(var(--side-badge-0)) 0%, hsl(var(--side-badge-1)) 100%)"
+                }}
+              >
                 {toPersianDigits(UNITS.indexOf(currentUnit) + 1)}
               </span>
-              <span className="min-w-0 flex-1 leading-tight">
-                <span className="block truncate text-xs font-bold">{currentUnit.title}</span>
-                <span className="block truncate text-2xs text-sidebar-muted">
+              <span className="min-w-0 flex-1 leading-[1.35]">
+                <span
+                  className="block truncate font-medium text-sidebar-ink"
+                  style={{ fontSize: 12.5 }}
+                >
+                  {currentUnit.title}
+                </span>
+                <span className="block truncate text-sidebar-muted" style={{ fontSize: 10 }}>
                   {toPersianDigits(currentUnit.count)} فرم · {toPersianDigits(groups.length)} زیربخش
                 </span>
               </span>
-              <ChevronDown className={cn("h-3 w-3 flex-none text-sidebar-muted transition-transform", unitMenuOpen && "rotate-180")} />
+              <ChevronDown
+                className={cn("flex-none text-sidebar-sage transition-transform", unitMenuOpen && "rotate-180")}
+                style={{ width: 9, height: 9, marginInlineEnd: 2 }}
+              />
             </button>
 
             {unitMenuOpen && (
@@ -182,39 +216,129 @@ export function Sidebar({ section }: { section?: string }) {
               const GroupIcon = GROUP_ICONS[group.icon] ?? Layers3;
               return (
                 <li key={group.title} className="mb-0.5">
+                  {/* سرگروه — عیناً `.f-grp` نسخهٔ اصلی:
+                      padding 5px 10px · gap 8px · radius 9px ·
+                      قرص آیکن ۲۲×۲۲ r8 با lime-soft + border #dcf47f66 ·
+                      چورون ۱۳×۱۳ stroke 1.9 ·
+                      گروه باز → آیکن گرادیان forest + چورون rotate(-90) */}
                   <button
                     onClick={() => toggleGroup(group.title)}
                     aria-expanded={open}
-                    className="flex w-full items-center gap-1.5 rounded-lg px-1.5 py-1.5 text-xs font-medium text-sidebar-ink transition-colors hover:bg-sidebar-hover"
+                    className="flex w-full items-center rounded-[9px] text-[12.5px] text-sidebar-ink-soft transition-colors hover:bg-sidebar-hover"
+                    style={{ gap: 8, padding: "5px 10px" }}
                   >
-                    <ChevronDown className={cn("h-3 w-3 text-sidebar-muted transition-transform", !open && "-rotate-90")} />
-                    <GroupIcon className="h-3.5 w-3.5 text-sidebar-muted" />
-                    <span className="flex-1 text-right">{group.title}</span>
-                    <span className="text-2xs text-sidebar-muted">{toPersianDigits(group.items.length)}</span>
+                    <ChevronDown
+                      className={cn(
+                        "flex-none transition-transform",
+                        !open && "-rotate-90"
+                      )}
+                      style={{ width: 13, height: 13, strokeWidth: 1.9 }}
+                    />
+                    <span
+                      className="grid flex-none place-items-center transition-colors"
+                      style={{
+                        width: 22,
+                        height: 22,
+                        borderRadius: 8,
+                        border: "1px solid rgba(220,244,127,0.4)",
+                        fontSize: 12,
+                        // .f-grp .gi { background: lime-soft; color: forest }
+                        // .f-grp.open .gi { background: linear-gradient(160deg, forest, forest-deep); color: lime }
+                        // HSL محاسبه‌شده از Palette.Olive.xaml (نه توکن سراسری،
+                        // چون --forest/--lime-soft در تم روشن ارزش دیگری دارند):
+                        //   forest=#C9E08C · forest-deep=#A9C46A · lime-soft=#39421F
+                        background: open
+                          ? "linear-gradient(160deg, #6e7d3f 0%, #39421f 100%)"
+                          : "hsl(var(--side-lime-soft))",
+                        color: open ? "hsl(var(--side-accent))" : "hsl(var(--forest))"
+                      }}
+                    >
+                      <GroupIcon style={{ width: 13, height: 13 }} />
+                    </span>
+                    <span className="min-w-0 flex-1 truncate text-start">{group.title}</span>
+                    <span className="flex-none text-2xs text-sidebar-muted">
+                      {toPersianDigits(group.items.length)}
+                    </span>
                   </button>
 
                   {open && (
-                    <ul className="mt-0.5 space-y-0.5 pr-3">
+                    /* `.f-grp-items`: padding 1px 0 7px · آیتم‌ها
+                       padding-inline-start 34px (مارجین 34,0,4,0 در XAML) */
+                    <ul
+                      className="relative m-0 list-none"
+                      style={{ padding: "1px 0 7px" }}
+                    >
+                      {/* ستون فقرات درخت: خط عمودی ۱.۵px در inset-inline-start 21px.
+                          در XAML: <Border Width=1.5 Background=TreeLine Margin="21,2,0,4" /> */}
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute"
+                        style={{
+                          insetInlineStart: 21,
+                          insetBlock: "2px 4px",
+                          borderInlineStart: "1.5px solid hsl(var(--side-tree-line))",
+                          opacity: 0.9
+                        }}
+                      />
                       {group.items.map((item) => {
                         const form = formOf(item.code);
                         return (
-                          <li key={item.code}>
+                          <li
+                            key={item.code}
+                            className="group/item relative"
+                            style={{ paddingInlineStart: 34 }}
+                          >
                             <NavLink
                               to={`/forms/${item.code}`}
                               className={({ isActive }) =>
                                 cn(
-                                  "block truncate rounded-lg border-r-2 px-2 py-1.5 text-xs transition-colors",
-                                  isActive
-                                    ? "border-sidebar-accent bg-sidebar-lime-soft font-bold text-sidebar-accent"
-                                    : "border-transparent text-sidebar-ink/85 hover:bg-sidebar-hover hover:text-sidebar-ink"
+                                  "relative block truncate transition-colors",
+                                  isActive ? "font-bold" : "text-sidebar-muted hover:text-sidebar-forest"
                                 )
                               }
+                              style={({ isActive }) => ({
+                                borderRadius: 9,
+                                padding: "5px 8px",
+                                fontSize: 12.5,
+                                marginInlineEnd: 4,
+                                ...(isActive
+                                  ? {
+                                      // ActiveItemGradient: #39421F → #464F28
+                                      backgroundImage:
+                                        "linear-gradient(90deg, hsl(var(--side-active-0)) 0%, hsl(var(--side-active-1)) 100%)",
+                                      color: "hsl(var(--side-ink))",
+                                      boxShadow: "0 5px 12px -9px rgba(17,77,62,0.8)"
+                                    }
+                                  : {})
+                              })}
                               title={`${form.title} — ${form.code}`}
                             >
-                              {form.title}
-                              <span className="mr-1 text-2xs opacity-60" dir="ltr">
-                                {form.code.split("-").slice(1).join("-")}
-                              </span>
+                              {({ isActive }) => (
+                                <>
+                                  {/* زانوی افقی: XAML تیک را با HorizontalAlignment=Left و
+                                      Margin="21,0,0,0" می‌گذارد — یعنی از همان x ستون فقرات
+                                      شروع می‌شود و به سمت آیتم می‌آید. آیتم فعال: Width=11 و
+                                      رنگ SideForest. */}
+                                  <span
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute"
+                                    style={{
+                                      // ستون فقرات ۲۱px از لبهٔ inline-start و آیتم ۳۴px
+                                      // است؛ پس تیک باید ۱۳px بیرون‌تر از لبهٔ آیتم شروع
+                                      // شود تا روی ستون بیفتد (XAML: Margin 21,0,0,0 + Left).
+                                      insetInlineStart: -13,
+                                      insetBlockStart: "50%",
+                                      width: isActive ? 11 : 10,
+                                      borderBlockStart: `1.5px solid ${
+                                        isActive ? "hsl(var(--side-accent))" : "hsl(var(--side-tree-line))"
+                                      }`
+                                    }}
+                                  />
+                                  {/* XAML: <TextBlock Text="{Binding Title}" /> — کد فرم
+                                      فقط در ToolTip است، نه در ردیف. */}
+                                  {form.title}
+                                </>
+                              )}
                             </NavLink>
                           </li>
                         );

@@ -112,7 +112,17 @@ export default {
           "badge-ink": "hsl(var(--side-badge-ink))",
           track: "hsl(var(--side-track))",
           thumb: "hsl(var(--side-thumb))",
-          "thumb-hover": "hsl(var(--side-thumb-hover))"
+          "thumb-hover": "hsl(var(--side-thumb-hover))",
+          // ── دو گرادیان سایدبار ─────────────────────────────────────────
+          // .NET این‌ها را LinearGradientBrush تعریف می‌کند و themes.css هم
+          // از قبل تولیدشان می‌کند؛ فقط این‌جا اعلام نشده بودند، پس کد
+          // مجبور می‌شد رنگ تک‌رنگ بگذارد و «آیتم فعال» تخت دیده می‌شد.
+          //   ActiveItemGradient : #39421F → #464F28  (آیتم فعال درخت)
+          //   SideBadgeGradient  : #4E6A18 → #3D5412  (badge واحد)
+          "active-0": "hsl(var(--side-active-0))",
+          "active-1": "hsl(var(--side-active-1))",
+          "badge-0": "hsl(var(--side-badge-0))",
+          "badge-1": "hsl(var(--side-badge-1))"
         }
       },
       borderRadius: {
