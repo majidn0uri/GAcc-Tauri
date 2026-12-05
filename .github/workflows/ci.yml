@@ -6,6 +6,16 @@ on:
   pull_request:
 
 jobs:
+  scripts:
+    name: اسکریپت‌ها — یکسان‌بودن نسخه + CRLF + ASCII
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: نسخه‌ها با VERSION یکی باشند
+        run: python3 tools/sync-versions.py --check
+      - name: فایل‌های bat باید CRLF و ASCII باشند
+        run: python3 tools/check-bat-files.py
+
   web:
     name: وب — lint · typecheck · build
     runs-on: ubuntu-latest
@@ -40,6 +50,8 @@ jobs:
         working-directory: src-tauri
       - run: cargo clippy --all-targets -- -D warnings
         working-directory: src-tauri
+      - run: cargo test
+        working-directory: core
       - run: cargo test
         working-directory: src-tauri
 

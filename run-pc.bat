@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================================
-rem  GAcc 2 | run-pc.bat   v2026-12-04.19
+rem  GAcc 2 | run-pc.bat   v2026-12-05.2
 rem  Builds and runs the WINDOWS app (Tauri 2 + Rust core).
 rem  Missing prerequisites are installed AUTOMATICALLY with winget:
 rem    Node.js LTS, Rustup (cargo), VS 2026/2022 C++ toolset, WebView2 Runtime
@@ -16,7 +16,7 @@ rem
 rem  every step is also written to run-pc.log next to this file,
 rem  so even a window that flashes shut leaves evidence behind.
 rem ============================================================================
-set "BATVER=2026-12-04.19"
+set "BATVER=2026-12-05.2"
 set "LOG=%~dp0run-pc.log"
 set "HERE=%~dp0"
 set "ARGS=%*"
@@ -69,6 +69,18 @@ rem ---------- 1b) is this checkout up to date with the scripts we expect? -----
 rem A half-pulled tree (new scripts, old sources) produces errors that look like
 rem code bugs, so detect it here instead of guessing later.
 set "STALE="
+rem Every script must agree on ONE version. VERSION is the source of truth and
+rem tools/sync-versions.py rewrites all wrappers from it. Disagreement means this
+rem folder mixes revisions - the exact situation that made a fixed build look
+rem broken several times.
+set "HASSYNC="
+if exist "%ROOT%\tools\sync-versions.py" set "HASSYNC=1"
+set "BATVERFILE="
+if exist "%ROOT%\VERSION" set /p BATVERFILE=<"%ROOT%\VERSION"
+if not defined BATVERFILE goto :ver_skip
+if "%BATVERFILE%"=="%BATVER%" goto :ver_skip
+if not defined STALE set "STALE=script versions disagree (VERSION=%BATVERFILE%, run-pc=%BATVER%)"
+:ver_skip
 rem The window-visibility fix needs all three markers to be present.
 findstr /c:"allow-show" "%ROOT%\src-tauri\capabilities\default.json" >nul 2>&1
 if errorlevel 1 if not defined STALE set "STALE=window show permission missing"
@@ -92,7 +104,16 @@ if not exist "%ROOT%\core\Cargo.toml" goto :e_stale
 if exist "%ROOT%\src-tauri\src\db.rs" goto :e_stale
 echo         pulled - this folder is current now.
 :fresh_ok
-
+if not defined HASSYNC goto :ver_report_done
+where python >nul 2>nul
+if errorlevel 1 goto :ver_report_done
+python tools\sync-versions.py --check >>"%LOG%" 2>&1
+if errorlevel 1 goto :e_vercheck
+if exist "%ROOT%\tools\check-bat-files.py" python tools\check-bat-files.py >>"%LOG%" 2>&1
+if errorlevel 1 goto :e_vercheck
+echo [1c/6] scripts verified: same version v%BATVER%, CRLF, ASCII, gotos resolve
+>>"%LOG%" echo [1c/6] version + bat file check OK
+:ver_report_done
 
 rem ---------- 2) toolchain: check, install missing automatically ----------
 echo [2/6] Checking toolchain ^(missing items are installed automatically^) ...
@@ -276,6 +297,17 @@ echo     app with no window in the first place.
 >>"%LOG%" echo ERROR git pull failed in stale tree
 goto :stop
 
+
+:e_vercheck
+echo.
+echo [X] The .bat files in this folder do not agree on a version.
+echo     A mixed set of scripts is the #1 cause of "it is fixed but still
+echo     does not work". Repair it with either:
+echo         python tools\sync-versions.py
+echo         git pull
+echo     or delete the folder and clone it again.
+>>"%LOG%" echo ERROR version check failed
+goto :stop
 
 :e_stale
 echo.

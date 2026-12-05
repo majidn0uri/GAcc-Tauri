@@ -53,6 +53,9 @@ npm run tauri:build    # نصب‌کنندهٔ NSIS/MSI
 | `run-web.sh` | همان run-web برای لینوکس/مک | `--check` · `--install` · `--build` · `--port=N` · `--no-open` |
 | `run-pc-debug.bat` | **اگر run-pc فوری بسته شد**: اجرای گام‌به‌گام با pause بعد از هر مرحله + لاگ `run-pc-debug.log` | — |
 | `cargo-net.bat` | **اگر `cargo test` با `[35] SSL connect error` شکست خورد**: پروکسی ویندوز یا متغیر `HTTPS_PROXY` را می‌خواند، `~/.cargo/config.toml` را با `[http] proxy` و در صورت نیاز آیینهٔ `rsproxy.cn` می‌نویسد، کش ایندکس خراب را پاک می‌کند و با `cargo fetch` صحتش را ثابت می‌کند. لاگ: `cargo-net.log` | `/auto` (بدون pause) |
+| `VERSION` | **منبع واحد نسخهٔ اسکریپت‌ها** — همهٔ `.bat` ها و `run-web.sh` نسخهٔ خود را از این فایل می‌گیرند. | — |
+| `tools/sync-versions.py` | نسخه‌ها را همگام می‌کند: `--check` (فقط بررسی، exit 1 در اختلاف) · `--bump` (نسخهٔ جدید تاریخ‌دار) · بدون سوییچ (بازنویسی) | `--check` · `--bump` |
+| `tools/check-bat-files.py` | بررسی سالم‌بودن `.bat` ها: CRLF، ASCII، وجود label برای هر `goto`، تکراری‌نبودن label، وجود `BATVER` | — |
 | `run-pc.bat` — نکته | تست‌ها در crate مستقل **`core/`** (`gacc-core`) هستند: `catalog` + `db` بدون هیچ وابستگی به Tauri. `cargo test` فقط همین را اجرا می‌کند (چند ثانیه، بدون WebView2/MSVC) و پوستهٔ `src-tauri` برای `tauri:dev`/`tauri:build` بکار می‌رود. | — |
 | `fix-rust.bat` | **اگر دانلود Rust شکست خورد**: تشخیص **پروکسی سیستم ویندوز** (دلیل اصلی «مرورگر باز می‌کند ولی curl تایم‌اوت می‌دهد») + تست IPv4 + اسکن ۵ آیینهٔ Rust (aliyun/tuna/ustc/sjtu/rsproxy) → نصب toolchain با `rustup toolchain install` از اولین منبعی که جواب دهد؛ در صورت لزوم آیینهٔ crates.io. لاگ: `fix-rust.log` | `/auto` (بدون pause، برای فراخوانی از run-pc) |
 
