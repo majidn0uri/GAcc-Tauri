@@ -20,20 +20,17 @@ useSession.getState().hydrate();
 const root = ReactDOM.createRoot(document.getElementById("root")!);
 
 /**
- * در Tauri پنجره با visible=false شروع می‌شود تا هیچ‌وقت صفحهٔ سفید دیده نشود.
- * بعد از اینکه React واقعاً چیزی روی صفحه کشید، پنجره را نشان می‌دهیم.
- * اگر این کار به هر دلیلی شکست بخورد، هستهٔ Rust خودش بعد از ۲ ثانیه
- * پنجره را نشان می‌دهد (failsafe در lib.rs) - پس کاربر هیچ‌وقت پنجرهٔ نامرئی ندارد.
+ * در Tauri پنجره از اول visible است (tauri.conf.json) تا هیچ‌وقت پنجرهٔ نامرئی
+ * نداشته باشیم؛ ولی اگر سیستم پنجره را پشت بقیه باز کند، اینجا آن را جلو می‌آوریم.
+ * شکست این فراخوانی هیچ اثری روی نمایش اپ ندارد و فقط در کنسول لاگ می‌شود.
  */
-async function revealWindow() {
+async function focusWindow() {
   if (!isTauri()) return;
   try {
     const { getCurrentWindow } = await import("@tauri-apps/api/window");
-    const win = getCurrentWindow();
-    await win.show();
-    await win.setFocus();
+    await getCurrentWindow().setFocus();
   } catch (err) {
-    console.warn("[tauri] show() failed - the Rust failsafe will reveal the window", err);
+    console.debug("[tauri] setFocus skipped:", err);
   }
 }
 root.render(
@@ -47,4 +44,4 @@ root.render(
 );
 
 // دو rAF یعنی مرورگر دست‌کم یک فریم واقعی کشیده است.
-requestAnimationFrame(() => requestAnimationFrame(() => void revealWindow()));
+requestAnimationFrame(() => requestAnimationFrame(() => void focusWindow()));

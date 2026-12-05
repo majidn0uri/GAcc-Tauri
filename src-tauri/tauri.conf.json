@@ -24,7 +24,7 @@
         "decorations": false,
         "transparent": false,
         "backgroundColor": "#f7f4ec",
-        "visible": false
+        "visible": true
       }
     ],
     "security": {

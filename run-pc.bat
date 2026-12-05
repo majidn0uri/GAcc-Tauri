@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================================
-rem  GAcc 2 | run-pc.bat   v2026-12-04.18
+rem  GAcc 2 | run-pc.bat   v2026-12-04.19
 rem  Builds and runs the WINDOWS app (Tauri 2 + Rust core).
 rem  Missing prerequisites are installed AUTOMATICALLY with winget:
 rem    Node.js LTS, Rustup (cargo), VS 2026/2022 C++ toolset, WebView2 Runtime
@@ -16,7 +16,7 @@ rem
 rem  every step is also written to run-pc.log next to this file,
 rem  so even a window that flashes shut leaves evidence behind.
 rem ============================================================================
-set "BATVER=2026-12-04.18"
+set "BATVER=2026-12-04.19"
 set "LOG=%~dp0run-pc.log"
 set "HERE=%~dp0"
 set "ARGS=%*"
@@ -87,7 +87,7 @@ if defined CHECK goto :fresh_ok
 if not exist "%ROOT%\.git" goto :e_stale
 echo         trying git pull ...
 git -C "%ROOT%" pull --ff-only >>"%LOG%" 2>&1
-if errorlevel 1 goto :e_stale
+if errorlevel 1 goto :e_pull
 if not exist "%ROOT%\core\Cargo.toml" goto :e_stale
 if exist "%ROOT%\src-tauri\src\db.rs" goto :e_stale
 echo         pulled - this folder is current now.
@@ -256,6 +256,24 @@ echo     npm only uses the Windows proxy setting; if yours is custom:
 echo        npm config set proxy http://127.0.0.1:PORT
 echo        npm config set https-proxy http://127.0.0.1:PORT
 >>"%LOG%" echo ERROR node_modules incomplete - tsc or vite missing
+goto :stop
+
+
+rem ---------- error: the checkout cannot be updated ----------
+:e_pull
+echo.
+echo [X] git pull FAILED - this folder cannot be updated automatically.
+echo     Most common cause: the GitHub repo is PRIVATE and this PC has no
+echo     credentials, so git answers "Repository not found".
+echo.
+echo     Fix it once, in this folder:
+echo         git remote set-url origin https://USER:TOKEN@github.com/majidn0uri/acc-Tauri2-Rust-React-PostgreSQL.git
+echo         git pull
+echo     then run this file again.
+echo.
+echo     It stops here on purpose: building OLD sources is what produced an
+echo     app with no window in the first place.
+>>"%LOG%" echo ERROR git pull failed in stale tree
 goto :stop
 
 
