@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================================
-rem  GAcc 2 | run-pc-debug.bat   v2026-12-04.10
+rem  GAcc 2 | run-pc-debug.bat   v2026-12-04.12
 rem  If run-pc.bat closes immediately, run THIS file instead.
 rem  It never exits early: every step pauses so you can read the error,
 rem  and the full transcript goes to run-pc-debug.log.
@@ -39,18 +39,39 @@ powershell -NoProfile -Command "$p=Get-ItemProperty 'HKCU:\Software\Microsoft\Wi
 netsh winhttp show proxy
 echo.
 set "DBGPROXY="
-for /f "delims=" %%p in ('powershell -NoProfile -Command "$p=Get-ItemProperty ''HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings''; if($p.ProxyEnable -eq 1){ if($p.ProxyServer -match ''https=([^;]+)''){$matches[1]} else {$p.ProxyServer} }" 2^>nul') do set "DBGPROXY=%%p"
+for /f "tokens=3" %%a in ('reg query "HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings" /v ProxyServer 2^>nul ^| find /i "ProxyServer"') do set "DBGPROXY=%%a"
+for /f "tokens=2 delims==" %%b in ("%DBGPROXY%") do set "DBGPROXY=%%b"
 if defined DBGPROXY echo   proxy captured: %DBGPROXY%
 echo.
 echo [debug 3c] Rust download server - through the proxy, then direct ...
-curl -sS -4 -x "http://%DBGPROXY%" -o nul -w "  official via proxy http=%{http_code}" --connect-timeout 8 --max-time 20 "https://static.rust-lang.org/dist/channel-rust-stable.toml"
-curl -sS -4 --noproxy "*" -o nul -w "  official direct    http=%{http_code}" --connect-timeout 8 --max-time 20 "https://static.rust-lang.org/dist/channel-rust-stable.toml"
+if not defined DBGPROXY goto :dbg_3c_direct
+curl -sS -4 -x "http://%DBGPROXY%" -o nul -w "  official via proxy http=%%{http_code}" --connect-timeout 8 --max-time 20 "https://static.rust-lang.org/dist/channel-rust-stable.toml"
+goto :dbg_3c_done
+:dbg_3c_direct
+echo   (no proxy captured - direct probe only)
+:dbg_3c_done
+curl -sS -4 --noproxy "*" -o nul -w "  official direct    http=%%{http_code}" --connect-timeout 8 --max-time 20 "https://static.rust-lang.org/dist/channel-rust-stable.toml"
 echo.
-echo [debug 3d] mirror reachable? aliyun (direct) ...
-curl -sS -4 --noproxy "*" -o nul -w "  ipv4 http=%{http_code}" --connect-timeout 8 --max-time 20 "https://mirrors.aliyun.com/rustup/dist/channel-rust-stable.toml"
+echo [debug 3d] mirror reachable? aliyun ...
+curl -sS -4 --noproxy "*" -o nul -w "  aliyun direct      http=%%{http_code}" --connect-timeout 8 --max-time 20 "https://mirrors.aliyun.com/rustup/dist/channel-rust-stable.toml"
 echo.
-echo [debug 3e] cargo registry, needed by cargo test ...
-curl -sS -4 -x "http://%DBGPROXY%" -o nul -w "  crates.io via proxy http=%{http_code}" --connect-timeout 8 --max-time 20 "https://index.crates.io/config.json"
+echo [debug 3e] cargo registry - needed by cargo test ...
+if not defined DBGPROXY goto :dbg_3e_direct
+curl -sS -4 -x "http://%DBGPROXY%" -o nul -w "  crates.io proxy    http=%%{http_code}" --connect-timeout 8 --max-time 20 "https://index.crates.io/config.json"
+goto :dbg_3e_done
+:dbg_3e_direct
+echo   (no proxy captured)
+:dbg_3e_done
+curl -sS -4 --noproxy "*" -o nul -w "  crates.io direct   http=%%{http_code}" --connect-timeout 8 --max-time 20 "https://index.crates.io/config.json"
+curl -sS -4 -x "http://%DBGPROXY%" -o nul -w "  rsproxy.cn index   http=%%{http_code}" --connect-timeout 8 --max-time 20 "https://rsproxy.cn/index/config.json"
+echo.
+echo [debug 3f] cargo config currently in use ...
+if exist "%USERPROFILE%\.cargo\config.toml" goto :dbg_cfg
+echo   none at %USERPROFILE%\.cargo\config.toml
+goto :dbg_cfg_done
+:dbg_cfg
+type "%USERPROFILE%\.cargo\config.toml"
+:dbg_cfg_done
 echo.
 echo [debug 4] Visual Studio C++ toolset (vswhere - lists EVERY edition, 2017 to 2026) ...
 set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"

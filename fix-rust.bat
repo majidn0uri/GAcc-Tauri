@@ -64,15 +64,15 @@ echo       ok
 rem ---------- 2) system proxy ----------
 echo.
 echo [2/5] detecting the Windows system proxy ...
-set "PSX=%TEMP%\gacc-ps-%RANDOM%%RANDOM%.txt"
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$p=Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings' -ErrorAction SilentlyContinue; if($p.ProxyEnable -eq 1 -and $p.ProxyServer){ if($p.ProxyServer -match 'https=([^;]+)'){$matches[1]} else {$p.ProxyServer} }" >"%PSX%" 2>nul
 set "SYS_PROXY="
-if exist "%PSX%" set /p SYS_PROXY=<"%PSX%"
-if exist "%PSX%" del /f /q "%PSX%" >nul 2>&1
-netsh winhttp show proxy >>"%LOG%" 2>&1
+set "PROXYEN="
+for /f "tokens=3" %%a in ('reg query "HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings" /v ProxyEnable 2^>nul ^| find /i "ProxyEnable"') do set "PROXYEN=%%a"
+for /f "tokens=3" %%a in ('reg query "HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings" /v ProxyServer 2^>nul ^| find /i "ProxyServer"') do set "SYS_PROXY=%%a"
+if defined SYS_PROXY for /f "tokens=2 delims==" %%b in ("%SYS_PROXY%") do set "SYS_PROXY=%%b"
+if not "%PROXYEN%"=="0x1" set "SYS_PROXY="
 if not defined SYS_PROXY goto :noproxy
 echo       proxy found: %SYS_PROXY%
-echo       (this is why the browser works and curl times out)
+echo       (this is why the browser works while curl times out)
 >>"%LOG%" echo [auto] system proxy: %SYS_PROXY%
 goto :probe
 

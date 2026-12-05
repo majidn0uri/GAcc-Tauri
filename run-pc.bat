@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================================
-rem  GAcc 2 | run-pc.bat   v2026-12-04.10
+rem  GAcc 2 | run-pc.bat   v2026-12-04.12
 rem  Builds and runs the WINDOWS app (Tauri 2 + Rust core).
 rem  Missing prerequisites are installed AUTOMATICALLY with winget:
 rem    Node.js LTS, Rustup (cargo), VS 2026/2022 C++ toolset, WebView2 Runtime
@@ -16,7 +16,7 @@ rem
 rem  every step is also written to run-pc.log next to this file,
 rem  so even a window that flashes shut leaves evidence behind.
 rem ============================================================================
-set "BATVER=2026-12-04.10"
+set "BATVER=2026-12-04.12"
 set "LOG=%~dp0run-pc.log"
 set "HERE=%~dp0"
 set "ARGS=%*"
@@ -114,8 +114,17 @@ goto :after_install
 rem ---------- 4) Rust core self-test ----------
 echo [4/6] Rust core: cargo test ...
 >>"%LOG%" echo [4/6] cargo test start
+rem cargo does not read the Windows proxy. Prove it can reach crates.io first,
+rem otherwise every crate download ends in [35] SSL connect error.
+if not exist "%ROOT%\cargo-net.bat" goto :cargo_test
+if defined NOINSTALL goto :cargo_test
+if defined CHECK goto :cargo_test
+rem cargo-net is idempotent: it only writes what is actually needed
+call "%ROOT%\cargo-net.bat" /auto
+>>"%LOG%" echo [auto] cargo-net.bat exit %ERRORLEVEL%
+:cargo_test
 pushd "%ROOT%\src-tauri"
-cargo test --quiet
+call cargo test --quiet
 set "TESTFAIL=%errorlevel%"
 popd
 if not "%TESTFAIL%"=="0" goto :e_fail
@@ -212,6 +221,12 @@ goto :stop
 :e_fail
 echo.
 echo [X] A step failed. The messages above say why.
+if exist "%HERE%cargo-net.log" goto :e_fail_cargo
+goto :e_fail_common
+:e_fail_cargo
+echo.
+echo     cargo network log: %HERE%cargo-net.log
+:e_fail_common
 echo     Usual causes:
 echo       - winget could not install a prerequisite (needs internet / UAC)
 echo       - no internet for crates.io / npm
