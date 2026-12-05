@@ -346,7 +346,7 @@ export function LoginPage() {
                 { n: "۲", l: "واحد" },
                 { n: "۹", l: "پالت رنگی" }
               ].map((s) => (
-                <li key={s.l} className="rounded-2xl bg-white/8 px-2 py-3 backdrop-blur-sm">
+                <li key={s.l} className="rounded-2xl bg-white/10 px-2 py-3 backdrop-blur-sm">
                   <span className="block text-2xl font-bold text-lime">{s.n}</span>
                   <span className="mt-0.5 block text-2xs text-lime-soft/75">{s.l}</span>
                 </li>

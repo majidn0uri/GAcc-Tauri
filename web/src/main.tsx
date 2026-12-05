@@ -5,6 +5,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { router } from "@/app/router";
 import { useSession } from "@/stores/session-store";
+import { useUI } from "@/stores/ui-store";
+import { DEFAULT_THEME, isKnownTheme } from "@/hooks/use-theme";
 import { isTauri } from "@/lib/tauri";
 import "@/index.css";
 
@@ -16,6 +18,31 @@ const queryClient = new QueryClient({
 
 // بازیابی نشست پیش از رندر تا مسیر /login بی‌جهت فلش نزند
 useSession.getState().hydrate();
+
+/**
+ * رنگ‌ها از data-theme روی <html> می‌آیند و بدون این خط، هیچ تمی اعمال
+ * نمی‌شود: کلید انتخابگرها html[data-theme="X"] است. این کار باید پیش از
+ * اولین رندر انجام شود تا صفحه یک لحظه با پالت پیش‌فرض کشیده نشود.
+ * نام معتبر نبودن (مثلاً مقدار قدیمی localStorage) → olive، همان
+ * ColorThemes.DefaultKey نسخهٔ اصلی.
+ */
+function applyInitialTheme() {
+  const stored = useUI.getState().theme;
+  const theme = isKnownTheme(stored) ? stored : DEFAULT_THEME;
+  document.documentElement.dataset.theme = theme;
+  const dark = theme === "spectra" || theme === "onedark";
+  document.documentElement.style.colorScheme = dark ? "dark" : "light";
+}
+applyInitialTheme();
+
+// اگر تم از جای دیگری عوض شود (انتخاب‌گر، تنظیمات)، همان لحظه اعمال می‌شود.
+useUI.subscribe((state, prev) => {
+  if (state.theme === prev.theme) return;
+  const theme = isKnownTheme(state.theme) ? state.theme : DEFAULT_THEME;
+  document.documentElement.dataset.theme = theme;
+  const dark = theme === "spectra" || theme === "onedark";
+  document.documentElement.style.colorScheme = dark ? "dark" : "light";
+});
 
 const root = ReactDOM.createRoot(document.getElementById("root")!);
 

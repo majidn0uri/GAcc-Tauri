@@ -19,6 +19,11 @@ jobs:
         run: |
           python3 tools/gen-theme-css.py --verify-colors
           python3 tools/gen-theme-css.py --check
+      - name: رنگ‌های محاسبه‌شده در مرورگر باید با اصل یکی باشند
+        run: |
+          npm i -D playwright --no-save
+          npx playwright install --with-deps chromium
+          node tools/check-theme-colors.mjs
 
   web:
     name: وب — lint · typecheck · build
