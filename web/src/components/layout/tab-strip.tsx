@@ -18,6 +18,17 @@ export type ShellTab = { code: string; label: string };
  */
 const TAB_CHROME = 66;
 
+/**
+ * `_dragging` — یک پرچم برای هر میزبان، همان‌طور که `FormTabsHost` دارد.
+ * هم ریل و هم Escape/غیرفعال‌شدن پنجره به آن نیاز دارند و جدا نگه‌داشتنش در
+ * یک ref محلی باعث می‌شد Escape نتواند درگ را لغو کند.
+ */
+const dragState = { active: false };
+const endDrag = () => {
+  dragState.active = false;
+};
+const dragging = () => dragState.active;
+
 /** مسیر آیکن — عیناً `Path Data` در `FormPageTabButton.xaml` (Canvas 14×14). */
 function TabGlyph({ opacity }: { opacity: number }) {
   return (
@@ -141,6 +152,8 @@ function ScrollRail({
   const thumb = rail.width(frame.viewportWidth, frame.extent, track);
   const left = rail.left(frame.offset, frame.maximumOffset, track, thumb);
   const dragRef = useRef<{ x: number; offset: number; maximum: number; free: number } | null>(null);
+
+
   const trackRef = useRef<HTMLDivElement>(null);
 
   const arrow = (dir: "next" | "prev") => (
@@ -205,6 +218,7 @@ function ScrollRail({
             if (!over) return;
             e.stopPropagation();
             const rect = trackRef.current!.getBoundingClientRect();
+            dragState.active = true;
             dragRef.current = {
               x: e.clientX - rect.left,
               offset: frame.offset,
@@ -215,12 +229,23 @@ function ScrollRail({
           }}
           onPointerMove={(e) => {
             const d = dragRef.current;
-            if (!d) return;
+            if (!d || !dragState.active) return;
             const rect = trackRef.current!.getBoundingClientRect();
             onDrag(rail.dragTarget(d.offset, e.clientX - rect.left - d.x, d.maximum, d.free));
           }}
-          onPointerUp={() => (dragRef.current = null)}
-          onPointerCancel={() => (dragRef.current = null)}
+          onPointerUp={() => {
+            dragRef.current = null;
+            endDrag();
+          }}
+          // WM_CANCELMODE / LostMouseCapture: هر گم‌شدن گرفتن یعنی پایان درگ
+          onPointerCancel={() => {
+            dragRef.current = null;
+            endDrag();
+          }}
+          onLostPointerCapture={() => {
+            dragRef.current = null;
+            endDrag();
+          }}
           role="scrollbar"
           aria-controls="form-tab-strip"
           aria-valuenow={Math.round(frame.offset)}
@@ -343,9 +368,46 @@ export function TabStrip({ tabs, activeCode, section, onSelect, onClose, onHeigh
     return () => ro.disconnect();
   }, [reflow]);
 
+  // ── `OnDpiChanged` — XAML: بازسازی عرض همهٔ تب‌ها، چون MeasuredWidth با
+  //    PixelsPerDip سنجیده می‌شود. در وب همین اتفاق با تغییر devicePixelRatio
+  //    می‌افتد (پنجره به مانیتور دیگری می‌رود). ResizeObserver عرض CSS را
+  //    می‌بیند ولی تغییر DPR می‌تواند بدون تغییر عرض رخ دهد.
+  useEffect(() => {
+    const mq = window.matchMedia(
+      `(resolution: ${window.devicePixelRatio}dppx)`
+    );
+    const onChange = () => reflow();
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, [reflow]);
+
   useEffect(() => {
     onHeight?.(M.headerHeight);
   }, [onHeight]);
+
+  // ── `Window_Deactivated` + `WM_CANCELMODE`
+  //    XAML: EndDrag(); StopAnimation()
+  //    در وب: تب مخفی/غیرفعال می‌شود یا پنجره فوکوس را از دست می‌دهد.
+  //    بدون این، یک درگ نیمه‌کاره یا انیمیشن نیمه‌کاره بعد از برگشت ادامه
+  //    می‌یافت و نوار در حالت عجیبی می‌ماند.
+  useEffect(() => {
+    const stop = () => {
+      endDrag();
+      if (animRef.current) {
+        cancelAnimationFrame(animRef.current);
+        animRef.current = null;
+      }
+    };
+    const onVis = () => {
+      if (document.visibilityState === "hidden") stop();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("blur", stop);
+    return () => {
+      document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("blur", stop);
+    };
+  }, [endDrag]);
 
   // ── اسکرول انیمیشنی ۱۵۰ms با ease-out مکعبی
   const animateTo = useCallback(
@@ -376,11 +438,13 @@ export function TabStrip({ tabs, activeCode, section, onSelect, onClose, onHeigh
 
   const step = useCallback(
     (forward: boolean) => {
+      // FormTabsHost.Step: عرض تب **فعال**؛ اگر نبود، اولین تب.
+      // StepTarget خودش TabGap و گرد کردن را دارد.
       const f = viewport.Frame;
       if (f.maximumOffset <= 1) return;
-      const active = f.tabs.find((t) => t.active);
-      const width = (active?.width ?? f.tabs[0]?.width ?? 120) + M.tabGap;
-      animateTo(rail.stepTarget(f.offset, width - M.tabGap, forward, f.maximumOffset));
+      const active = f.tabs.find((t) => t.active) ?? f.tabs[0];
+      if (!active) return;
+      animateTo(rail.stepTarget(f.offset, active.width, forward, f.maximumOffset));
     },
     [viewport, animateTo]
   );
@@ -392,6 +456,19 @@ export function TabStrip({ tabs, activeCode, section, onSelect, onClose, onHeigh
     const onWheel = (e: WheelEvent) => {
       const f = viewport.Frame; // زنده، نه state رندر
       if (f.maximumOffset <= 1) return;
+
+      // ── چرخ افقی — معادل WM_MOUSEHWHEEL در FormTabsHost.WindowMessage
+      //    XAML: ScrollImmediately(offset - delta/120 * 48)
+      //    مرورگر این را به‌صورت deltaX می‌دهد (ترک‌پد و ماوس شیب‌دار).
+      //    علامت معکوس است چون deltaX مثبت یعنی «به راست»، و در این دستگاه
+      //    «راست» یعنی آفست کمتر.
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+        viewport.scrollTo(f.offset - (e.deltaX / 120) * 48);
+        setFrame({ ...viewport.Frame });
+        e.preventDefault();
+        return;
+      }
+
       if (e.shiftKey) {
         // Shift+wheel → اسکرول افقی فوری: delta/120 × 48
         viewport.scrollTo(f.offset + (e.deltaY / 120) * 48);
@@ -407,6 +484,12 @@ export function TabStrip({ tabs, activeCode, section, onSelect, onClose, onHeigh
 
   // ── کلید چپ/راست روی سرصفحه
   const onKeyDown = (e: React.KeyboardEvent) => {
+    // Host_PreviewKeyDown: Escape && _dragging → EndDrag(); e.Handled = true
+    if (e.key === "Escape" && dragging()) {
+      endDrag();
+      e.preventDefault();
+      return;
+    }
     if (e.key === "ArrowLeft") {
       e.preventDefault();
       step(true);

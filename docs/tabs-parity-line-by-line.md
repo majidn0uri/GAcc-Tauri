@@ -250,14 +250,20 @@
 8. ستون ۵px بین متن و دکمهٔ بستن برگشت (Grid 13/5/★/5/15)
 9. `HeaderInput` لایهٔ شفاف ۴۸.۵px با `pointerEvents: none` اضافه شد
 
-**باقی‌مانده و پذیرفته‌شده (۲ مورد):**
-1. `CardPresenter.Height` — در .NET صریح `ActualHeight − CardTop`؛ من `flex-1`.
-   نتیجهٔ چیدمان یکسان است ولی اگر ارتفاع میزبان از بیرون قید شود، .NET
-   کارت را دقیقاً به همان اندازه می‌برد.
-2. `aria` به‌جای `AutomationProperties` — نگاشت استاندارد وب است.
+**اصلاح‌شده در دور سوم — معادل‌های وب برای مفاهیم بومی (۵ مورد):**
+10. `WM_MOUSEHWHEEL` → `deltaX` روی رویداد wheel، با همان ضریب `delta/120 × 48`
+11. `WM_CANCELMODE` + `LostMouseCapture` → `pointercancel` + `lostpointercapture`
+12. `Window.Deactivated` → `visibilitychange` + `window.blur` (EndDrag + StopAnimation)
+13. `Host_PreviewKeyDown` Escape → لغو درگ
+14. `OnDpiChanged` → `matchMedia('(resolution: N dppx)')` و اندازه‌گیری دوباره
+15. `CardPresenter.Height = ActualHeight − CardTop` → ارتفاع صریح از ResizeObserver
 
-**غایب و بومی (۶ مورد):** هوک‌های ویندوز (`WM_MOUSEHWHEEL`, `WM_CANCELMODE`,
-`Window.Deactivated`, `HwndSource`)، `OnDpiChanged`، و `Manipulation*` لمسی WPF.
+**باقی‌مانده و پذیرفته‌شده (۱ مورد):**
+1. `aria` به‌جای `AutomationProperties` — نگاشت استاندارد وب است.
+
+**غایب و بومی (۲ مورد):** `HwndSource.AddHook` (زیرساخت پیام ویندوز) و
+`ManipulationStarting/Delta` لمسی WPF — که در وب خودِ مرورگر pointer event
+می‌دهد و `touch-action: none` روی thumb کافی است.
 
 ---
 
@@ -270,3 +276,19 @@
 - فرمول `FormTabNeckBounds.Between` را با یک بردار عددی چک می‌کند.
 - **۶۱ بردار** برای پنج تابع `FormTabRail` با پیاده‌سازی عددی C# مقایسه می‌شود.
 - خروجی: `[tabs] OK — every constant and rail function matches .NET`
+
+
+---
+
+## ۱۴. تأیید رفتاری معادل‌های بومی
+
+اندازه‌گیری‌شده در Chromium، پنجرهٔ ۶۲۰×۷۶۰ با ۴ تب باز:
+
+```
+start            54
+deltaX +120      48      ← چرخ افقی، آفست کاهش یافت (سمت درست)
+card height      zoneH 624 − cardH 579 = 46  ≈ CardTop 45.5
+Escape→drag      48 → 48  (لغو شد، درگ ادامه نیافت)
+visibilitychange  بی‌خطا
+page errors      []
+```
