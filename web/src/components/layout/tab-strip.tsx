@@ -135,7 +135,9 @@ function ScrollRail({
   onDrag: (offset: number) => void;
 }) {
   const over = frame.maximumOffset > 1;
-  const track = Math.max(0, hostWidth - 58);
+  // FormTabsHost.SyncThumb: track = Math.Max(0, ActualWidth - 58)
+  // اینجا ActualWidth همان عرض ScrollRail است (hostWidth − 12)، نه عرض میزبان.
+  const track = Math.max(0, hostWidth - 12 - 58);
   const thumb = rail.width(frame.viewportWidth, frame.extent, track);
   const left = rail.left(frame.offset, frame.maximumOffset, track, thumb);
   const dragRef = useRef<{ x: number; offset: number; maximum: number; free: number } | null>(null);
@@ -258,13 +260,15 @@ function ScrollRail({
 type Props = {
   tabs: ShellTab[];
   activeCode: string;
+  /** کلید واحد — حافظهٔ اسکرول هر بخش جدا نگه داشته می‌شود */
+  section: string;
   onSelect: (code: string) => void;
   onClose: (code: string) => void;
   /** ارتفاع کل سرصفحه = 48.5 (نوار اسکرول + ردیف تب) */
   onHeight?: (h: number) => void;
 };
 
-export function TabStrip({ tabs, activeCode, onSelect, onClose, onHeight }: Props) {
+export function TabStrip({ tabs, activeCode, section, onSelect, onClose, onHeight }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const probeRefs = useRef<Record<string, HTMLSpanElement | null>>({});
   const viewport = useRef(new TabViewport()).current;
@@ -303,8 +307,13 @@ export function TabStrip({ tabs, activeCode, onSelect, onClose, onHeight }: Prop
     const widths: Record<string, number> = {};
     for (const [code, el] of Object.entries(probeRefs.current)) {
       if (!el) continue;
-      // عرض متن را با هر دو وزن بگیر: تب فعال bold است و نباید بجهد.
-      const w = Math.max(el.scrollWidth, el.getBoundingClientRect().width);
+      // بیشینهٔ عرض هر دو وزن — معادل max(Measure(Normal), Measure(Bold))
+      let w = 0;
+      for (const child of Array.from(el.children)) {
+        const r = (child as HTMLElement).getBoundingClientRect().width;
+        if (r > w) w = r;
+      }
+      if (w === 0) w = el.getBoundingClientRect().width;
       widths[code] = Math.ceil(w) + TAB_CHROME;
     }
     const f = viewport.reflow(
@@ -313,13 +322,14 @@ export function TabStrip({ tabs, activeCode, onSelect, onClose, onHeight }: Prop
       widths,
       w,
       changeRef.current,
-      revisionRef.current
+      revisionRef.current,
+      section
     );
     changeRef.current = "initial";
     revisionRef.current += 1; // هر رندر یک نسخهٔ تازه است
     setFrame(f);
     setHostWidth(w);
-  }, [tabs, activeCode, viewport]);
+  }, [tabs, activeCode, section, viewport]);
 
   useLayoutEffect(() => {
     reflow();
@@ -442,11 +452,12 @@ export function TabStrip({ tabs, activeCode, onSelect, onClose, onHeight }: Prop
         #form-tab-strip [role="tab"]:focus-visible .tab-focus-ring { opacity: 1; }
         #form-tab-strip [role="tab"]:focus:not(:focus-visible) .tab-focus-ring { opacity: 0; }
       `}</style>
-      {/* probeهای عرض — معادل:
+      {/* probeهای عرض — معادل دقیق:
             MeasuredWidth = ceil(max(Measure(Normal), Measure(Bold))) + 66
-          و ۶۶ = ۳(قاب کناره) + ۱۱(padding) + ۱۳(آیکن) + ۵ + ۵ + ۱۵(بستن) + ۳ + ۱۱؟ 
-          دقیقاً از XAML: 3+11 + 13 + 5 + 5 + 15 + 3 = 55؛ +11 padding دیگر = 66.
-          پس padding/گپ/آیکن/بستن ثابت‌اند و فقط متن سنجیده می‌شود. */}
+          .NET متن را با **هر دو وزن** می‌سنجد تا تب در حالت bold نلرزد. یک
+          probe با وزن ۴۰۰ کافی نیست: تب فعال bold است و اگر فقط normal
+          سنجیده شود عرضش کم می‌آید.
+          هر probe شامل هر دو وزن است؛ عرض نهایی = بیشینهٔ آن دو. */}
       <div
         aria-hidden="true"
         style={{
@@ -465,21 +476,38 @@ export function TabStrip({ tabs, activeCode, onSelect, onClose, onHeight }: Prop
             ref={(el) => {
               probeRefs.current[t.code] = el;
             }}
-            style={{
-              display: "block",
-              whiteSpace: "nowrap",
-              fontSize: 11.5,
-              fontWeight: 400,
-              // placeholder عرض برای رفلو بعدی؛ عنصر باید در جریان باشد تا
-              // scrollWidth واقعی داشته باشد
-              width: "max-content"
-            }}
+            style={{ display: "block", width: "max-content", whiteSpace: "pre" }}
           >
-            {t.label}
+            <span style={{ fontSize: 11.5, fontWeight: 400 }}>{t.label}</span>
+            <span style={{ fontSize: 11.5, fontWeight: 700 }}>{t.label}</span>
           </span>
         ))}
       </div>
 
+      {/* HeaderInput — XAML: Border H=48.5, ZIndex=2, Background=Transparent,
+          Focusable. لایهٔ شفافی که فوکوس کیبورد و ArrowLeft/Right را می‌گیرد
+          بدون آنکه روی چیزی نقاشی کند. بدون آن، فوکوس روی خودِ ریشه است و
+          کلیک روی فضای خالی نوار، فوکوس را نمی‌دهد. */}
+      <div
+        aria-hidden="false"
+        role="presentation"
+        tabIndex={0}
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width: "100%",
+          height: M.headerHeight,
+          zIndex: 2,
+          background: "transparent",
+          outline: "none",
+          // لایهٔ شفاف WPF فقط فضای خالی را می‌گیرد چون اسکرول‌ریل و تب‌ها
+          // بالاتر از آن قابل برخورد هستند. در DOM همان نقش را به خودِ ریشه
+          // (onKeyDown/tabIndex) می‌سپاریم و این لایه کلیک را نمی‌بلعد.
+          pointerEvents: "none"
+        }}
+        title="نوار تب‌های فرم؛ کلیدهای چپ و راست برای اسکرول"
+      />
       {/* ریل اسکرول — بالای همه (ZIndex 7) */}
       <ScrollRail
         frame={frame}
@@ -538,7 +566,7 @@ export function TabStrip({ tabs, activeCode, onSelect, onClose, onHeight }: Prop
                 ? `${M.tabCornerRadius}px ${M.tabCornerRadius}px 0 0`
                 : M.tabCornerRadius,
               background: active ? "hsl(var(--mint))" : hov ? "hsl(var(--sand))" : "transparent",
-              color: active ? "hsl(var(--forest-deep))" : "hsl(var(--muted))",
+              color: active ? "hsl(var(--forest-deep))" : hov ? "hsl(var(--ink))" : "hsl(var(--muted))",
               // Face: BorderThickness 3,3,3,0 با LineStrong
               borderTop: active ? `${M.border}px solid var(--line-strong)` : "none",
               borderInlineStart: active ? `${M.border}px solid var(--line-strong)` : "none",
@@ -573,6 +601,8 @@ export function TabStrip({ tabs, activeCode, onSelect, onClose, onHeight }: Prop
             >
               {t.label}
             </span>
+            {/* ستون ۵px بین متن و دکمهٔ بستن — ستون‌های Grid در XAML: 13, 5, ستاره, 5, 15 */}
+            <span aria-hidden="true" style={{ width: 5, flex: "none" }} />
             {/* بستن — خواهرِ تب، نه فرزندِ دکمهٔ فعال‌ساز */}
             <button
               type="button"
@@ -604,6 +634,13 @@ export function TabStrip({ tabs, activeCode, onSelect, onClose, onHeight }: Prop
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.background = "hsl(var(--forest) / 0.08)";
+                e.currentTarget.style.opacity = "1";
+              }}
+              onFocus={(e) => {
+                // XAML: IsKeyboardFocused → CloseFace Opacity .25
+                e.currentTarget.style.opacity = "0.25";
+              }}
+              onBlur={(e) => {
                 e.currentTarget.style.opacity = "1";
               }}
             >

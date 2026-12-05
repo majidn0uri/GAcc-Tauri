@@ -125,14 +125,14 @@ export const rail = {
     return Math.max(0, maximum) * (1 - clamp(x / track, 0, 1));
   },
   dragTarget(offset: number, dx: number, maximum: number, free: number): number {
-    if (free <= 0) return offset;
-    // درگ به راست = عقب‌رفتن (offset کمتر)
-    return clamp(offset - (dx / free) * maximum, 0, maximum);
+    // XAML: free <= 0 || maximum <= 1 ? 0 : Clamp(...)  — صفر، نه آفست فعلی
+    if (free <= 0 || maximum <= 1) return 0;
+    return clamp(offset - (dx * maximum) / free, 0, maximum);
   },
   stepTarget(offset: number, width: number, forward: boolean, maximum: number): number {
-    const step = width + M.tabGap;
-    // «جلو» در دستگاه LTR یعنی محتوا به چپ می‌رود → آفست زیاد می‌شود
-    return clamp(offset + (forward ? step : -step), 0, maximum);
+    // XAML تب را گرد می‌کند: Math.Round(tabWidth, MidpointRounding.AwayFromZero)
+    const step = Math.round(width) + M.tabGap;
+    return clamp(offset + (forward ? step : -step), 0, Math.max(0, maximum));
   }
 };
 
@@ -147,7 +147,14 @@ type Memory = { offset: number; maximum: number; visited: boolean };
  * معادل `_memory` + `_sections` + `_anchorLatched` + `_pendingUserSelection`.
  */
 export class TabViewport {
+  /**
+   * حافظه **per-section** — `Dictionary<string, Memory> _sections` در XAML.
+   * با تغییر واحد، آفست واحد قبلی نباید روی واحد جدید اعمال شود؛ هر بخش
+   * موقعیت اسکرول خودش را دارد و وقتی برمی‌گردید همان‌جا هستید.
+   */
+  private sections = new Map<string, Memory>();
   private memory: Memory = { offset: 0, maximum: 0, visited: false };
+  private section: string | null = null;
   private pendingSelection: string | null = null;
   private appliedRevision = -1;
   private active: string | null = null;
@@ -160,6 +167,7 @@ export class TabViewport {
     hostWidth: number;
     change: Change;
     revision: number;
+    section: string;
   } | null = null;
 
   get Frame(): Frame {
@@ -189,7 +197,16 @@ export class TabViewport {
   refresh(): Frame {
     const l = this.last;
     if (!l) return this.frame;
-    return this.reflow(l.tabs, l.activeCode, l.widths, l.hostWidth, l.change, l.revision, true);
+    return this.reflow(
+      l.tabs,
+      l.activeCode,
+      l.widths,
+      l.hostWidth,
+      l.change,
+      l.revision,
+      l.section,
+      true
+    );
   }
 
   /**
@@ -203,12 +220,30 @@ export class TabViewport {
     hostWidth: number,
     change: Change,
     revision: number,
+    section: string,
     fromRefresh = false
   ): Frame {
     const viewport = Math.max(0, hostWidth - 2 * M.viewportInset);
     if (viewport <= 0) return this.frame;
 
-    this.last = { tabs, activeCode, widths, hostWidth, change, revision };
+    this.last = { tabs, activeCode, widths, hostWidth, change, revision, section };
+
+    // تغییر واحد: حافظهٔ بخش قبلی نگه داشته می‌شود، حالت‌های گذرا پاک می‌شوند
+    const switched = this.section !== section;
+    if (switched) {
+      this.sections.set(this.section ?? "", this.memory);
+      let next = this.sections.get(section);
+      if (!next) {
+        next = { offset: 0, maximum: 0, visited: false };
+        this.sections.set(section, next);
+      }
+      this.memory = next;
+      this.section = section;
+      this.active = null;
+      this.anchorLatched = false;
+      this.pendingSelection = null;
+    }
+
     const memory = this.memory;
     // refresh() بازپخش یک رندر است، نه یک رویداد تازه.
     const changed = !fromRefresh && revision !== this.appliedRevision;
@@ -232,7 +267,7 @@ export class TabViewport {
     memory.offset = clamp(memory.offset, 0, maximum);
 
     // بستن تب: نسبت آفست حفظ می‌شود (یک‌بار در هر تغییر)
-    if (changed && change === "closed" && oldMaximum > 1 && maximum > 1) {
+    if (changed && !switched && change === "closed" && oldMaximum > 1 && maximum > 1) {
       const fraction = clamp(oldOffset / oldMaximum, 0, 1);
       if (Math.abs(memory.offset / maximum - fraction) > 0.02) memory.offset = maximum * fraction;
     }

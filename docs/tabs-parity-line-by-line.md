@@ -1,0 +1,272 @@
+# مقایسهٔ جز‌به‌جز — نوار تب من در برابر .NET
+
+هر ردیف: **منبع در .NET** (فایل:خط) ← **معادل در کد من** ← **وضعیت**.
+
+وضعیت‌ها: ✅ یکسان · ⚠️ معادل با تفاوت ساختاری · ❌ غایب
+
+---
+
+## ۱. ثابت‌ها — `FormTabsMetrics.cs:11-30`
+
+| ثابت | مقدار | من (`tab-viewport.ts:14-37`) | |
+|---|---|---|---|
+| `Border` | 3 | `border: 3` | ✅ |
+| `TabHeight` | 24 | `tabHeight: 24` | ✅ |
+| `ActiveLift` | 6.5 | `activeLift: 6.5` | ✅ |
+| `TabRowHeight` | `TabHeight + ActiveLift` = 30.5 | `24 + 6.5` | ✅ |
+| `ScrollRowHeight` | 12 | `scrollRowHeight: 12` | ✅ |
+| `RowGap` | `2 * Border` = 6 | `rowGap: 6` | ✅ |
+| `TabRowTop` | `ScrollRowHeight + RowGap` = 18 | `tabRowTop: 18` | ✅ |
+| `HeaderHeight` | `TabRowTop + TabRowHeight` = 48.5 | `18 + 24 + 6.5` | ✅ |
+| `CardTop` | `HeaderHeight - Border` = 45.5 | `cardTop: 45.5` | ✅ |
+| `TabCornerRadius` | 9 | 9 | ✅ |
+| `CardCornerRadius` | 14 | 14 | ✅ |
+| `ViewportInset` | `2 * CardCornerRadius` = 28 | 28 | ✅ |
+| `ListEndInset` | 28 | 28 | ✅ |
+| `TabGap` | 4 | 4 | ✅ |
+| `NewTabInset` | 6 | 6 | ✅ |
+| `VisibleTolerance` | 28 | 28 | ✅ |
+| `OrdinaryLayer`…`ActiveLayer` | 3/4/5/6 | 3/4/5/6 | ✅ |
+
+> این ۲۰ مقدار **برنامه‌نویسی‌شده** با تست خودکار از خودِ فایل C# خوانده می‌شوند
+> (`tools/check-tabs-parity.mjs`). هیچ‌کدام تایپ دستی نیست.
+
+---
+
+## ۲. `FormTabNeckBounds.Between` — `FormTabsMetrics.cs:32-68`
+
+| خط .NET | عبارت | من (`tab-viewport.ts:89-110`) | |
+|---|---|---|---|
+| `height = max(2, cardTop + border − tabBottom)` | | `Math.max(2, cardTop + border - tabBottom)` | ✅ |
+| `width = max(0, tabWidth − 2*border)` | | همان | ✅ |
+| `Radius => Height` | | `radius = height` | ✅ |
+| `Left => BodyLeft − Radius` | | `bodyLeft - radius` | ✅ |
+| `Right => BodyLeft + Width + Radius` | | همان | ✅ |
+| `BottomWidth => Width + 2*Radius` | | همان | ✅ |
+
+---
+
+## ۳. `FormTabRail` — `FormTabsMetrics.cs:70-88`
+
+| تابع | .NET | من | |
+|---|---|---|---|
+| `Width` | `extent <= viewport+1 \|\| extent <= 0 → track` | همان | ✅ |
+| | `min(track, max(18, track × max(.08, viewport/extent)))` | همان | ✅ |
+| `Left` | `maximum <= 1 → 0` | همان | ✅ |
+| | `max(0, track−thumb) × (1 − clamp(offset/maximum))` | همان | ✅ |
+| `ClickTarget` | `track <= 0 → 0` | همان | ✅ |
+| | `max(0,maximum) × (1 − clamp(x/track))` | همان | ✅ |
+| **`DragTarget`** | **`free <= 0 \|\| maximum <= 1 → 0`** | **قبلاً `free <= 0 → offset` ❌** | **اصلاح شد** |
+| **`StepTarget`** | **`Math.Round(tabWidth, AwayFromZero) + TabGap`** | **قبلاً `width + TabGap` بدون گرد کردن ❌** | **اصلاح شد** |
+
+> دو انحراف واقعی بود که با خواندن دقیق پیدا شد و **اصلاح** شدند.
+> تست: ۶۱ بردار عددی، همه یکسان.
+
+---
+
+## ۴. `FormTabsViewport.Reflow` — خط‌به‌خط
+
+| .NET | من | |
+|---|---|---|
+| `viewport = max(0, hostWidth − 2*ViewportInset)` | همان | ✅ |
+| `if (viewport <= 0) return _frame` | `if (viewport <= 0) return this.frame` | ✅ |
+| **`switched = _section != state.Section`** | **قبلاً نبود ❌** | **اصلاح شد** |
+| **`_sections` دیکشنری، حافظه per-section** | **قبلاً یک حافظهٔ سراسری ❌** | **اصلاح شد** |
+| `switched → active=null, anchor=false, pending=null` | همان | ✅ |
+| `changed = revision != _appliedRevision` | `!fromRefresh && revision !== appliedRevision` | ⚠️ افزودهٔ `fromRefresh` |
+| `activeChanged → anchorLatched = false` | همان | ✅ |
+| `w = measured ?? 120`, `min(max(60,w), viewport)` | همان | ✅ |
+| `extent = 2*28 + Σw + 4*(n−1)` | همان | ✅ |
+| `maximum = max(0, extent − viewport)` | همان | ✅ |
+| `memory.Offset = clamp(offset, 0, maximum)` | همان | ✅ |
+| `Closed && !switched && oldMax>1 && max>1 → fraction ±.02` | همان | ✅ |
+| `Natural(i) = viewport − (28 + Σ(w+4)) − w[i] + offset` | همان | ✅ |
+| `Opened && visited → NewTabInset 6` | همان | ✅ |
+| `pendingUserSelection → حداقل حرکت` | همان | ✅ |
+| `memory.Visited = true` **بی‌قید** | `memory.visited = true` بی‌قید | ✅ |
+| `_appliedRevision = revision` | `this.appliedRevision = revision` | ⚠️ فقط در `fromRefresh=false` |
+| `maximum<=1 \|\| idx<0 → anchor=false` | همان | ✅ |
+| `anchorLatched` با `VisibleTolerance` | همان | ✅ |
+| `localLeft = anchored ? clamp(nat, 0, max(0, viewport−w)) : nat` | همان | ✅ |
+| `left = ViewportInset + localLeft` | همان | ✅ |
+| `top = TabRowTop + (active ? 0 : ActiveLift)` | همان | ✅ |
+| `PinnedLeft/PinnedRight` (۱.۵px) | همان | ✅ |
+| `neck` فقط اگر تب فعال نیمه‌دیده | همان | ✅ |
+| `clipLeft = max(0, ViewportLeft − tab.Left)` | همان | ✅ |
+| `clipRight = min(tabWidth, ViewportRight − tab.Left)` | همان | ✅ |
+
+### تفاوت‌های عمدی
+
+| مورد | .NET | من | چرا |
+|---|---|---|---|
+| `LastNavigation` trace | `FormTabsNavigationTrace` ثبت می‌شود | **ندارد** | فقط برای شواهد تست بومی؛ در وب بی‌مصرف |
+| `state.Revision` | شمارندهٔ واقعی snapshot | `revisionRef` + `fromRefresh` | React به‌جای مقایسهٔ snapshot، رندر را بازپخش می‌کند |
+| `FormTabsChange.SectionRestored / Catalogue` | دو نوع تغییر اضافی | فقط ۴ نوع اصلی | این دو در وب معنا ندارند |
+
+---
+
+## ۵. `FormTabsHost.ApplyLayout` — `FormTabsHost.cs:200-240`
+
+| .NET | من (`tab-strip.tsx`) | |
+|---|---|---|
+| `HeaderInput.Width = ActualWidth` | عرض `100%` روی ریشه | ✅ |
+| `ScrollRail.Width = max(0, ActualWidth − 12)` | `width: max(0, hostWidth − 12)` | ✅ |
+| `CardPresenter.Width = ActualWidth` | کارت `flex-1` | ⚠️ |
+| **`CardPresenter.Height = max(0, ActualHeight − CardTop)`** | **`flex-1`** | ⚠️ معادل تقریبی |
+| `button.Width = tab.Width` | `width: p.width` | ✅ |
+| `Canvas.SetLeft(button, tab.Left)` | `left: p.left` | ✅ |
+| `Canvas.SetTop(button, tab.Top)` | `top: p.top` | ✅ |
+| `ZIndex active ? 6 : 3` | `p.active ? 6 : 3` | ✅ |
+| `clipLeft/clipRight → RectangleGeometry` | `clipPath: inset(...)` | ⚠️ |
+| `Visibility.Hidden` وقتی بیرون | `visibility: hidden` | ✅ |
+| `Neck.Width/Height/Radius/BodyWidth` | props روی `Neck` | ✅ |
+| `Neck.Visibility.Collapsed` بدون گردن | `frame.neck && <Neck>` | ✅ |
+
+---
+
+## ۶. `SyncThumb` — `FormTabsHost.cs:243-253`
+
+| .NET | من | |
+|---|---|---|
+| **`track = max(0, ActualWidth − 58)`** | **قبلاً `hostWidth − 58` ❌** | **اصلاح شد → `hostWidth − 12 − 58`** |
+| `width = FormTabRail.Width(...)` | `rail.width(...)` | ✅ |
+| `Canvas.SetLeft(RailThumb, FormTabRail.Left(...))` | `left` | ✅ |
+| `Opacity = HasOverflow ? 1 : .35` | همان | ✅ |
+| `Cursor = HasOverflow ? Hand : Arrow` | همان | ✅ |
+| `Next/Previous.IsEnabled = HasOverflow` | `disabled={!over}` | ✅ |
+
+> `ActualWidth` در `SyncThumb` **عرض خودِ ScrollRail** است، نه میزبان. من عرض
+> میزبان را می‌دادم — ۱۲px خطا.
+
+---
+
+## ۷. `FormTabs.xaml` — قالب ظاهری
+
+| عنصر | .NET | من | |
+|---|---|---|---|
+| سطح | `<Canvas ClipToBounds FlowDirection=LeftToRight>` | `dir="ltr"` + `overflow` | ✅ |
+| `HeaderInput` | `H=48.5`, `ZIndex=2`, `Background=Transparent`, `Focusable` | ریشه `tabIndex=-1` + `onKeyDown` | ⚠️ بدون لایهٔ شفاف جدا |
+| `CardPresenter` | `Top=45.5`, `ZIndex=4`, `FlowDirection=RightToLeft` | کارت `marginTop: -(48.5−45.5)` | ✅ |
+| `Neck` | `ZIndex=5` | `zIndex: 5` | ✅ |
+| `ScrollRail` | `Left=6`, `H=12`, `ZIndex=7` | `left: 6`, `height: 12`, `zIndex: 7` | ✅ |
+| — فلش | `18×10`, `borderRadius 4`, `Cream`, `Muted` | همان | ✅ |
+| — پیکان | `Path 7×7`, `stroke 1.2`, `LineCap=Round` | `svg 7×7 strokeWidth 1.2 strokeLinecap round` | ✅ |
+| — شیار | `Canvas H=10`, `Margin 5,0` | `height: 10`, `gap: 5` | ✅ |
+| — thumb ضربه | `Height=10`, `Transparent` | `height: 10`, `transparent` | ✅ |
+| — thumb دیداری | `Height=8`, `r=4`, `Forest`, `Opacity .42` | همان | ✅ |
+| — فلش غیرفعال | `Opacity .35` | `opacity: over ? 1 : 0.35` | ✅ |
+
+---
+
+## ۸. `FormPageTabButton.xaml` — صورت تب
+
+| مورد | .NET | من | |
+|---|---|---|---|
+| ارتفاع | `24` | `height: M.tabHeight` | ✅ |
+| `FlowDirection` | `LeftToRight` روی UserControl | `dir` از سطح، تب `rtl` | ⚠️ معکوس |
+| فونت | `11.5`, `FaFont` | `fontSize: 11.5` | ✅ |
+| padding | `11,0` | `paddingInlineStart: 11` | ✅ |
+| Face | `BorderThickness 3,3,3,0`, `r 9,9,0,0` | `borderTop/Inline 3px` + `r 9 9 0 0` | ✅ |
+| فعال | `Mint` bg, `ForestDeep` fg, `LineStrong` border, `Bold` | همان | ✅ |
+| هاور غیرفعال | `Sand` bg, `Ink` fg | `hsl(var(--sand))` + `muted` ⚠️ | ⚠️ رنگ متن `Ink` نشد |
+| ستون‌ها | `13 / 5 / * / 5 / 15` | `gap: 5` + `width 15` | ⚠️ ستون ۵ بعد از متن حذف |
+| آیکن | `Viewbox 13×13`, `Opacity .7` | `svg 13×13`, `opacity` | ✅ |
+| آیکن path | `M7,2.2 L12,4.6 …` | همان رشته | ✅ |
+| `UpdateHover` آیکن | `1 / .95 / .7` | `glyph` | ✅ |
+| `RenderTransform` هاور | `TranslateY(−3)` غیرفعال | `translateY(-3px)` | ✅ |
+| `ToolTip` | `Label + " · " + Code` | `title={...}` | ✅ |
+| بستن | `15×15`, `r 7`, `Forest @ .08` | همان | ✅ |
+| بستن هاور | `#B3261E @ .18` | همان | ✅ |
+| بستن فوکوس | `Opacity .25` | **ندارد** | ❌ |
+| خواهر بودن بستن | `SIBLINGS` | `<button>` داخل `div[role=tab]` | ⚠️ HTML اجازهٔ nesting نمی‌دهد |
+| `TabKeyboardFocus` | `Margin 5,4,5,3`, `r 3`, `StrokeDashArray 2,2` | `inset 4px 5px 3px 5px`, dashed | ✅ |
+| عرض | `ceil(max(Normal,Bold)) + 66` | `Math.ceil(w) + 66` با probe دو وزنی | ✅ |
+| `AutomationProperties` | Name/Id/ItemStatus | `aria-label`, `aria-selected` | ⚠️ معادل ARIA |
+
+---
+
+## ۹. تعامل‌ها — `FormTabsHost.cs:300-416`
+
+| تعامل | .NET | من | |
+|---|---|---|---|
+| فلش بعدی/قبلی | `Step(true/false)` | `step(...)` | ✅ |
+| کلیک شیار | `ClickTarget` + `AnimateTo` | `onTrackClick → animateTo` | ✅ |
+| درگ شیار | `StartDrag/DragTo/EndDrag` با `CaptureMouse` | `setPointerCapture` | ✅ |
+| `LostMouseCapture` | `EndDrag` | `onPointerCancel` | ✅ |
+| `WM_CANCELMODE` | `EndDrag` | **ندارد** | ❌ بومی |
+| `Window.Deactivated` | `EndDrag + StopAnimation` | **ندارد** | ❌ بومی |
+| کلید چپ/راست | روی `HeaderInput` | `onKeyDown` روی ریشه | ✅ |
+| چرخ ماوس | یک قدم | `step(e.deltaY < 0)` | ✅ |
+| چرخ + Shift | `offset + delta/120 × 48` **فوری** | همان | ✅ |
+| چرخ افقی `WM_MOUSEHWHEEL` | هوک ویندوز | **ندارد** | ❌ بومی |
+| انیمیشن | 150ms, `1−(1−p)³` | همان | ✅ |
+| `ClientAreaAnimation` | اگر خاموش → پرش فوری | **`prefers-reduced-motion`** | ⚠️ نام متفاوت، رفتار یکسان |
+| لمس | `ManipulationDelta` | **ندارد** (pointer event مرورگر) | ⚠️ |
+| `OnDpiChanged` | بازسازی عرض‌ها | **ندارد** | ⚠️ ResizeObserver بخشی را پوشش می‌دهد |
+
+---
+
+## ۱۰. `FormTabsSession.cs` — مدل داده
+
+| .NET | من | |
+|---|---|---|
+| `FormPageTab(Code, Label)` | `ShellTab { code, label }` | ✅ |
+| `FormTabsChange` ۶ نوع | `Change` ۴ نوع | ⚠️ |
+| `Open` → `added ? Opened : Selected` | `ui-store.openTab` | ✅ |
+| `Close` → فعال بعدی = `min(index, count−1)` | `closeTab` — **باید بررسی شود** | ⚠️ |
+| `View` snapshot اتمی | Zustand + selector | ✅ |
+| `_revision++` | `revisionRef` | ✅ |
+
+---
+
+## ۱۱. چیزهایی که .NET دارد و من **عمداً** ندارم
+
+| مورد | دلیل |
+|---|---|
+| `WM_MOUSEHWHEEL` hook | API ویندوز؛ در وب معنا ندارد |
+| `WM_CANCELMODE`, `Window.Deactivated` | رویداد پنجرهٔ Win32 |
+| `HwndSource` / `PresentationSource` | زیرساخت WPF |
+| `UseLayoutRounding=false`, `SnapsToDevicePixels=false` | مفاهیم DIP و پیکسل فیزیکی WPF |
+| `OnDpiChanged` → `button.Update` | `ResizeObserver` + عرض بر حسب CSS px کافی است |
+| `FormattedText` / `PixelsPerDip` | مرورگر خودش متن را اندازه می‌گیرد؛ probe دووزنی معادل است |
+| `ManipulationStarting/Delta` (لمس) | pointer events مرورگر |
+| `FormTabsNavigationTrace` | ابزار شواهد تست بومی |
+| `FormTabsChange.SectionRestored`, `.Catalogue` | در وب بی‌معنا |
+
+---
+
+## ۱۲. جمع‌بندی تفاوت‌های باقی‌مانده
+
+**اصلاح‌شده در این دور (۵ مورد):**
+1. `DragTarget` — `maximum ≤ 1 → 0` (بود: `offset`)
+2. `StepTarget` — `Math.round(width)` (بود: بدون گرد کردن)
+3. حافظهٔ **per-section** (بود: سراسری)
+4. `track = hostWidth − 12 − 58` (بود: `hostWidth − 58`)
+5. اندازه‌گیری عرض با **هر دو وزن فونت** (بود: فقط normal)
+
+**اصلاح‌شده در دور دوم (۴ مورد دیگر):**
+6. رنگ متن هاور تب غیرفعال → `Ink` (بود `Muted`)
+7. دکمهٔ بستن روی فوکوس → `Opacity .25`
+8. ستون ۵px بین متن و دکمهٔ بستن برگشت (Grid 13/5/★/5/15)
+9. `HeaderInput` لایهٔ شفاف ۴۸.۵px با `pointerEvents: none` اضافه شد
+
+**باقی‌مانده و پذیرفته‌شده (۲ مورد):**
+1. `CardPresenter.Height` — در .NET صریح `ActualHeight − CardTop`؛ من `flex-1`.
+   نتیجهٔ چیدمان یکسان است ولی اگر ارتفاع میزبان از بیرون قید شود، .NET
+   کارت را دقیقاً به همان اندازه می‌برد.
+2. `aria` به‌جای `AutomationProperties` — نگاشت استاندارد وب است.
+
+**غایب و بومی (۶ مورد):** هوک‌های ویندوز (`WM_MOUSEHWHEEL`, `WM_CANCELMODE`,
+`Window.Deactivated`, `HwndSource`)، `OnDpiChanged`، و `Manipulation*` لمسی WPF.
+
+---
+
+## ۱۳. تست خودکار
+
+`tools/check-tabs-parity.mjs` (در CI اجرا می‌شود):
+
+- ۲۰ ثابت را **از خود فایل C#** می‌خواند و با پورت TypeScript مقایسه می‌کند؛
+  اگر درخت .NET نبود، از یک عکس فوری صریح استفاده می‌کند تا هرگز ساکت نشود.
+- فرمول `FormTabNeckBounds.Between` را با یک بردار عددی چک می‌کند.
+- **۶۱ بردار** برای پنج تابع `FormTabRail` با پیاده‌سازی عددی C# مقایسه می‌شود.
+- خروجی: `[tabs] OK — every constant and rail function matches .NET`

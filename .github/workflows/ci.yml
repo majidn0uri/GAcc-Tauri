@@ -25,6 +25,8 @@ jobs:
         run: python3 tools/check-offline.py
       - name: قاب پنجرهٔ دسکتاپ (transparent=true + decorations=false)
         run: python3 tools/check-window-frame.py
+      - name: نوار تب — هر ثابت و تابع اسکرول باید با FormTabsMetrics.cs یکی باشد
+        run: node tools/check-tabs-parity.mjs
       - name: گرید راست‌به‌چپ + قاب گرد پنجره (۱۴px با فاصله از لبه)
         run: python3 tools/check-grid-direction.py
         env:

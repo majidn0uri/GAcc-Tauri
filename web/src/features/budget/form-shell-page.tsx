@@ -87,6 +87,7 @@ export function FormShellPage() {
           <TabStrip
             tabs={tabs}
             activeCode={form.code}
+            section={form.section}
             onSelect={goTab}
             onClose={close}
           />
