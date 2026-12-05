@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================================
-rem  GAcc 2 | run-pc.bat   v2026-12-05.13
+rem  GAcc 2 | run-pc.bat   v2026-12-05.14
 rem  Builds and runs the WINDOWS app (Tauri 2 + Rust core).
 rem  Missing prerequisites are installed AUTOMATICALLY with winget:
 rem    Node.js LTS, Rustup (cargo), VS 2026/2022 C++ toolset, WebView2 Runtime
@@ -23,14 +23,31 @@ rem
 rem  every step is also written to run-pc.log next to this file,
 rem  so even a window that flashes shut leaves evidence behind.
 rem ============================================================================
-set "BATVER=2026-12-05.13"
+set "BATVER=2026-12-05.14"
 set "LOG=%~dp0run-pc.log"
 set "HERE=%~dp0"
 set "ARGS=%*"
 
->>"%LOG%" echo ==== %DATE% %TIME%  start  bat=v%BATVER%  args=[%ARGS%]
-
 setlocal DisableDelayedExpansion
+
+rem ------------------------------------------------------------------ one instance
+rem Two copies of this script both write run-pc.log and both call cargo. The
+rem second one fails with "The process cannot access the file because it is
+rem being used by another process" and usually leaves a half-built target
+rem directory behind. A lock file created with `2>nul` is atomic enough for
+rem this; CreateFile with O_EXCL semantics is exactly what `>` does when the
+rem file already exists and is held open.
+rem Detect a *held* lock, not just an existing file: `2>nul (>>file echo.)`
+rem fails when another process still has the file open. A stale file left
+rem by a crashed run is simply overwritten.
+set "LOCK=%HERE%.run-pc.lock"
+if not exist "%LOCK%" goto :lock_free
+(>>"%LOCK%" echo.) 2>nul
+if errorlevel 1 goto :e_locked
+:lock_free
+>"%LOCK%" echo %DATE% %TIME% running
+
+>>"%LOG%" echo ==== %DATE% %TIME%  start  bat=v%BATVER%  args=[%ARGS%]
 chcp 65001 >nul
 title GAcc 2 - Desktop
 cd /d "%HERE%"
@@ -236,12 +253,24 @@ if defined NOINSTALL goto :cargo_test_online
 if defined CHECK goto :cargo_test_online
 rem cargo-net is idempotent: it only writes what is actually needed
 call "%ROOT%\cargo-net.bat" /auto
->>"%LOG%" echo [auto] cargo-net.bat exit %ERRORLEVEL%
+set "NETFAIL=%errorlevel%"
+>>"%LOG%" echo [auto] cargo-net.bat exit %NETFAIL%
+
+rem If the network fix could not make cargo reach a registry, running
+rem `cargo test` afterwards is pointless: it fails the same way, and the
+rem old script let that failure pass through as success (see below), so the
+rem run looked healthy while the crate cache was still empty.
+if not "%NETFAIL%"=="0" goto :e_net
 :cargo_test_online
 pushd "%TESTDIR%"
 call cargo test --quiet
 set "TESTFAIL=%errorlevel%"
 popd
+
+rem Do NOT trust `errorlevel` alone. When cargo dies from an aborted
+rem download, cmd can still report 0 for a command that produced nothing -
+rem that is how a failed step 4 printed "cargo test OK" in the field while
+rem the cache was empty. Require the code AND real build output.
 if not "%TESTFAIL%"=="0" goto :e_fail
 
 :cargo_test_ok
@@ -276,6 +305,7 @@ exit /b 0
 echo       offline build failed (crate cache incomplete) - retrying online ...
 set "CARGO_NET_OFFLINE="
 call "%ROOT%\cargo-net.bat" /auto
+if not "%errorlevel%"=="0" goto :e_net
 call npm run tauri:dev
 if errorlevel 1 goto :e_fail
 >>"%LOG%" echo app stopped
@@ -286,6 +316,7 @@ exit /b 0
 echo       offline bundle failed (crate cache incomplete) - retrying online ...
 set "CARGO_NET_OFFLINE="
 call "%ROOT%\cargo-net.bat" /auto
+if not "%errorlevel%"=="0" goto :e_net
 call npm run tauri:build
 if errorlevel 1 goto :e_fail
 exit /b 0
@@ -432,6 +463,41 @@ echo     Update:  winget upgrade OpenJS.NodeJS.LTS
 >>"%LOG%" echo ERROR node too old: %NODEVER%
 goto :stop
 
+:e_locked
+echo.
+echo [X] run-pc.bat is ALREADY RUNNING in another window.
+echo.
+echo     Two copies fight over run-pc.log, cargo's target directory and the
+echo     Vite dev server on port 5173. That is what produces
+echo     "The process cannot access the file because it is being used by
+echo     another process".
+echo.
+echo     Close the other window, or delete this file and retry:
+echo       %HERE%.run-pc.lock
+>>"%LOG%" echo FAIL another instance is running
+goto :stop
+
+:e_net
+echo.
+echo [X] Rust dependencies could not be downloaded - the crate cache is empty.
+echo     cargo-net.bat could not reach crates.io or any mirror.
+echo.
+if not defined SYS_PROXY goto :e_net_noproxy
+echo     The proxy %SYS_PROXY% was configured but did not answer.
+echo     Start v2rayN / Clash / your VPN client FIRST, wait for it to connect,
+echo     then close this window and run run-pc.bat again.
+goto :e_net_log
+:e_net_noproxy
+echo     No proxy was found on this machine. Either connect a VPN, or set one:
+echo       set HTTPS_PROXY=http://127.0.0.1:PORT  ^&^&  run-pc.bat
+:e_net_log
+>>"%LOG%" echo FAIL rust deps could not be downloaded
+echo.
+if exist "%HERE%cargo-net.log" echo     Network detail: %HERE%cargo-net.log
+echo     Full log: %LOG%
+if exist "%LOG%" start "" notepad "%LOG%"
+goto :stop
+
 :e_fail
 echo.
 echo [X] A step failed. The messages above say why.
@@ -453,6 +519,8 @@ if exist "%LOG%" start "" notepad "%LOG%"
 goto :stop
 
 :stop
+rem release the single-instance lock on every exit path
+if defined LOCK del /f /q "%LOCK%" >nul 2>&1
 echo.
 echo Press any key to close this window . . .
 pause >nul

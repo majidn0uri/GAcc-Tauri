@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================================
-rem  GAcc 2 | run-web.bat   v2026-12-05.13
+rem  GAcc 2 | run-web.bat   v2026-12-05.14
 rem  Runs the WEB version (React + Vite + PWA).
 rem  Missing prerequisites are installed AUTOMATICALLY with winget.
 rem
@@ -16,7 +16,7 @@ rem
 rem  every step is also written to run-web.log next to this file,
 rem  so even a window that flashes shut leaves evidence behind.
 rem ============================================================================
-set "BATVER=2026-12-05.13"
+set "BATVER=2026-12-05.14"
 set "LOG=%~dp0run-web.log"
 set "HERE=%~dp0"
 set "ARGS=%*"

@@ -78,6 +78,36 @@ def main() -> int:
                 "- use `cargo build --offline` instead"
             )
 
+    # ---------------------------------------------------- bat exit-code plumbing
+    cn = ROOT / "cargo-net.bat"
+    if cn.exists():
+        ctext = cn.read_text(encoding="utf-8", errors="replace")
+        if "setlocal" in ctext and "endlocal & exit /b 1" not in ctext:
+            problems.append(
+                "cargo-net.bat uses `setlocal` but never does `endlocal & exit /b 1` "
+                "- the failure code is swallowed and run-pc.bat carries on as if "
+                "the network was fixed (this shipped: step 4 said OK with an empty cache)"
+            )
+        del_lock = 'del /f /q "%HERE%src-tauri\\Cargo.lock"'
+        if del_lock in ctext:
+            # allowed ONLY when guarded by --reset-lock
+            guard = "if not defined RESETLOCK goto :cleanup_done"
+            before = ctext[: ctext.index(del_lock)]
+            if guard not in before:
+                problems.append(
+                    "cargo-net.bat deletes Cargo.lock unconditionally - dropping the "
+                    "lock re-resolves every version and does not fix a network problem"
+                )
+
+    rp = ROOT / "run-pc.bat"
+    if rp.exists():
+        rtext = rp.read_text(encoding="utf-8", errors="replace")
+        if 'NETFAIL=%errorlevel%' not in rtext:
+            problems.append(
+                "run-pc.bat does not capture cargo-net.bat's exit code - a failed "
+                "network fix is silently ignored"
+            )
+
     # the desktop probe must actually build the desktop crate
     if "cargo build --offline" not in text:
         problems.append(

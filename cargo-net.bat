@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================================
-rem  GAcc 2 | cargo-net.bat   v2026-12-05.13
+rem  GAcc 2 | cargo-net.bat   v2026-12-05.14
 rem  Makes cargo able to download crates on a restricted connection.
 rem
 rem  Symptom it fixes:
@@ -25,7 +25,7 @@ rem  Switches:  /auto   no pauses (used by run-pc.bat)
 rem  Log:       cargo-net.log
 rem ============================================================================
 setlocal DisableDelayedExpansion
-set "BATVER=2026-12-05.13"
+set "BATVER=2026-12-05.14"
 chcp 65001 >nul
 title GAcc 2 - cargo network fix
 set "HERE=%~dp0"
@@ -40,7 +40,7 @@ if /i "%~1"=="/auto" set "AUTO=1"
 if /i "%~1"=="--reset-lock" set "RESETLOCK=1"
 if /i "%~2"=="--reset-lock" set "RESETLOCK=1"
 >>"%LOG%" echo.
->>"%LOG%" echo ==== %DATE% %TIME% cargo-net v2026-12-05.13 start
+>>"%LOG%" echo ==== %DATE% %TIME% cargo-net v2026-12-05.14 start
 
 echo.
 echo  ============================================================
@@ -113,6 +113,13 @@ if "%PROXYDEAD%"=="1" (
 set "USE_MIRROR=1"
 >>"%LOG%" echo [auto] mirror required
 
+rem IMPORTANT: switching the registry throws the whole cache away. Cargo
+rem keys registries by URL, so pointing crates-io at rsproxy means every
+rem crate is "not found" until it is downloaded again from the mirror -
+rem --offline then fails on crates that ARE present on disk, under the old
+rem registry directory. This is why `cargo test --offline` reported
+rem "no matching package named rusqlite" while the .crate file existed.
+rem
 rem Pick a mirror that actually answers from THIS machine. rsproxy.cn sits in
 rem China and is often no better than crates.io from Iran - choosing it
 rem blindly just moves the timeout. Probe the candidates and take the first
@@ -284,13 +291,19 @@ goto :done_fail
 
 :done_ok
 echo.
-if defined AUTO exit /b 0
+rem 
+rem `setlocal` above means a plain `exit /b` only ends the SETLOCAL scope and
+rem restores the caller's errorlevel - the exit code is lost. `endlocal &`
+rem runs the ENDLOCAL first and then exits from the outer (caller) scope, so
+rem run-pc.bat actually sees the failure. Without this the old script printed
+rem its failure text and still told the caller "everything is fine".
+if defined AUTO endlocal & exit /b 0
 pause
-exit /b 0
+endlocal & exit /b 0
 
 :done_fail
 echo.
-if defined AUTO exit /b 1
+if defined AUTO endlocal & exit /b 1
 echo  Press any key to close . . .
 pause >nul
-exit /b 1
+endlocal & exit /b 1
