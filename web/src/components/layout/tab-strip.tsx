@@ -107,9 +107,29 @@ function Neck({
     );
   };
 
+  // سپر ضربه — معادل `FormTabNeck.HitTestCore` + چهار `e.Handled = true`.
+  // در XAML کل مستطیل گردن، **شامل گوشه‌های شفافِ فیلت**، ضربه را می‌بلعد
+  // («Its actual rectangle, including transparent fillet corners, is a hit
+  // shield»). پیش‌تر `pointerEvents: none` گذاشته بودم — یعنی عمداً برعکس.
+  // نتیجه امروز یکی بود چون گردن درون TabStrip است و strip بالای کارت؛ ولی
+  // مکانیزم باید همان چیزی باشد که .NET تضمین می‌کند، نه یک تصادف چیدمانی.
+  //
+  // به‌جای چهار شنوندهٔ جدا، یک شنونده روی ریشهٔ گردن کافی است: رویداد از
+  // فرزند حباب می‌کند بالا و همان‌جا متوقف می‌شود. `aria-hidden` می‌ماند چون
+  // هیچ محتوای معناداری ندارد، و `cursor: default` تا نشانگر روی گردن
+  // دستگر نگیرد.
+  // MouseEvent و TouchEvent هر دو SyntheticEvent‌اند؛ فقط همین را لازم داریم.
+  const swallow = (e: { stopPropagation: () => void }) => {
+    e.stopPropagation();
+  };
+
   return (
     <div
       aria-hidden="true"
+      onMouseDown={swallow}
+      onMouseUp={swallow}
+      onTouchStart={swallow}
+      onTouchEnd={swallow}
       style={{
         position: "absolute",
         left: neck.left,
@@ -117,7 +137,10 @@ function Neck({
         width: neck.bottomWidth,
         height: r,
         zIndex: M.neckLayer,
-        pointerEvents: "none"
+        // `auto` (پیش‌فرض) تا HitTestCore معنا داشته باشد؛ سپر بودن از
+        // شنونده‌های بالا می‌آید، نه از نافذ بودن.
+        pointerEvents: "auto",
+        cursor: "default"
       }}
     >
       {fillet("left")}

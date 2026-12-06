@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================================
-rem  GAcc 2 | fix-rust.bat   v2026-12-06.1
+rem  GAcc 2 | fix-rust.bat   v2026-12-06.2
 rem  Installs the Rust toolchain on machines where the download fails.
 rem
 rem  Two proven root causes are handled automatically:
@@ -22,7 +22,7 @@ rem  Switches:  /auto    no pauses, used by run-pc.bat
 rem  Output:    fix-rust.log next to this file
 rem ============================================================================
 setlocal DisableDelayedExpansion
-set "BATVER=2026-12-06.1"
+set "BATVER=2026-12-06.2"
 chcp 65001 >nul
 title GAcc 2 - Rust fix
 set "HERE=%~dp0"
@@ -36,7 +36,7 @@ set "SYS_PROXY="
 set "AUTO="
 if /i "%~1"=="/auto" set "AUTO=1"
 >>"%LOG%" echo.
->>"%LOG%" echo ==== %DATE% %TIME% fix-rust v2026-12-06.1 start
+>>"%LOG%" echo ==== %DATE% %TIME% fix-rust v2026-12-06.2 start
 
 echo.
 echo  ============================================================

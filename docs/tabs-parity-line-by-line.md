@@ -584,3 +584,98 @@ fillsGradient          2 / 2
 neckBottom − cardBorderBottom   0      ← بدون فاصله
 pageErrors / reqFailed  [] / []
 ```
+
+---
+
+## ۱۸. دور هشتم — سپر ضربهٔ گردن
+
+مقایسهٔ بند‌به‌بند گردن با `FormTabNeck.cs` شش بند منطبق و یک بند معکوس داد.
+
+### ۱۸.۱ شش بند منطبق
+
+| بند | .NET | پورت | |
+|---|---|---|---|
+| هندسه | `Math.Max(2, cardTop + border − tabBottom)` | همان، بدون گرد کردن | ✓ |
+| بدنه | `Rect(Radius, 0, BodyWidth, Radius)` با `Mint` | `left: r, w: bodyWidth, bg: fill` | ✓ |
+| فیلت — پر | `Exclude(square, circle(r))` → `Fill` | `fill 0 … fill (r−b)` | ✓ |
+| فیلت — حلقه | `Exclude(circle(r), circle(r−3))` → `Line` | `line (r−b) … line r` | ✓ |
+| شعاع داخلی | `Math.Max(0, Radius − Border)` | `r − b` | ✓ |
+| شرط رسم | `active && localLeft+w > 0 && localLeft < viewport` | همان | ✓ |
+| کلیپ | فقط `button.Clip`، هرگز `Neck` | `clipPath` روی تب، `none` روی گردن | ✓ |
+
+اندازه‌گیری زنده: `left 856.5 · top 42 · w 103 · h 6.5 · bottom 48.5`، فیلت چپ
+در `0` و راست در `96.5` — همه منطبق با `Radius = Height`، `Left = BodyLeft − Radius`،
+`BottomWidth = Width + 2·Radius`.
+
+نکته: در تحلیل اولم گمان کردم ربع دایره ۱۸۰ درجه اشتباه است. غلط بود. با
+مختصات دقیق: مرکز روی گوشهٔ **بالا-چپ** مربع فیلت است، پس `Exclude(square, circle)`
+گوشهٔ **پایین-راست** را نگه می‌دارد — و CSS من دقیقاً همان را با
+`circle at 100% 100%` می‌سازد.
+
+### ۱۸.۲ بند معکوس — سپر ضربه
+
+```csharp
+protected override HitTestResult? HitTestCore(PointHitTestParameters p) =>
+    new Rect(RenderSize).Contains(p.HitPoint) ? new PointTestResult(this, p.HitPoint) : null;
+
+protected override void OnMouseDown(MouseButtonEventArgs e) { base.OnMouseDown(e); e.Handled = true; }
+protected override void OnMouseUp(MouseButtonEventArgs e)   { base.OnMouseUp(e);   e.Handled = true; }
+protected override void OnTouchDown(TouchEventArgs e)       { base.OnTouchDown(e); e.Handled = true; }
+protected override void OnTouchUp(TouchEventArgs e)         { base.OnTouchUp(e);   e.Handled = true; }
+```
+
+خودِ کامنت .NET قرارداد را می‌گوید: *«Its actual rectangle, **including
+transparent fillet corners**, is a hit shield»* — کل مستطیل، شامل گوشه‌های
+شفاف، ضربه را می‌بلعد.
+
+پورت من `pointerEvents: "none"` داشت: عمداً برعکس، یعنی معادلِ `HitTestCore`
+که همیشه `null` برمی‌گرداند.
+
+اصلاح: شنونده روی ریشهٔ گردن، چون رویداد از فرزندان حباب می‌کند بالا و همان‌جا
+متوقف می‌شود — معادل یک شنونده برای چهار `e.Handled`:
+
+```tsx
+const swallow = (e: { stopPropagation: () => void }) => e.stopPropagation();
+
+<div aria-hidden="true"
+     onMouseDown={swallow} onMouseUp={swallow}
+     onTouchStart={swallow} onTouchEnd={swallow}
+     style={{ …, pointerEvents: "auto", cursor: "default" }}>
+```
+
+اندازه‌گیری پس از اصلاح:
+
+```
+pointerEvents          auto
+elementFromPoint(bodyCentre)    NECK
+elementFromPoint(filletCorner)  NECK     ← گوشهٔ شفاف هم می‌گیرد
+elementFromPoint(outside)       div      ← بیرون گردن نافذ
+click on neck → active tab      تغییر نکرد
+click on another tab            کار می‌کند
+shift+wheel on neck             167 → 195
+wheel افقی on neck              195 → 167
+pageErrors                      []
+```
+
+### ۱۸.۳ آنچه رگرسیون نبود
+
+تست اولم چرخ روی گردن را «بی‌حرکت» نشان داد و شک کردم سپر آن را شکسته.
+با برگرداندن موقت گردن به `pointerEvents: "none"` همان نتیجه آمد — پس رفتار
+قبلی هم همین بود و تست ناقص بود: `WheelEvent` بدون `shiftKey` به
+`step()` می‌افتد که برای جابه‌جایی به یک فریم انیمیشن نیاز دارد. با
+`shiftKey` (مسیر اسکرول فوری) و `deltaX` نتیجه درست بود.
+
+### ۱۸.۴ گیت
+
+```
+ok    neck is a hit shield (4 events swallowed)
+ok    neck root is not pointer-transparent
+```
+
+هر دو با تست منفی تأیید شدند:
+
+```
+NEGATIVE A  حذف onTouchEnd       → FAIL  neck is a hit shield (4 events swallowed)
+NEGATIVE B  pointerEvents:none   → FAIL  neck root is not pointer-transparent
+restored                         → OK — 48 asserts green
+```

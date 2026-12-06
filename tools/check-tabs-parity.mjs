@@ -251,6 +251,25 @@ console.log("\n── native-contract ports ──");
   const headerZOk = /zIndex:\s*TAB_METRICS\.neckLayer/.test(shellSrc2);
   if (!headerZOk) fail++;
   console.log(`${headerZOk ? "ok  " : "FAIL"}  header row lifted to neckLayer, above the card`);
+
+  // سپر ضربه — `FormTabNeck.HitTestCore` + چهار `e.Handled = true`.
+  // کل مستطیل گردن، شامل گوشه‌های شفاف فیلت، ضربه را می‌بلعد تا به کارت
+  // نرسد. پیش‌تر `pointerEvents: "none"` بود: عمداً برعکسِ .NET.
+  const shieldOk =
+    /onMouseDown=\{swallow\}/.test(stripSrc) &&
+    /onMouseUp=\{swallow\}/.test(stripSrc) &&
+    /onTouchStart=\{swallow\}/.test(stripSrc) &&
+    /onTouchEnd=\{swallow\}/.test(stripSrc) &&
+    /e\.stopPropagation\(\)/.test(stripSrc);
+  if (!shieldOk) fail++;
+  console.log(`${shieldOk ? "ok  " : "FAIL"}  neck is a hit shield (4 events swallowed)`);
+
+  // و برعکس: گردن نباید نافذ باشد. `pointerEvents: "none"` روی همان المان
+  // یعنی معادلِ «HitTestCore همیشه null برمی‌گرداند» — دقیقاً آنچه .NET نیست.
+  const neckBlock = stripSrc.slice(stripSrc.indexOf("return (\n    <div\n      aria-hidden=\"true\"\n      onMouseDown"));
+  const notTransparent = !/pointerEvents:\s*"none"/.test(neckBlock.slice(0, 900));
+  if (!notTransparent) fail++;
+  console.log(`${notTransparent ? "ok  " : "FAIL"}  neck root is not pointer-transparent`);
 }
 
 console.log(`\n${fail === 0 ? "[tabs] OK — constants, rail math and native-contract ports all match .NET" : `[tabs] FAIL — ${fail} mismatch(es)`}`);
