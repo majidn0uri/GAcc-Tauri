@@ -24,7 +24,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
-def check(path: pathlib.Path) -> list[str]:
+def check(path: pathlib.Path, expected: str = "") -> list[str]:
     problems: list[str] = []
     data = path.read_bytes()
     name = path.name
@@ -62,8 +62,14 @@ def check(path: pathlib.Path) -> list[str]:
                 problems.append(f"{name}:{n}: goto :{target} has no matching label")
 
     # --- version marker -----------------------------------------------------
-    if not re.search(r'set "BATVER=', text):
+    # Presence alone is not enough. A file can carry a perfectly valid BATVER
+    # that is simply the WRONG one, and that is the drift that stopped a real
+    # run with "the .bat files in this folder do not agree on a version".
+    m = re.search(r'set "BATVER=([^"]*)"', text)
+    if not m:
         problems.append(f"{name}: no BATVER line")
+    elif expected and m.group(1) != expected:
+        problems.append(f"{name}: BATVER={m.group(1)} but VERSION={expected}")
 
     return problems
 
@@ -74,9 +80,37 @@ def main() -> int:
         print("[bat] no .bat files found")
         return 0
 
+    # VERSION is the single source of truth (tools/sync-versions.py enforces it).
+    expected = ""
+    vf = ROOT / "VERSION"
+    if vf.exists():
+        expected = vf.read_text(encoding="utf-8").strip()
+
     problems: list[str] = []
     for f in files:
-        problems += check(f)
+        problems += check(f, expected)
+
+    # --- shell wrappers -----------------------------------------------------
+    # run-web.sh is the Linux/macOS twin of run-web.bat and carries the SAME
+    # version marker. It was invisible here for a while: the loop above only
+    # globbed *.bat, so a release that bumped the .bat files by hand left the
+    # .sh behind and run-pc.bat aborted with "scripts do not agree on a
+    # version" — on a tree where every visible gate was green.
+    shells = sorted(ROOT.glob("*.sh"))
+    for f in shells:
+        raw = f.read_bytes()
+        if b"\r\n" in raw:
+            problems.append(f"{f.name}: CRLF line endings in a POSIX shell script")
+        try:
+            txt = raw.decode("utf-8")
+        except UnicodeDecodeError as exc:
+            problems.append(f"{f.name}: not UTF-8 ({exc})")
+            continue
+        m = re.search(r'BATVER="([^"]*)"', txt)
+        if not m:
+            problems.append(f'{f.name}: no BATVER="…" line')
+        elif expected and m.group(1) != expected:
+            problems.append(f"{f.name}: BATVER={m.group(1)} but VERSION={expected}")
 
     if problems:
         print("[bat] FAILED")
@@ -84,11 +118,16 @@ def main() -> int:
             print("  " + p)
         return 1
 
-    print(f"[bat] OK - {len(files)} files are CRLF, ASCII, and every goto resolves")
+    print(f"[bat] OK - {len(files)} .bat + {len(shells)} .sh, "
+          f"line endings correct and every goto resolves")
     for f in files:
         txt = f.read_bytes().decode("utf-8")
         m = re.search(r'set "BATVER=([^"]*)"', txt)
         print(f"[bat]   {f.name:22s} v{m.group(1) if m else '?'}")
+    for f in shells:
+        txt = f.read_bytes().decode("utf-8")
+        m = re.search(r'BATVER="([^"]*)"', txt)
+        print(f"[sh]    {f.name:22s} v{m.group(1) if m else '?'}")
     return 0
 
 

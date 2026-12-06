@@ -101,6 +101,10 @@ rem folder mixes revisions - the exact situation that made a fixed build look
 rem broken several times.
 set "HASSYNC="
 if exist "%ROOT%\tools\sync-versions.py" set "HASSYNC=1"
+rem Deliberately NOT self-healing here: sync-versions.py rewrites the very
+rem .bat file that is running, and %BATVER% was fixed when this process
+rem started, so a successful sync would still look like drift to us.
+rem Detect and report; the fix is one command for the user to run.
 set "BATVERFILE="
 if exist "%ROOT%\VERSION" set /p BATVERFILE=<"%ROOT%\VERSION"
 if not defined BATVERFILE goto :ver_skip
@@ -133,12 +137,25 @@ echo         pulled - this folder is current now.
 if not defined HASSYNC goto :ver_report_done
 where python >nul 2>nul
 if errorlevel 1 goto :ver_report_done
+rem VERSION is the source of truth; every wrapper (all six .bat files AND
+rem run-web.sh) must report it. A release that bumped only the .bat files
+rem left run-web.sh behind, which is exactly the drift below. Three
+rem distinct checks used to share one error message, so a theme-css
+rem problem also read as "versions disagree" - each now names itself.
+set "VFAIL="
+rem errorlevel is ONE global slot and every command resets it, so each
+rem result is captured on the line right after its own command.
 python tools\sync-versions.py --check >>"%LOG%" 2>&1
-if errorlevel 1 goto :e_vercheck
-if exist "%ROOT%\tools\check-bat-files.py" python tools\check-bat-files.py >>"%LOG%" 2>&1
-if errorlevel 1 goto :e_vercheck
-if exist "%ROOT%\tools\gen-theme-css.py" python tools\gen-theme-css.py --check >>"%LOG%" 2>&1
-if errorlevel 1 goto :e_themecss
+if errorlevel 1 set "VFAIL=version"
+if exist "%ROOT%\tools\check-bat-files.py" (
+  python tools\check-bat-files.py >>"%LOG%" 2>&1
+  if errorlevel 1 if not defined VFAIL set "VFAIL=bat files"
+)
+if exist "%ROOT%\tools\gen-theme-css.py" (
+  python tools\gen-theme-css.py --check >>"%LOG%" 2>&1
+  if errorlevel 1 if not defined VFAIL set "VFAIL=theme css"
+)
+if defined VFAIL goto :e_vercheck
 echo [1c/6] scripts verified: same version v%BATVER%, CRLF, ASCII, gotos resolve
 >>"%LOG%" echo [1c/6] version + bat file check OK
 :ver_report_done
@@ -475,13 +492,17 @@ goto :stop
 
 :e_vercheck
 echo.
-echo [X] The .bat files in this folder do not agree on a version.
+echo [X] Script self-check failed: %VFAIL%
 echo     A mixed set of scripts is the #1 cause of "it is fixed but still
-echo     does not work". Repair it with either:
+echo     does not work". One command repairs the version drift - it reads
+echo     VERSION and rewrites every wrapper (.bat AND .sh) from it:
 echo         python tools\sync-versions.py
+echo     The same command with no error means the tree is fine; then the
+echo     remaining suspects are stale line endings or a half-pulled tree:
 echo         git pull
-echo     or delete the folder and clone it again.
->>"%LOG%" echo ERROR version check failed
+echo     Last resort: delete the folder and clone it again.
+echo     Details were written to run-pc.log next to this file.
+>>"%LOG%" echo ERROR script self-check failed: %VFAIL%
 goto :stop
 
 :e_stale
