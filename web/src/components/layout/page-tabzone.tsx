@@ -60,6 +60,8 @@ export function PageTabZone({
     if (target === code) {
       if (next === PAGE_CODE.dashboard) navigate("/");
       else if (next === PAGE_CODE.settings) navigate("/settings");
+      // باگ ۵۰: کدِ page:* نباید به /forms/* تبدیل شود.
+      else if (next && next.startsWith("page:")) navigate("/", { replace: true });
       else navigate(next ? `/forms/${next}` : "/forms/BGT-AGR-01", { replace: true });
     }
   }

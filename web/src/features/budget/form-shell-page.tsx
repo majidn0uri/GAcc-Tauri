@@ -73,7 +73,12 @@ export function FormShellPage() {
   function close(tabCode: string) {
     const next = closeTab(form.section, tabCode);
     if (tabCode === form.code) {
-      navigate(next ? `/forms/${next}` : "/", { replace: true });
+      // باگ ۵۰: همسایهٔ تبِ فعال می‌تواند تبِ صفحه باشد؛ ساختن /forms/page:dashboard
+      // مسیرِ نامعتبر بود. همان تفکیکِ goTab لازم است.
+      if (next === "page:dashboard") navigate("/", { replace: true });
+      else if (next === "page:settings") navigate("/settings", { replace: true });
+      else if (next && next.startsWith("page:")) navigate("/", { replace: true });
+      else navigate(next ? `/forms/${next}` : "/", { replace: true });
     }
   }
 
