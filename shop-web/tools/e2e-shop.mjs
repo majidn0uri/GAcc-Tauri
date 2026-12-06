@@ -36,6 +36,27 @@ for (const [k, base] of Object.entries(BASES)) {
   await p.locator(".hero-arrow.prev").click();   // از ۱ به ۵ باید بپیچد
   await p.waitForTimeout(500);
   R.heroWrapPrev = await p.locator(".hero-count").innerText();
+
+  // جای فیزیکی دکمه‌ها: در RTL «قبلی» باید سمت راست باشد و «بعدی» سمت چپ.
+  // (این ایراد یک بار از دست رفت چون هر دو نسخه به یک شکل غلط بودند.)
+  const arrowSide = await p.evaluate(() => {
+    const hero = document.querySelector(".hero-slider").getBoundingClientRect();
+    const mid = hero.left + hero.width / 2;
+    const prev = document.querySelector(".hero-arrow.prev").getBoundingClientRect();
+    const next = document.querySelector(".hero-arrow.next").getBoundingClientRect();
+    return {
+      prev: prev.left > mid ? "RIGHT" : "LEFT",
+      next: next.left < mid ? "LEFT" : "RIGHT",
+      prevArrowPointsRight: getComputedStyle(document.querySelector(".hero-arrow.prev .glyph")).transform === "none",
+      nextArrowPointsLeft:
+        getComputedStyle(document.querySelector(".hero-arrow.next .glyph")).transform.startsWith("matrix(-1"),
+    };
+  });
+  R.heroPrevSide = arrowSide.prev;
+  R.heroNextSide = arrowSide.next;
+  R.heroPrevArrowRight = arrowSide.prevArrowPointsRight;
+  R.heroNextArrowLeft = arrowSide.nextArrowPointsLeft;
+
   await p.locator(".hero-dot").first().click();
   await p.waitForTimeout(400);
   // تعویض خودکار در ۷ ثانیه — کمی بیشتر صبر می‌کنیم
