@@ -21,6 +21,8 @@ jobs:
           python3 tools/gen-theme-css.py --check
       - name: ترتیب و عنوان ستون‌های گرید باید با FormCatalog.cs یکی باشند
         run: python3 tools/check-grid-columns.py
+      - name: تعداد فرم‌ها فقط یک منبع حقیقت داشته باشد
+        run: python3 tools/check-form-count.py
       - name: اجرای آفلاین — هیچ تماس شبکه‌ای در مسیر عادی نباشد
         run: python3 tools/check-offline.py
       - name: قاب پنجرهٔ دسکتاپ (transparent=true + decorations=false)

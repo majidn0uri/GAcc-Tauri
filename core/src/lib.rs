@@ -4,7 +4,7 @@
 //! `tauri-build` / WebView2 / MSVC اجرا شود. پوستهٔ Tauri (`src-tauri`) فقط
 //! فرمان‌های `invoke` را روی همین API سوار می‌کند.
 //!
-//! - [`catalog`] : کاتالوگ ۸ فرم (اعتبارسنجی سمت هسته)
+//! - [`catalog`] : کاتالوگ فرم‌ها (اعتبارسنجی سمت هسته)
 //! - [`db`]      : پایگاه‌دادهٔ محلی SQLite (ردیف‌های گرید + دفتر رویداد)
 
 pub mod catalog;
@@ -26,6 +26,7 @@ mod tests {
 
     #[test]
     fn catalog_is_reachable_from_the_core_crate() {
-        assert_eq!(catalog::FORMS.len(), 8);
+        // عدد را این‌جا تکرار نکنید: مرجع، خودِ `catalog::EXPECTED_FORMS` است.
+        assert_eq!(catalog::FORMS.len(), catalog::EXPECTED_FORMS);
     }
 }

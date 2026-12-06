@@ -1,5 +1,5 @@
 /**
- * کاتالوگ هشت فرم — ترجمهٔ مستقیم GAcc.Forms/FormCatalog.cs نسخهٔ .NET.
+ * کاتالوگ فرم‌ها — ترجمهٔ مستقیم GAcc.Forms/FormCatalog.cs نسخهٔ .NET.
  * منبع واحدِ حقیقت برای هر دو اپ وب و ویندوز؛ هیچ عنوان تکراری به‌جای «کد» برای ناوبری استفاده نمی‌شود.
  */
 import type { FormShellModel, FormSectionInfo, UnitInfo } from "@/types/models";

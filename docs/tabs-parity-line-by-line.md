@@ -1088,3 +1088,31 @@ raw.replace(/var\((--[\w-]+)\)/g, (_, n) =>
 `check-grid-columns.py` درست شکست: کپی‌ها در `FormCatalog.cs` نیستند.
 حالا `COPY_OF_ORIGINAL` هر کپی را با اصلش مقایسه می‌کند، نه با مبدأ .NET،
 تا اگر کسی ستون یک کپی را عوض کند گیت بگیرد.
+
+### ۲۳.۴ تست Rust که جا افتاد و گیتِ تازه‌اش
+
+`cargo test` روی ویندوز شکست:
+
+```
+tests::catalog_is_reachable_from_the_core_crate
+  left: 26   right: 8
+```
+
+علت: عددِ اندازهٔ کاتالوگ در **دو** فایل سخت‌کد شده بود —
+`core/src/catalog.rs` و `core/src/lib.rs`. اولی را به‌روز کردم، دومی از
+چشمم افتاد. این کلاسِ باگ هر بار که تعداد فرم‌ها عوض شود برمی‌گردد، پس
+به‌جای وصله‌ی موردی، منبع حقیقت یکی شد:
+
+```rust
+// core/src/catalog.rs — تنها جای مجاز برای این عدد
+pub const EXPECTED_FORMS: usize = 26;
+
+// core/src/lib.rs — دیگر عدد ندارد
+assert_eq!(catalog::FORMS.len(), catalog::EXPECTED_FORMS);
+```
+
+و `tools/check-form-count.py` (در CI) هر `FORMS.len()` را که با عدد خام
+سنجیده شود رد می‌کند. با خرابی عمدی آزمودم: عدد را برگرداندم، گیت گرفت.
+
+درس: وقتی عددی در دو جا تکرار می‌شود، تست موفق در یک جا هیچ چیز را ثابت
+نمی‌کند. اول باید تکرار را حذف کرد.

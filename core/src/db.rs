@@ -30,7 +30,11 @@ pub fn open(path: &Path) -> rusqlite::Result<Connection> {
 }
 
 /// جایگزینی کامل ردیف‌های یک فرم در یک تراکنش.
-pub fn save_rows(conn: &Connection, code: &str, rows: &[serde_json::Value]) -> rusqlite::Result<()> {
+pub fn save_rows(
+    conn: &Connection,
+    code: &str,
+    rows: &[serde_json::Value],
+) -> rusqlite::Result<()> {
     let tx = conn.unchecked_transaction()?;
     tx.execute("DELETE FROM grid_rows WHERE form_code = ?1", params![code])?;
     {
@@ -46,9 +50,8 @@ pub fn save_rows(conn: &Connection, code: &str, rows: &[serde_json::Value]) -> r
 
 /// خواندن ردیف‌ها به ترتیب شماره.
 pub fn load_rows(conn: &Connection, code: &str) -> rusqlite::Result<Vec<serde_json::Value>> {
-    let mut stmt = conn.prepare(
-        "SELECT payload FROM grid_rows WHERE form_code = ?1 ORDER BY row_number",
-    )?;
+    let mut stmt =
+        conn.prepare("SELECT payload FROM grid_rows WHERE form_code = ?1 ORDER BY row_number")?;
     let rows = stmt
         .query_map(params![code], |row| {
             let raw: String = row.get(0)?;
@@ -69,9 +72,8 @@ pub fn audit(conn: &Connection, event: &str, detail: &str) -> rusqlite::Result<(
 
 /// آخرین رویدادها، تازه‌ترین اول.
 pub fn recent_audit(conn: &Connection, limit: u32) -> rusqlite::Result<Vec<AuditEntry>> {
-    let mut stmt = conn.prepare(
-        "SELECT at, event, detail FROM audit_log ORDER BY id DESC LIMIT ?1",
-    )?;
+    let mut stmt =
+        conn.prepare("SELECT at, event, detail FROM audit_log ORDER BY id DESC LIMIT ?1")?;
     let entries = stmt
         .query_map(params![limit], |row| {
             Ok(AuditEntry {
