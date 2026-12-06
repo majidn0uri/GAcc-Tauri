@@ -1158,3 +1158,46 @@ assert_eq!(catalog::FORMS.len(), catalog::EXPECTED_FORMS);
 فلش کیبورد همان قید را نگه می‌دارد. **۸/۸**.
 
 چهار گیت تازه در `check-tabs-parity.mjs`، هر چهار با خرابی عمدی آزموده شدند.
+
+## ۲۵. دکمهٔ کوچک‌کردن هیچ کاری نمی‌کرد
+
+کاربر: «وقتی من دکمهٔ مینی‌مایز را می‌زنم مینی‌مایز نمی‌گردد.»
+
+### ۲۵.۱ علت
+
+مرجع، `FormWindow.xaml.cs`:
+
+```csharp
+// ---------------------------------------------- کنترل پنجره (سه آیکن)
+private void OnMinimize(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+private void OnMaximize(object sender, RoutedEventArgs e) => ToggleMaximize();
+private void OnClose(object sender, RoutedEventArgs e)    => Close();
+```
+
+سه آیکن، هر سه روی **پنجره**. در نسخهٔ وب، دومی و سومی درست به
+`windowAction()` وصل بودند، ولی اولی به `toggleFormMin` — یک بولین
+zustand به نام `formMinimized` با کامنت «همان `.form-shell.is-min` نسخهٔ
+اصلی». آن کلاس در .NET **وجود خارجی ندارد**؛ `grep` روی کل درخت
+`extracted/ai` تنها دو نتیجه داد و هر دو `WindowState.Minimized` بودند.
+پس `formMinimized` هیچ‌وقت توسط هیچ کامپوننتی خوانده نمی‌شد: دکمه یک
+بولین را برمی‌گرداند و هیچ اتفاقی نمی‌افتاد.
+
+### ۲۵.۲ رفع
+
+`onClick={() => void windowAction("minimize")}` — همان مسیری که دو دکمهٔ
+دیگر می‌روند. مجوزهای Tauri از قبل درست بودند (`allow-minimize`،
+`allow-toggle-maximize`، `allow-close`)، پس فقط کد اشتباه بود.
+
+`formMinimized` و `toggleFormMin` هم از استور **حذف** شدند. اگر می‌ماندند،
+دوباره کسی به آن‌ها وصل می‌شد و همان باگ برمی‌گشت.
+
+### ۲۵.۳ گیت
+
+`tools/check-window-controls.py` چهار چیز را می‌سنجد: هر سه کنش در
+`windowAction` به API واقعی برسند، هر سه دکمه به `windowAction` وصل باشند،
+هیچ دکمه‌ای به `formMinimized` وصل نباشد و مجوزهای Tauri کامل باشند.
+با برگرداندن `onClick={toggleMin}` آزمودم — گرفت.
+
+نکتهٔ روشی: این باگ با **هیچ نوع تست واحدی** پیدا نمی‌شد. تایپ‌اسکریپت
+سالم بود (بولین وجود داشت)، ظاهر دکمه سالم بود، و کلیک هیچ خطایی نمی‌داد.
+تنها راه، مقایسهٔ **رفتار** با کد .NET بود.

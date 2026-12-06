@@ -33,9 +33,17 @@ export function TitleBar({
   const navigate = useNavigate();
   const railCollapsed = useUI((s) => s.railCollapsed);
   const toggleRail = useUI((s) => s.toggleRail);
-  const minimized = useUI((s) => s.formMinimized);
-  const toggleMin = useUI((s) => s.toggleFormMin);
-
+  /**
+   * سه آیکن کنترل پنجره — عیناً `FormWindow.xaml.cs`:
+   *
+   *     private void OnMinimize(...) => WindowState = WindowState.Minimized;
+   *     private void OnMaximize(...) => ToggleMaximize();
+   *     private void OnClose(...)    => Close();
+   *
+   * هر سه روی **پنجره** عمل می‌کنند، نه روی محتوا. نسخهٔ قبلی آیکن کوچک
+   * را به `formMinimized` وصل می‌کرد — یک بولین در استور که هیچ کامپوننتی
+   * نمی‌خواندش، پس دکمه هیچ کاری نمی‌کرد.
+   */
   async function windowAction(action: "minimize" | "maximize" | "close") {
     if (isTauri()) {
       const { getCurrentWindow } = await import("@tauri-apps/api/window");
@@ -103,18 +111,14 @@ export function TitleBar({
       <div className="flex flex-none items-center gap-0.5" role="group" aria-label="کنترل پنجرهٔ فرم">
         <ThemePicker />
 
-        <IconTip label={minimized ? "بازگردانی" : "کوچک‌کردن"}>
+        <IconTip label="کوچک‌کردن">
           <button
             type="button"
-            onClick={toggleMin}
-            aria-pressed={minimized}
-            aria-label={minimized ? "بازگردانی فرم" : "کوچک‌کردن فرم"}
-            className={cn(
-              "grid h-[30px] w-[30px] place-items-center rounded-[10px] text-muted transition-colors",
-              minimized ? "bg-lime-soft text-forest" : "hover:bg-mint hover:text-forest"
-            )}
+            onClick={() => void windowAction("minimize")}
+            aria-label="کوچک‌کردن پنجره"
+            className="grid h-[30px] w-[30px] place-items-center rounded-[10px] text-muted transition-colors hover:bg-mint hover:text-forest"
           >
-            {minimized ? <ArrowLeft className="h-3.5 w-3.5 -rotate-45" /> : <Minus className="h-3.5 w-3.5" />}
+            <Minus className="h-3.5 w-3.5" />
           </button>
         </IconTip>
 

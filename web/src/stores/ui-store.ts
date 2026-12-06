@@ -6,9 +6,6 @@ interface UIState {
   /** جمع‌شدن سایدبار (ریل) در دسکتاپ */
   railCollapsed: boolean;
   toggleRail: () => void;
-  /** فرم کوچک‌شده — همان .form-shell.is-min نسخهٔ اصلی */
-  formMinimized: boolean;
-  toggleFormMin: () => void;
   setRail: (v: boolean) => void;
 
   /** تب‌های باز به تفکیک بخش — همان FormTabStore نسخهٔ اصلی */
@@ -32,8 +29,6 @@ export const useUI = create<UIState>()(
     (set, get) => ({
       railCollapsed: false,
       toggleRail: () => set((s) => ({ railCollapsed: !s.railCollapsed })),
-      formMinimized: false,
-      toggleFormMin: () => set((s) => ({ formMinimized: !s.formMinimized })),
       setRail: (v) => set({ railCollapsed: v }),
 
       tabsBySection: {},
@@ -85,7 +80,6 @@ export const useUI = create<UIState>()(
       name: "gacc.ui.v3",
       partialize: (s) => ({
         railCollapsed: s.railCollapsed,
-        formMinimized: s.formMinimized,
         tabsBySection: s.tabsBySection,
         activeBySection: s.activeBySection,
         theme: s.theme

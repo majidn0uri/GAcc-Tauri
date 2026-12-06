@@ -23,6 +23,8 @@ jobs:
         run: python3 tools/check-grid-columns.py
       - name: تعداد فرم‌ها فقط یک منبع حقیقت داشته باشد
         run: python3 tools/check-form-count.py
+      - name: سه دکمهٔ کنترل پنجره باید روی پنجره عمل کنند
+        run: python3 tools/check-window-controls.py
       - name: اجرای آفلاین — هیچ تماس شبکه‌ای در مسیر عادی نباشد
         run: python3 tools/check-offline.py
       - name: قاب پنجرهٔ دسکتاپ (transparent=true + decorations=false)
