@@ -331,6 +331,15 @@ console.log("\n── native-contract ports ──");
   const tabSquareBottom = /`\$\{M\.tabCornerRadius\}px \$\{M\.tabCornerRadius\}px 0 0`/.test(stripSrc);
   if (!tabSquareBottom) fail++;
   console.log(`${tabSquareBottom ? "ok  " : "FAIL"}  tab bottom corners are square (CornerRadius 9,9,0,0)`);
+
+  // `FormTabNeck` همه‌چیز را در مربعِ r×r کلیپ می‌کند:
+  //     dc.PushClip(square); ... dc.Pop();
+  // بدون این، گرادیان یک **رنگ‌آمیزی** است نه **شکل**: دایرهٔ r=6.5 روی
+  // گوشه تا 6.5·√2 می‌رسد و رنگ به بیرون مربع پاشیده می‌شود. اندازه‌گیری
+  // شد: ۲٫۵px سرریز به چپ و پایین — همان «نچسبیده» که با چشم دیده می‌شد.
+  const filletClipped = /clipPath:\s*"inset\(0\)"/.test(stripSrc);
+  if (!filletClipped) fail++;
+  console.log(`${filletClipped ? "ok  " : "FAIL"}  fillet is clipped to its r x r square (PushClip)`);
 }
 
 console.log(`\n${fail === 0 ? "[tabs] OK — constants, rail math and native-contract ports all match .NET" : `[tabs] FAIL — ${fail} mismatch(es)`}`);
