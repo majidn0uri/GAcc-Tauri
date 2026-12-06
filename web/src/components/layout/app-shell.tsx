@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useUI } from "@/stores/ui-store";
 import { Sidebar } from "@/components/layout/sidebar";
@@ -26,7 +26,13 @@ export function AppShell() {
   const location = useLocation();
   const railCollapsed = useUI((s) => s.railCollapsed);
 
-  const guest = new URLSearchParams(location.search).get("guest") === "1";
+  // مهمان باید از هر ناوبری جان سالم به‌در ببرد: سایدبار و تب‌ها با
+  // `?guest=1` ساخته نمی‌شوند، پس پرچم را یک بار می‌بینیم و نگه می‌داریم.
+  // بدون این، کلیک روی هر فرم در حالت مهمان به `/login` می‌افتد.
+  const guestParam = new URLSearchParams(location.search).get("guest") === "1";
+  const remembered = useRef(false);
+  if (guestParam) remembered.current = true;
+  const guest = guestParam || remembered.current;
   const formMatch = location.pathname.match(/^\/forms\/([^/]+)/);
   const form = formMatch ? getForm(formMatch[1]) : null;
 

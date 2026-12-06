@@ -32,7 +32,10 @@ function valueFor(form: FormShellModel, columnKey: string, rowIndex: number): st
 
   if (columnKey === "row") return toPersianDigits(rowIndex + 1);
 
-  switch (form.code) {
+  // کپی‌های BGT-AGR-03…20 همان قالب BGT-AGR-01 را می‌گیرند.
+  const code = /^BGT-AGR-(0[3-9]|1[0-9]|20)$/.test(form.code) ? "BGT-AGR-01" : form.code;
+
+  switch (code) {
     case "BGT-AGR-01":
       if (column.title === "نوع سند") return pick(["ابلاغ", "مبادله", "اصلاحیه"]);
       if (column.title === "شمارهٔ موافقتنامه") return toPersianDigits(`1405-${(rowIndex + 1) * 37}`);

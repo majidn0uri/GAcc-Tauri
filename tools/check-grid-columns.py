@@ -76,9 +76,19 @@ def read_ts() -> dict[str, list[dict]]:
     return out
 
 
+# کپی‌های گروه ۱ واحد ۱ (`BGT-AGR-03…20`) در کاتالوگ .NET وجود ندارند —
+# عمداً برای تست بارگذاری ساخته شده‌اند و ستون‌هایشان همان BGT-AGR-01 است.
+# مقایسه فقط فرم‌هایی را می‌سنجد که در مبدأ حاضرند؛ ستون‌های کپی هم
+# جداگانه با اصل مقایسه می‌شوند تا از نسخهٔ اصلی جدا نیفتند.
+COPY_OF_ORIGINAL = {f"BGT-AGR-{n:02d}": "BGT-AGR-01" for n in range(3, 21)}
+
+
 def diff(a: dict, b: dict) -> list[str]:
     problems: list[str] = []
-    for code in sorted(set(a) | set(b)):
+    for code, src in COPY_OF_ORIGINAL.items():
+        if code in b and src in a and b[code] != a[src]:
+            problems.append(f"{code}: columns differ from its original {src}")
+    for code in sorted(set(a) | set(b) - set(COPY_OF_ORIGINAL)):
         ca, cb = a.get(code, []), b.get(code, [])
         if code not in a:
             problems.append(f"{code}: missing in the original")

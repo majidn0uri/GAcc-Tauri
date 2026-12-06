@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   BookOpen,
   ChevronDown,
@@ -32,6 +32,7 @@ const GROUP_ICONS: Record<string, typeof Wallet> = {
 export function Sidebar({ section }: { section?: string }) {
   const railCollapsed = useUI((s) => s.railCollapsed);
   const navigate = useNavigate();
+  const location = useLocation();
   const user = useSession((s) => s.user);
   const signOut = useSession((s) => s.signOut);
 
@@ -168,7 +169,7 @@ export function Sidebar({ section }: { section?: string }) {
                       onClick={() => {
                         setUnitMenuOpen(false);
                         setSearch("");
-                        navigate(`/forms/${unit.code}`);
+                        navigate(`/forms/${unit.code}${location.search.includes("guest=1") ? "?guest=1" : ""}`);
                       }}
                       className={cn(
                         "flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-xs transition-colors",
@@ -289,7 +290,7 @@ export function Sidebar({ section }: { section?: string }) {
                             style={{ paddingInlineStart: 34 }}
                           >
                             <NavLink
-                              to={`/forms/${item.code}`}
+                              to={`/forms/${item.code}${location.search.includes("guest=1") ? "?guest=1" : ""}`}
                               className={({ isActive }) =>
                                 cn(
                                   "relative block truncate transition-colors",
