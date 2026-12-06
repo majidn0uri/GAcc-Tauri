@@ -300,14 +300,14 @@ a { color: inherit; text-decoration: none; }
 .p-link { display: flex; flex-direction: column; flex: 1; }
 
 .p-media {
-  position: relative; height: 150px; display: grid; place-items: center;
+  position: relative; height: 169px; display: grid; place-items: center;  /* ۵ میلی‌متر بلندتر از ۱۵۰ */
   background:
     radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--p-tint) 22%, transparent) 0%, transparent 62%),
     var(--sand);
   border-bottom: 1px solid var(--line);
 }
 
-.p-glyph { width: 62px; height: 62px; color: var(--p-tint); opacity: .9; }
+.p-glyph { width: 68px; height: 68px; color: var(--p-tint); opacity: .9; }
 
 .p-badge {
   position: absolute; top: 9px; inset-inline-start: 9px;
@@ -1234,7 +1234,7 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible { outline: none; }
    کادر بمانند (نه ۴ تای شکسته در چند ردیف). */
 .zone-rail {
   display: grid; grid-auto-flow: column;
-  grid-auto-columns: 236px;          /* عرض ثابت هر کارت */
+  grid-auto-columns: 217px;          /* عرض ثابت هر کارت — ۵ میلی‌متر کمتر از ۲۳۶ */
   gap: 14px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -1266,7 +1266,7 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible { outline: none; }
 .home .zone .p-grid { grid-template-columns: none; }
 
 @media (max-width: 780px) {
-  .zone-rail { grid-auto-columns: 208px; }
+  .zone-rail { grid-auto-columns: 192px; }
   .zone-tools .sec-more { display: none; }   /* فقط دکمه‌ها در موبایل */
 }
 
