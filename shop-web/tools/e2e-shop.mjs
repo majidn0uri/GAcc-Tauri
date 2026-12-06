@@ -81,6 +81,35 @@ for (const [k, base] of Object.entries(BASES)) {
   R.h1Count = await p.locator("h1").count();
   R.catZone = await p.locator(".zone.is-cats").count();
 
+  // ۱ب-۳) بنرهای ساید به ساید: هم‌عرض، هم‌ارتفاع، یک ردیف، و جمع عرض+فاصله‌ها
+  //        دقیقاً برابر عرض هیروی تکی.
+  const bannerGeo = await p.evaluate(() => {
+    const hero = document.querySelector(".hero-slider").getBoundingClientRect();
+    const rows = [...document.querySelectorAll(".banner-row")].map((row) => {
+      const boxes = [...row.children].map((c) => c.getBoundingClientRect());
+      const gap = parseFloat(getComputedStyle(row).gap);
+      const total = boxes.reduce((a, b) => a + b.width, 0) + gap * (boxes.length - 1);
+      const ws = boxes.map((b) => +b.width.toFixed(1));
+      const hs = boxes.map((b) => +b.height.toFixed(1));
+      const tops = new Set(boxes.map((b) => Math.round(b.top)));
+      return {
+        n: boxes.length,
+        equalW: Math.max(...ws) - Math.min(...ws) < 0.2,
+        equalH: new Set(hs).size === 1,
+        oneRow: tops.size === 1,
+        sumOk: Math.abs(total - hero.width) < 0.6,
+        total: Math.round(total),
+      };
+    });
+    return { heroW: Math.round(hero.width), rows };
+  });
+  R.bannerCols = bannerGeo.rows.map((r) => r.n).join(",");
+  R.bannerEqualWidths = bannerGeo.rows.map((r) => r.equalW).join(",");
+  R.bannerEqualHeights = bannerGeo.rows.map((r) => r.equalH).join(",");
+  R.bannerOneRow = bannerGeo.rows.map((r) => r.oneRow).join(",");
+  R.bannerSumMatchesHero = bannerGeo.rows.map((r) => r.sumOk).join(",");
+  R.bannerSumVsHero = `${bannerGeo.rows.map((r) => r.total).join(",")} / ${bannerGeo.heroW}`;
+
   // جای فیزیکی دکمه‌ها: در RTL «قبلی» باید سمت راست باشد و «بعدی» سمت چپ.
   // (این ایراد یک بار از دست رفت چون هر دو نسخه به یک شکل غلط بودند.)
   const arrowSide = await p.evaluate(() => {

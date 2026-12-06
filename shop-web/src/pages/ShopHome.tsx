@@ -1,6 +1,6 @@
 // راهنمای فایل: صفحهٔ اصلی — آینهٔ Components/Pages/ShopHome.razor.
 // ترتیب: هیرو ۵ اسلایدی → تخفیف ویژه → ۲ بنر ساید به ساید → پیشنهاد امروز
-// → ۳ بنر → پرفروش‌ترین‌ها → ۴ بنر → داغ‌ترین‌های امروز → هیروی پایانی.
+// → ۳ بنر → پرفروش‌ترین‌ها → ۲ بنر → داغ‌ترین‌های امروز → هیروی پایانی.
 
 import { Glyph } from "../components/Glyph";
 import { HeroCarousel } from "../components/HeroCarousel";
@@ -110,7 +110,7 @@ export function ShopHome({ data }: { data: ShopData }) {
           </div>
         </section>
 
-        <CompactHero banners={banners.slice(5, 9)} />
+        <CompactHero banners={banners.slice(5, 7)} />
 
         <section className={`zone is-hot ${railHot.zoneClass}`} aria-labelledby="zone-hot">
           <div className="zone-head">

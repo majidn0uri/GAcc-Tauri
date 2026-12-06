@@ -1289,7 +1289,10 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible { outline: none; }
    هیچه اسکرول/دکمه‌ای ندارند — فقط یک لینک CTA. */
 .banner-row {
   display: grid;
+  /* همهٔ ستون‌ها هم‌عرض‌اند و grid دقیقاً عرض ردیف را پر می‌کند:
+     جمع عرض n بنر + (n-1) فاصله = عرض هیروی تکی. هیچ عدد ثابتی لازم نیست. */
   grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+  grid-auto-rows: 1fr;      /* همهٔ بنرهای ردیف هم‌ارتفاع */
   gap: 16px;
   margin-top: 30px;
 }
@@ -1297,7 +1300,7 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible { outline: none; }
 .banner-row[data-cols="3"] { --cols: 3; }
 .banner-row[data-cols="4"] { --cols: 4; }
 
-.hero-compact { position: relative; }
+.hero-compact { position: relative; height: 100%; }
 .banner-row > .hero-compact { margin-top: 0; }
 .home > .hero-compact { margin-top: 30px; }
 
@@ -1305,6 +1308,7 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible { outline: none; }
   position: relative; overflow: hidden;
   display: flex; flex-direction: column; justify-content: space-between;
   gap: 18px;
+  height: 100%;             /* همراه grid-auto-rows:1fr → هم‌ارتفاع کامل */
   min-height: 168px;
   padding: 20px 22px;
   border-radius: var(--r-surface);
