@@ -41,7 +41,17 @@ const PATHS: Record<string, string> = {
   book: "<path d='M5 4.5h11.5a2.5 2.5 0 0 1 2.5 2.5v12.5H7.5A2.5 2.5 0 0 1 5 17z'/><path d='M5 17a2.5 2.5 0 0 1 2.5-2.5H19'/><path d='M8.5 8h7'/>",
   printer: "<path d='M7 8V3.5h10V8'/><rect x='3.5' y='8' width='17' height='8' rx='2'/><path d='M7 13h10v7.5H7z'/>",
   desk: "<path d='M3 9.5h18'/><path d='M5.5 9.5v10M18.5 9.5v10'/><path d='M8 9.5V5h8v4.5'/>",
+  user: "<circle cx='12' cy='8' r='4'/><path d='M4.5 20.5a7.5 7.5 0 0 1 15 0'/>",
   box: "<path d='M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z'/><path d='M4 7.5 12 12l8-4.5M12 12v9'/>",
+  grid: "<rect x='3.5' y='3.5' width='7' height='7' rx='1.5'/><rect x='13.5' y='3.5' width='7' height='7' rx='1.5'/><rect x='3.5' y='13.5' width='7' height='7' rx='1.5'/><rect x='13.5' y='13.5' width='7' height='7' rx='1.5'/>",
+  tag: "<path d='M4 4.5h7l8.5 8.5-6.5 6.5L4.5 11z'/><circle cx='8' cy='8' r='1.4' fill='currentColor'/>",
+  sliders: "<path d='M4 7h10M18 7h2M4 17h2M10 17h10'/><circle cx='16' cy='7' r='2'/><circle cx='8' cy='17' r='2'/>",
+  shield: "<path d='M12 3.5 5 6v6c0 4.4 3 7.6 7 8.5 4-.9 7-4.1 7-8.5V6z'/><path d='M9 12l2 2 4-4'/>",
+  clock: "<circle cx='12' cy='12' r='8.5'/><path d='M12 7v5.5l3.5 2'/>",
+  pin: "<path d='M12 21s6-6.2 6-11a6 6 0 0 0-12 0c0 4.8 6 11 6 11z'/><circle cx='12' cy='10' r='2.2'/>",
+  edit: "<path d='M4 20l1-4.5L16 4.5a2.1 2.1 0 0 1 3 3L8 18.5z'/><path d='M14.5 6 18 9.5'/>",
+  compare: "<path d='M9.5 4.5h5M12 4.5v5'/><path d='M6 9.5h12'/><path d='M6 9.5 3 15h6z'/><path d='M18 9.5 15 15h6z'/><path d='M12 9.5v10'/>",
+  "heart-fill": "<path d='M12 20s-7.5-4.6-7.5-10A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7.5 3c0 5.4-7.5 10-7.5 10z' fill='currentColor'/>",
 };
 
 export function Glyph({

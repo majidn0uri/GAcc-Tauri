@@ -7,12 +7,26 @@ import fs from "node:fs";
 const A = "http://127.0.0.1:5280", B = "http://127.0.0.1:5174";
 const pages = [
   ["home", "/"],
+  ["categories", "/categories"],
+  ["cat-landing", "/c/digital"],
   ["list", "/products"],
   ["list-cat", "/products?cat=home"],
   ["list-sort", "/products?sort=cheap"],
+  ["list-filter", "/products?brand=bose&min=500000&rating=4&stock=1"],
+  ["search", "/search?q=" + encodeURIComponent("قهوه")],
+  ["search-empty", "/search"],
+  ["deals", "/deals"],
+  ["filters", "/filters?brand=b1&stock=1"],
   ["detail", "/product/P-1007"],
   ["detail2", "/product/P-1001"],
   ["cart", "/cart"],
+  ["checkout", "/checkout"],
+  ["account", "/account"],
+  ["account-addr", "/account?tab=addresses"],
+  ["account-prof", "/account?tab=profile"],
+  ["wishlist", "/wishlist"],
+  ["compare", "/compare"],
+  ["seller", "/seller/s1"],
   ["404", "/nope"],
 ];
 

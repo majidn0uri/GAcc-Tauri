@@ -15,56 +15,666 @@
     "primaryCta": "شروع خرید",
     "secondaryCta": "دیدن پیشنهادها",
     "stats": [
-      { "value": "۱۲٬۴۰۰", "label": "کالا" },
-      { "value": "۹۸٪", "label": "رضایت مشتری" },
-      { "value": "۲۴ ساعت", "label": "ارسال سریع" }
+      {
+        "value": "۱۲٬۴۰۰",
+        "label": "کالا"
+      },
+      {
+        "value": "۹۸٪",
+        "label": "رضایت مشتری"
+      },
+      {
+        "value": "۲۴ ساعت",
+        "label": "ارسال سریع"
+      }
     ]
   },
   "categories": [
-    { "id": "digital", "name": "کالای دیجیتال", "icon": "device", "count": 3840 },
-    { "id": "home", "name": "خانه و آشپزخانه", "icon": "home", "count": 2910 },
-    { "id": "clothing", "name": "پوشاک و کیف", "icon": "shirt", "count": 2180 },
-    { "id": "beauty", "name": "زیبایی و سلامت", "icon": "sparkle", "count": 1560 },
-    { "id": "sport", "name": "ورزش و سفر", "icon": "ball", "count": 1120 },
-    { "id": "office", "name": "اداری و تحریر", "icon": "pen", "count": 790 }
+    {
+      "id": "digital",
+      "name": "کالای دیجیتال",
+      "icon": "device",
+      "count": 3840
+    },
+    {
+      "id": "home",
+      "name": "خانه و آشپزخانه",
+      "icon": "home",
+      "count": 2910
+    },
+    {
+      "id": "clothing",
+      "name": "پوشاک و کیف",
+      "icon": "shirt",
+      "count": 2180
+    },
+    {
+      "id": "beauty",
+      "name": "زیبایی و سلامت",
+      "icon": "sparkle",
+      "count": 1560
+    },
+    {
+      "id": "sport",
+      "name": "ورزش و سفر",
+      "icon": "ball",
+      "count": 1120
+    },
+    {
+      "id": "office",
+      "name": "اداری و تحریر",
+      "icon": "pen",
+      "count": 790
+    }
   ],
   "products": [
-    { "id": "P-1001", "name": "هدفون بی‌سیم نویزکاه", "category": "digital", "price": 4890000, "oldPrice": 5600000, "rating": 4.6, "reviews": 1240, "badge": "پرفروش", "color": "#114d3e", "glyph": "headphone", "desc": "حذف فعال نویز، ۳۰ ساعت باتری، اتصال دو دستگاه هم‌زمان." },
-    { "id": "P-1002", "name": "ساعت هوشمند ورزشی", "category": "digital", "price": 3250000, "oldPrice": null, "rating": 4.3, "reviews": 860, "badge": null, "color": "#0b392e", "glyph": "watch", "desc": "پایش ضربان، GPS داخلی، ضدآب ۵۰ متر." },
-    { "id": "P-1003", "name": "لپ‌تاپ ۱۴ اینچ کاری", "category": "digital", "price": 46900000, "oldPrice": 52000000, "rating": 4.8, "reviews": 320, "badge": "تخفیف", "color": "#34473f", "glyph": "laptop", "desc": "پردازندهٔ ۱۲ هسته‌ای، ۱۶ گیگ رم، صفحهٔ مات." },
-    { "id": "P-1004", "name": "قاب گوشی مگ‌سیف", "category": "digital", "price": 690000, "oldPrice": null, "rating": 4.1, "reviews": 2140, "badge": null, "color": "#81998a", "glyph": "phone", "desc": "مغناطیس کامل، مقاوم به ضربه، شفاف ضدزردی." },
-    { "id": "P-1005", "name": "چراغ رومیزی مینیمال", "category": "home", "price": 1180000, "oldPrice": 1450000, "rating": 4.4, "reviews": 540, "badge": "تخفیف", "color": "#72f5a8", "glyph": "lamp", "desc": "نور سه حالته، بازوی چرخان، مصرف کم." },
-    { "id": "P-1006", "name": "ست قابلمه گرانیتی", "category": "home", "price": 2980000, "oldPrice": null, "rating": 4.5, "reviews": 930, "badge": "پرفروش", "color": "#0b392e", "glyph": "pot", "desc": "شش‌تکه، نچسب، مناسب همهٔ اجاق‌ها." },
-    { "id": "P-1007", "name": "ماشین قهوه اسپرسو", "category": "home", "price": 12900000, "oldPrice": 14900000, "rating": 4.7, "reviews": 410, "badge": "تخفیف", "color": "#114d3e", "glyph": "coffee", "desc": "فشار ۲۰ بار، بخار شیر، مخزن ۱٫۸ لیتری." },
-    { "id": "P-1008", "name": "روبالشی کتان", "category": "home", "price": 390000, "oldPrice": null, "rating": 4.0, "reviews": 1720, "badge": null, "color": "#ede8da", "glyph": "pillow", "desc": "کتان طبیعی، رنگ‌ثابت، دو عددی." },
-    { "id": "P-1009", "name": "کاپشن زمستانی", "category": "clothing", "price": 3450000, "oldPrice": 4200000, "rating": 4.2, "reviews": 680, "badge": "تخفیف", "color": "#34473f", "glyph": "jacket", "desc": "پر مصنوعی، ضدآب سبک، جیب داخلی." },
-    { "id": "P-1010", "name": "کفش پیاده‌روی", "category": "clothing", "price": 2190000, "oldPrice": null, "rating": 4.4, "reviews": 1120, "badge": null, "color": "#81998a", "glyph": "shoe", "desc": "زیرهٔ فوم برگشتی، رویهٔ تنفس‌پذیر." },
-    { "id": "P-1011", "name": "کیف چرم دستی", "category": "clothing", "price": 4100000, "oldPrice": 4800000, "rating": 4.6, "reviews": 290, "badge": "تخفیف", "color": "#0b392e", "glyph": "bag", "desc": "چرم طبیعی، آستر پارچه‌ای، بند قابل تنظیم." },
-    { "id": "P-1012", "name": "شال نخی طرح‌دار", "category": "clothing", "price": 780000, "oldPrice": null, "rating": 4.0, "reviews": 860, "badge": null, "color": "#72f5a8", "glyph": "scarf", "desc": "نخ پنبه، رنگ‌بندی متنوع، مناسب هر فصل." },
-    { "id": "P-1013", "name": "سرم آبرسان ویتامین C", "category": "beauty", "price": 1290000, "oldPrice": 1590000, "rating": 4.5, "reviews": 1480, "badge": "تخفیف", "color": "#ede8da", "glyph": "drop", "desc": "۳۰ میلی‌لیتر، مناسب پوست مختلط، بدون عطر." },
-    { "id": "P-1014", "name": "ست براش آرایشی", "category": "beauty", "price": 940000, "oldPrice": null, "rating": 4.2, "reviews": 620, "badge": null, "color": "#81998a", "glyph": "brush", "desc": "۱۲ عددی، موی مصنوعی، کیف حمل." },
-    { "id": "P-1015", "name": "ماساژور گردنی", "category": "beauty", "price": 2450000, "oldPrice": 2890000, "rating": 4.3, "reviews": 380, "badge": "تخفیف", "color": "#114d3e", "glyph": "heart", "desc": "حرارتی، شش حالت، شارژ USB." },
-    { "id": "P-1016", "name": "دمبل قابل تنظیم", "category": "sport", "price": 5850000, "oldPrice": null, "rating": 4.7, "reviews": 210, "badge": "پرفروش", "color": "#34473f", "glyph": "dumbbell", "desc": "۲ تا ۲۴ کیلو، مکانیزم چرخشی، جفت." },
-    { "id": "P-1017", "name": "کیف کوهنوردی ۴۰ لیتری", "category": "sport", "price": 1980000, "oldPrice": 2400000, "rating": 4.4, "reviews": 470, "badge": "تخفیف", "color": "#0b392e", "glyph": "backpack", "desc": "پشتی تنفسی، روکش باران، بند سینه." },
-    { "id": "P-1018", "name": "تشک یوگا ضدلغزش", "category": "sport", "price": 890000, "oldPrice": null, "rating": 4.1, "reviews": 1330, "badge": null, "color": "#72f5a8", "glyph": "mat", "desc": "۶ میلی‌متر، TPE بدون لاتکس، بند حمل." },
-    { "id": "P-1019", "name": "دفتر یادداشت جلد سخت", "category": "office", "price": 260000, "oldPrice": null, "rating": 4.3, "reviews": 940, "badge": null, "color": "#ede8da", "glyph": "book", "desc": "A5، ۲۰۰ برگ، کاغذ ۸۰ گرمی." },
-    { "id": "P-1020", "name": "خودکار ژله‌ای ده‌رنگ", "category": "office", "price": 185000, "oldPrice": 230000, "rating": 4.0, "reviews": 2100, "badge": "تخفیف", "color": "#81998a", "glyph": "pen", "desc": "ده رنگ، نوک ۰٫۵، جوهر سریع‌خشک." },
-    { "id": "P-1021", "name": "چاپگر رنگی بی‌سیم", "category": "office", "price": 8950000, "oldPrice": 9900000, "rating": 4.2, "reviews": 160, "badge": "تخفیف", "color": "#114d3e", "glyph": "printer", "desc": "چاپ دوطرفه، Wi-Fi، اسکنر تخت." },
-    { "id": "P-1022", "name": "میز تحریر جمع‌شو", "category": "office", "price": 6300000, "oldPrice": null, "rating": 4.4, "reviews": 230, "badge": null, "color": "#34473f", "glyph": "desk", "desc": "۱۲۰ سانتی، پایهٔ فلزی، رنگ گردویی." }
+    {
+      "id": "P-1001",
+      "name": "هدفون بی‌سیم نویزکاه",
+      "category": "digital",
+      "price": 4890000,
+      "oldPrice": 5600000,
+      "rating": 4.6,
+      "reviews": 1240,
+      "badge": "پرفروش",
+      "color": "#114d3e",
+      "glyph": "headphone",
+      "desc": "حذف فعال نویز، ۳۰ ساعت باتری، اتصال دو دستگاه هم‌زمان.",
+      "brand": "b1",
+      "seller": "s1",
+      "stock": 18
+    },
+    {
+      "id": "P-1002",
+      "name": "ساعت هوشمند ورزشی",
+      "category": "digital",
+      "price": 3250000,
+      "oldPrice": null,
+      "rating": 4.3,
+      "reviews": 860,
+      "badge": null,
+      "color": "#0b392e",
+      "glyph": "watch",
+      "desc": "پایش ضربان، GPS داخلی، ضدآب ۵۰ متر.",
+      "brand": "b2",
+      "seller": "s1",
+      "stock": 24
+    },
+    {
+      "id": "P-1003",
+      "name": "لپ‌تاپ ۱۴ اینچ کاری",
+      "category": "digital",
+      "price": 46900000,
+      "oldPrice": 52000000,
+      "rating": 4.8,
+      "reviews": 320,
+      "badge": "تخفیف",
+      "color": "#34473f",
+      "glyph": "laptop",
+      "desc": "پردازندهٔ ۱۲ هسته‌ای، ۱۶ گیگ رم، صفحهٔ مات.",
+      "brand": "b2",
+      "seller": "s1",
+      "stock": 6
+    },
+    {
+      "id": "P-1004",
+      "name": "قاب گوشی مگ‌سیف",
+      "category": "digital",
+      "price": 690000,
+      "oldPrice": null,
+      "rating": 4.1,
+      "reviews": 2140,
+      "badge": null,
+      "color": "#81998a",
+      "glyph": "phone",
+      "desc": "مغناطیس کامل، مقاوم به ضربه، شفاف ضدزردی.",
+      "brand": "b1",
+      "seller": "s3",
+      "stock": 0
+    },
+    {
+      "id": "P-1005",
+      "name": "چراغ رومیزی مینیمال",
+      "category": "home",
+      "price": 1180000,
+      "oldPrice": 1450000,
+      "rating": 4.4,
+      "reviews": 540,
+      "badge": "تخفیف",
+      "color": "#6fbf83",
+      "glyph": "lamp",
+      "desc": "نور سه حالته، بازوی چرخان، مصرف کم.",
+      "brand": "b3",
+      "seller": "s2",
+      "stock": 31
+    },
+    {
+      "id": "P-1006",
+      "name": "ست قابلمه گرانیتی",
+      "category": "home",
+      "price": 2980000,
+      "oldPrice": null,
+      "rating": 4.5,
+      "reviews": 930,
+      "badge": "پرفروش",
+      "color": "#0b392e",
+      "glyph": "pot",
+      "desc": "شش‌تکه، نچسب، مناسب همهٔ اجاق‌ها.",
+      "brand": "b8",
+      "seller": "s2",
+      "stock": 12
+    },
+    {
+      "id": "P-1007",
+      "name": "ماشین قهوه اسپرسو",
+      "category": "home",
+      "price": 12900000,
+      "oldPrice": 14900000,
+      "rating": 4.7,
+      "reviews": 410,
+      "badge": "تخفیف",
+      "color": "#114d3e",
+      "glyph": "coffee",
+      "desc": "فشار ۲۰ بار، بخار شیر، مخزن ۱٫۸ لیتری.",
+      "brand": "b3",
+      "seller": "s2",
+      "stock": 9
+    },
+    {
+      "id": "P-1008",
+      "name": "روبالشی کتان",
+      "category": "home",
+      "price": 390000,
+      "oldPrice": null,
+      "rating": 4.0,
+      "reviews": 1720,
+      "badge": null,
+      "color": "#b7a98a",
+      "glyph": "pillow",
+      "desc": "کتان طبیعی، رنگ‌ثابت، دو عددی.",
+      "brand": "b8",
+      "seller": "s2",
+      "stock": 40
+    },
+    {
+      "id": "P-1009",
+      "name": "کاپشن زمستانی",
+      "category": "clothing",
+      "price": 3450000,
+      "oldPrice": 4200000,
+      "rating": 4.2,
+      "reviews": 680,
+      "badge": "تخفیف",
+      "color": "#34473f",
+      "glyph": "jacket",
+      "desc": "پر مصنوعی، ضدآب سبک، جیب داخلی.",
+      "brand": "b4",
+      "seller": "s3",
+      "stock": 15
+    },
+    {
+      "id": "P-1010",
+      "name": "کفش پیاده‌روی",
+      "category": "clothing",
+      "price": 2190000,
+      "oldPrice": null,
+      "rating": 4.4,
+      "reviews": 1120,
+      "badge": null,
+      "color": "#81998a",
+      "glyph": "shoe",
+      "desc": "زیرهٔ فوم برگشتی، رویهٔ تنفس‌پذیر.",
+      "brand": "b4",
+      "seller": "s5",
+      "stock": 21
+    },
+    {
+      "id": "P-1011",
+      "name": "کیف چرم دستی",
+      "category": "clothing",
+      "price": 4100000,
+      "oldPrice": 4800000,
+      "rating": 4.6,
+      "reviews": 290,
+      "badge": "تخفیف",
+      "color": "#0b392e",
+      "glyph": "bag",
+      "desc": "چرم طبیعی، آستر پارچه‌ای، بند قابل تنظیم.",
+      "brand": "b4",
+      "seller": "s3",
+      "stock": 5
+    },
+    {
+      "id": "P-1012",
+      "name": "شال نخی طرح‌دار",
+      "category": "clothing",
+      "price": 780000,
+      "oldPrice": null,
+      "rating": 4.0,
+      "reviews": 860,
+      "badge": null,
+      "color": "#6fbf83",
+      "glyph": "scarf",
+      "desc": "نخ پنبه، رنگ‌بندی متنوع، مناسب هر فصل.",
+      "brand": "b4",
+      "seller": "s3",
+      "stock": 0
+    },
+    {
+      "id": "P-1013",
+      "name": "سرم آبرسان ویتامین C",
+      "category": "beauty",
+      "price": 1290000,
+      "oldPrice": 1590000,
+      "rating": 4.5,
+      "reviews": 1480,
+      "badge": "تخفیف",
+      "color": "#b7a98a",
+      "glyph": "drop",
+      "desc": "۳۰ میلی‌لیتر، مناسب پوست مختلط، بدون عطر.",
+      "brand": "b5",
+      "seller": "s4",
+      "stock": 27
+    },
+    {
+      "id": "P-1014",
+      "name": "ست براش آرایشی",
+      "category": "beauty",
+      "price": 940000,
+      "oldPrice": null,
+      "rating": 4.2,
+      "reviews": 620,
+      "badge": null,
+      "color": "#81998a",
+      "glyph": "brush",
+      "desc": "۱۲ عددی، موی مصنوعی، کیف حمل.",
+      "brand": "b5",
+      "seller": "s4",
+      "stock": 33
+    },
+    {
+      "id": "P-1015",
+      "name": "ماساژور گردنی",
+      "category": "beauty",
+      "price": 2450000,
+      "oldPrice": 2890000,
+      "rating": 4.3,
+      "reviews": 380,
+      "badge": "تخفیف",
+      "color": "#114d3e",
+      "glyph": "heart",
+      "desc": "حرارتی، شش حالت، شارژ USB.",
+      "brand": "b5",
+      "seller": "s4",
+      "stock": 11
+    },
+    {
+      "id": "P-1016",
+      "name": "دمبل قابل تنظیم",
+      "category": "sport",
+      "price": 5850000,
+      "oldPrice": null,
+      "rating": 4.7,
+      "reviews": 210,
+      "badge": "پرفروش",
+      "color": "#34473f",
+      "glyph": "dumbbell",
+      "desc": "۲ تا ۲۴ کیلو، مکانیزم چرخشی، جفت.",
+      "brand": "b6",
+      "seller": "s5",
+      "stock": 7
+    },
+    {
+      "id": "P-1017",
+      "name": "کیف کوهنوردی ۴۰ لیتری",
+      "category": "sport",
+      "price": 1980000,
+      "oldPrice": 2400000,
+      "rating": 4.4,
+      "reviews": 470,
+      "badge": "تخفیف",
+      "color": "#0b392e",
+      "glyph": "backpack",
+      "desc": "پشتی تنفسی، روکش باران، بند سینه.",
+      "brand": "b6",
+      "seller": "s5",
+      "stock": 14
+    },
+    {
+      "id": "P-1018",
+      "name": "تشک یوگا ضدلغزش",
+      "category": "sport",
+      "price": 890000,
+      "oldPrice": null,
+      "rating": 4.1,
+      "reviews": 1330,
+      "badge": null,
+      "color": "#6fbf83",
+      "glyph": "mat",
+      "desc": "۶ میلی‌متر، TPE بدون لاتکس، بند حمل.",
+      "brand": "b6",
+      "seller": "s5",
+      "stock": 22
+    },
+    {
+      "id": "P-1019",
+      "name": "دفتر یادداشت جلد سخت",
+      "category": "office",
+      "price": 260000,
+      "oldPrice": null,
+      "rating": 4.3,
+      "reviews": 940,
+      "badge": null,
+      "color": "#b7a98a",
+      "glyph": "book",
+      "desc": "A5، ۲۰۰ برگ، کاغذ ۸۰ گرمی.",
+      "brand": "b7",
+      "seller": "s6",
+      "stock": 48
+    },
+    {
+      "id": "P-1020",
+      "name": "خودکار ژله‌ای ده‌رنگ",
+      "category": "office",
+      "price": 185000,
+      "oldPrice": 230000,
+      "rating": 4.0,
+      "reviews": 2100,
+      "badge": "تخفیف",
+      "color": "#81998a",
+      "glyph": "pen",
+      "desc": "ده رنگ، نوک ۰٫۵، جوهر سریع‌خشک.",
+      "brand": "b7",
+      "seller": "s6",
+      "stock": 60
+    },
+    {
+      "id": "P-1021",
+      "name": "چاپگر رنگی بی‌سیم",
+      "category": "office",
+      "price": 8950000,
+      "oldPrice": 9900000,
+      "rating": 4.2,
+      "reviews": 160,
+      "badge": "تخفیف",
+      "color": "#114d3e",
+      "glyph": "printer",
+      "desc": "چاپ دوطرفه، Wi-Fi، اسکنر تخت.",
+      "brand": "b7",
+      "seller": "s6",
+      "stock": 4
+    },
+    {
+      "id": "P-1022",
+      "name": "میز تحریر جمع‌شو",
+      "category": "office",
+      "price": 6300000,
+      "oldPrice": null,
+      "rating": 4.4,
+      "reviews": 230,
+      "badge": null,
+      "color": "#34473f",
+      "glyph": "desk",
+      "desc": "۱۲۰ سانتی، پایهٔ فلزی، رنگ گردویی.",
+      "brand": "b7",
+      "seller": "s6",
+      "stock": 8
+    }
   ],
   "sortOptions": [
-    { "id": "featured", "label": "پیشنهاد ما" },
-    { "id": "cheap", "label": "ارزان‌ترین" },
-    { "id": "expensive", "label": "گران‌ترین" },
-    { "id": "rating", "label": "بیشترین امتیاز" }
+    {
+      "id": "featured",
+      "label": "پیشنهاد ما"
+    },
+    {
+      "id": "cheap",
+      "label": "ارزان‌ترین"
+    },
+    {
+      "id": "expensive",
+      "label": "گران‌ترین"
+    },
+    {
+      "id": "rating",
+      "label": "بیشترین امتیاز"
+    }
   ],
   "footer": {
     "about": "بازارگاه — فروشگاه اینترنتی همه‌چیز. از سال ۱۳۹۸ در خدمت شما.",
     "columns": [
-      { "title": "خدمات مشتریان", "links": ["پیگیری سفارش", "شرایط بازگشت", "سوالات متداول", "تماس با ما"] },
-      { "title": "دربارهٔ ما", "links": ["داستان بازارگاه", "فرصت‌های شغلی", "وبلاگ", "همکاری در فروش"] },
-      { "title": "راهنما", "links": ["نحوهٔ ثبت سفارش", "روش‌های پرداخت", "شیوهٔ ارسال", "ضمانت اصالت"] }
+      {
+        "title": "خدمات مشتریان",
+        "links": [
+          "پیگیری سفارش",
+          "شرایط بازگشت",
+          "سوالات متداول",
+          "تماس با ما"
+        ]
+      },
+      {
+        "title": "دربارهٔ ما",
+        "links": [
+          "داستان بازارگاه",
+          "فرصت‌های شغلی",
+          "وبلاگ",
+          "همکاری در فروش"
+        ]
+      },
+      {
+        "title": "راهنما",
+        "links": [
+          "نحوهٔ ثبت سفارش",
+          "روش‌های پرداخت",
+          "شیوهٔ ارسال",
+          "ضمانت اصالت"
+        ]
+      }
     ],
-    "trust": ["ضمانت اصالت کالا", "بازگشت ۷ روزه", "پرداخت در محل", "پشتیبانی ۲۴ ساعته"]
+    "trust": [
+      "ضمانت اصالت کالا",
+      "بازگشت ۷ روزه",
+      "پرداخت در محل",
+      "پشتیبانی ۲۴ ساعته"
+    ]
+  },
+  "brands": [
+    {
+      "id": "b1",
+      "name": "آرکا",
+      "glyph": "device"
+    },
+    {
+      "id": "b2",
+      "name": "نووا",
+      "glyph": "laptop"
+    },
+    {
+      "id": "b3",
+      "name": "خانه‌ساز",
+      "glyph": "home"
+    },
+    {
+      "id": "b4",
+      "name": "پوشاک پارس",
+      "glyph": "shirt"
+    },
+    {
+      "id": "b5",
+      "name": "درما",
+      "glyph": "drop"
+    },
+    {
+      "id": "b6",
+      "name": "اسپورتکس",
+      "glyph": "dumbbell"
+    },
+    {
+      "id": "b7",
+      "name": "تحریر",
+      "glyph": "pen"
+    },
+    {
+      "id": "b8",
+      "name": "بامیکس",
+      "glyph": "pot"
+    }
+  ],
+  "sellers": [
+    {
+      "id": "s1",
+      "name": "دیجی‌سرا",
+      "city": "تهران",
+      "rating": 4.8,
+      "sales": 48200,
+      "since": "۱۳۹۷",
+      "reply": 98,
+      "verified": true,
+      "tone": "#114d3e",
+      "glyph": "device",
+      "about": "تخصص ما کالای دیجیتال اصل با گارانتی معتبر است."
+    },
+    {
+      "id": "s2",
+      "name": "خانه‌آرا",
+      "city": "اصفهان",
+      "rating": 4.6,
+      "sales": 19400,
+      "since": "۱۳۹۹",
+      "reply": 95,
+      "verified": true,
+      "tone": "#566f64",
+      "glyph": "home",
+      "about": "لوازم خانه و آشپزخانه با کیفیت، از تولیدکننده تا درِ خانهٔ شما."
+    },
+    {
+      "id": "s3",
+      "name": "مدلند",
+      "city": "تهران",
+      "rating": 4.4,
+      "sales": 12800,
+      "since": "۱۴۰۰",
+      "reply": 92,
+      "verified": true,
+      "tone": "#34473f",
+      "glyph": "shirt",
+      "about": "پوشاک و کیف با جدیدترین طرح‌های فصل."
+    },
+    {
+      "id": "s4",
+      "name": "زیبامارکت",
+      "city": "شیراز",
+      "rating": 4.7,
+      "sales": 22600,
+      "since": "۱۳۹۸",
+      "reply": 97,
+      "verified": true,
+      "tone": "#f6bfa8",
+      "glyph": "sparkle",
+      "about": "محصولات زیبایی و مراقبت پوست با اصالت تضمین‌شده."
+    },
+    {
+      "id": "s5",
+      "name": "ورزش‌گام",
+      "city": "مشهد",
+      "rating": 4.5,
+      "sales": 9100,
+      "since": "۱۴۰۱",
+      "reply": 90,
+      "verified": false,
+      "tone": "#97a89c",
+      "glyph": "dumbbell",
+      "about": "تجهیزات ورزشی و سفر برای هر سطحی."
+    },
+    {
+      "id": "s6",
+      "name": "نوشت‌افزار",
+      "city": "تبریز",
+      "rating": 4.3,
+      "sales": 6400,
+      "since": "۱۴۰۲",
+      "reply": 88,
+      "verified": true,
+      "tone": "#d3f078",
+      "glyph": "pen",
+      "about": "لوازم اداری و تحریر، عمده و خرد."
+    }
+  ],
+  "search": {
+    "popular": [
+      "هدفون",
+      "قهوه",
+      "کفش",
+      "سرم",
+      "چراغ",
+      "کیف"
+    ]
+  },
+  "checkout": {
+    "shippingMethods": [
+      {
+        "id": "post",
+        "label": "پست پیشتاز",
+        "note": "۲ تا ۴ روز کاری",
+        "fee": 49000,
+        "freeOver": 500000
+      },
+      {
+        "id": "express",
+        "label": "پیک سریع",
+        "note": "تحویل فردا",
+        "fee": 99000,
+        "freeOver": null
+      },
+      {
+        "id": "pickup",
+        "label": "تحویل حضوری",
+        "note": "از انبار بازارگاه",
+        "fee": 0,
+        "freeOver": null
+      }
+    ],
+    "paymentMethods": [
+      {
+        "id": "gateway",
+        "label": "درگاه پرداخت آنلاین",
+        "note": "کارت‌های شتاب",
+        "glyph": "check"
+      },
+      {
+        "id": "cod",
+        "label": "پرداخت در محل",
+        "note": "فقط تهران",
+        "glyph": "truck"
+      },
+      {
+        "id": "transfer",
+        "label": "کارت به کارت",
+        "note": "تأیید تا ۲ ساعت",
+        "glyph": "truck"
+      }
+    ]
+  },
+  "account": {
+    "name": "میترا رضایی",
+    "initials": "م ر",
+    "email": "mitra.rezaei@example.com",
+    "phone": "۰۹۱۲ ۳۴۵ ۶۷۸۹",
+    "memberSince": "آبان ۱۴۰۳",
+    "addresses": [
+      {
+        "id": "a1",
+        "title": "خانه",
+        "text": "تهران، سعادت‌آباد، بلوار دریا، کوچهٔ ۱۲، پلاک ۸، واحد ۳",
+        "phone": "۰۹۱۲ ۳۴۵ ۶۷۸۹",
+        "zip": "۱۹۹۸۷۶۵۴۳۲"
+      },
+      {
+        "id": "a2",
+        "title": "محل کار",
+        "text": "تهران، خیابان ولیعصر، برج نگین، طبقهٔ ۷",
+        "phone": "۰۲۱ ۸۸۷۷ ۶۶۵۵",
+        "zip": "۱۹۹۱۲۳۴۵۶۷"
+      }
+    ]
   }
 }

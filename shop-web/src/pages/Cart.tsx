@@ -1,7 +1,6 @@
 // راهنمای فایل: سبد خرید — آینهٔ Components/Pages/ShopCart.razor.
-// بدون درگاه پرداخت: دکمهٔ پرداخت سبد را خالی می‌کند و پیام نمونه می‌دهد.
+// بدون درگاه پرداخت: دکمهٔ پرداخت به صفحهٔ تکمیل سفارش می‌رود.
 
-import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Glyph } from "../components/Glyph";
 import { buildLines, cart, shipping, shippingOf, subtotal, useCartVersion } from "../cart";
@@ -9,7 +8,6 @@ import { faNum, type ShopData } from "../data";
 
 export function Cart({ data }: { data: ShopData }) {
   useCartVersion();
-  const [done, setDone] = useState(false);
 
   const lines = buildLines(data.products);
   const sub = subtotal(lines);
@@ -17,23 +15,11 @@ export function Cart({ data }: { data: ShopData }) {
   const grand = sub + ship;
   const count = cart.count();
 
-  function checkout() {
-    cart.clear();
-    setDone(true);
-  }
-
   return (
     <>
       <h1 className="list-title cart-title">سبد خرید</h1>
 
-      {done ? (
-        <div className="empty cart-empty cart-done">
-          <Glyph name="check" strokeWidth={1.6} className="empty-ico done-ico" />
-          <b>سفارش شما ثبت شد</b>
-          <p>این یک فروشگاه نمونه است؛ پرداخت واقعی انجام نشده. سبد خرید خالی شد.</p>
-          <Link className="btn-primary" to="/products">ادامهٔ خرید</Link>
-        </div>
-      ) : count === 0 ? (
+      {count === 0 ? (
         <div className="empty cart-empty">
           <Glyph name="cart" strokeWidth={1.2} className="empty-ico" />
           <b>سبد خرید خالی است</b>
@@ -104,10 +90,12 @@ export function Cart({ data }: { data: ShopData }) {
                 ارسال این سفارش رایگان است
               </p>
             )}
-            <button type="button" className="btn-primary sum-go" onClick={checkout}>
-              پرداخت و ثبت سفارش
-            </button>
-            <Link className="sum-back" to="/products">ادامهٔ خرید</Link>
+            <div className="cart-actions">
+              <Link className="go-checkout" to="/checkout">
+                پرداخت و ثبت سفارش <Glyph name="chevron" strokeWidth={2.2} />
+              </Link>
+              <Link className="sum-back" to="/products">ادامهٔ خرید</Link>
+            </div>
           </aside>
         </div>
       )}

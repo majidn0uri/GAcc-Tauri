@@ -4,10 +4,14 @@ import { Link, useParams } from "react-router-dom";
 import { Glyph } from "../components/Glyph";
 import { ProductCard } from "../components/ProductCard";
 import { cart, useCartVersion } from "../cart";
+import { compareList, wishlist, useList } from "../lists";
+import { brandName, sellerName, stockLabel } from "../query";
 import { discountPercent, faNum, faOneDecimal, type ShopData } from "../data";
 
 export function ProductDetail({ data }: { data: ShopData }) {
   useCartVersion();
+  useList(wishlist);
+  useList(compareList);
   const { id } = useParams();
   const product = data.products.find((p) => p.id === id);
 
@@ -46,6 +50,19 @@ export function ProductDetail({ data }: { data: ShopData }) {
         </div>
 
         <div className="d-info">
+          <div className="d-brand-row">
+            {brandName(data, product.brand) && (
+              <Link className="d-brand" to={`/products?brand=${product.brand}`}>
+                {brandName(data, product.brand)}
+              </Link>
+            )}
+            <Link className="d-seller" to={`/seller/${product.seller}`}>
+              <Glyph name="shield" strokeWidth={2} /> فروشنده: {sellerName(data, product.seller)}
+            </Link>
+            <span className={`d-stock ${stockLabel(product.stock).cls}`}>
+              <Glyph name="check" strokeWidth={2.4} />{stockLabel(product.stock).text}
+            </span>
+          </div>
           <h1 className="d-title">{product.name}</h1>
           <div className="d-rate">
             <span className="d-stars" aria-label={`${faOneDecimal(product.rating)} از ۵`}>
@@ -77,6 +94,7 @@ export function ProductDetail({ data }: { data: ShopData }) {
               {pct != null && <span className="p-off-inline num">٪{faNum(pct)} تخفیف</span>}
             </div>
 
+            <div className="d-actions">
             {qty > 0 ? (
               <>
                 <div className="d-step">
@@ -97,6 +115,18 @@ export function ProductDetail({ data }: { data: ShopData }) {
                 <Glyph name="cart" strokeWidth={1.8} /> افزودن به سبد
               </button>
             )}
+
+              <button type="button" className={`icon-btn ${wishlist.has(product.id) ? "on" : ""}`}
+                onClick={() => wishlist.toggle(product.id)}>
+                <Glyph name={wishlist.has(product.id) ? "heart-fill" : "heart"} strokeWidth={1.7} />
+                <span>{wishlist.has(product.id) ? "در علاقه‌مندی‌ها" : "علاقه‌مندی"}</span>
+              </button>
+              <button type="button" className={`icon-btn ${compareList.has(product.id) ? "on" : ""}`}
+                onClick={() => compareList.toggle(product.id)}>
+                <Glyph name="compare" strokeWidth={1.7} />
+                <span>{compareList.has(product.id) ? "در مقایسه" : "مقایسه"}</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>

@@ -1,27 +1,37 @@
 // راهنمای فایل: پوستهٔ مشترک فروشگاه — آینهٔ Components/Layout/ShopLayout.razor.
-// هدر چسبان با لوگو، جست‌وجو، دسته‌ها و شمارندهٔ سبد؛ فوتر با ستون‌ها و نشان‌های اعتماد.
+// هدر با لوگو، جست‌وجو، علاقه‌مندی، مقایسه، حساب و سبد؛ نوار منوی اصلی؛ فوتر.
 
 import { FormEvent, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Glyph } from "./Glyph";
 import { cart, useCartVersion } from "../cart";
+import { compareList, wishlist, useList } from "../lists";
 import { faNum, type ShopData } from "../data";
 
 export function ShopLayout({ data }: { data: ShopData }) {
   useCartVersion();
+  useList(wishlist);
+  useList(compareList);
+
   const [q, setQ] = useState("");
   const nav = useNavigate();
   const loc = useLocation();
-  const count = cart.count();
+
+  const cartCount = cart.count();
+  const wishCount = wishlist.count();
+  const cmpCount = compareList.count();
 
   const isHome = loc.pathname === "/";
-  const cat = new URLSearchParams(loc.search).get("cat");
-  const onProducts = loc.pathname.startsWith("/products");
+  const on = (prefix: string) => loc.pathname.startsWith(prefix);
+
+  const catId = loc.pathname.startsWith("/c/")
+    ? loc.pathname.slice(3)
+    : new URLSearchParams(loc.search).get("cat");
 
   function submit(e: FormEvent) {
     e.preventDefault();
     const t = q.trim();
-    nav(t ? `/products?q=${encodeURIComponent(t)}` : "/products");
+    nav(t ? `/search?q=${encodeURIComponent(t)}` : "/search");
   }
 
   return (
@@ -46,21 +56,41 @@ export function ShopLayout({ data }: { data: ShopData }) {
             <button className="search-btn" type="submit">جست‌وجو</button>
           </form>
 
-          <Link className="cart-link" to="/cart" aria-label="سبد خرید">
-            <Glyph name="cart" strokeWidth={1.7} />
-            {count > 0 && <span className="cart-num num">{faNum(count)}</span>}
-            <span className="cart-label">سبد خرید</span>
-          </Link>
+          <div className="head-tools">
+            <Link className={`tool ${on("/wishlist") ? "on" : ""}`} to="/wishlist" title="علاقه‌مندی‌ها">
+              <Glyph name="heart" strokeWidth={1.7} />
+              {wishCount > 0 && <span className="tool-num num">{faNum(wishCount)}</span>}
+              <span className="tool-label">علاقه‌مندی</span>
+            </Link>
+            <Link className={`tool ${on("/compare") ? "on" : ""}`} to="/compare" title="مقایسهٔ محصولات">
+              <Glyph name="compare" strokeWidth={1.7} />
+              {cmpCount > 0 && <span className="tool-num num">{faNum(cmpCount)}</span>}
+              <span className="tool-label">مقایسه</span>
+            </Link>
+            <Link className={`tool ${on("/account") ? "on" : ""}`} to="/account" title="پنل کاربری">
+              <Glyph name="user" strokeWidth={1.7} />
+              <span className="tool-label">حساب من</span>
+            </Link>
+            <Link className="cart-link" to="/cart" aria-label="سبد خرید">
+              <Glyph name="cart" strokeWidth={1.7} />
+              {cartCount > 0 && <span className="cart-num num">{faNum(cartCount)}</span>}
+              <span className="cart-label">سبد خرید</span>
+            </Link>
+          </div>
         </div>
 
-        <nav className="sh-cats" aria-label="دسته‌بندی‌ها">
-          <Link className={`cat-pill ${isHome ? "on" : ""}`} to="/">همه</Link>
+        <nav className="sh-cats" aria-label="منوی اصلی">
+          <Link className={`cat-pill ${isHome ? "on" : ""}`} to="/">
+            <Glyph name="grid" strokeWidth={1.7} /><span>خانه</span>
+          </Link>
+          <Link className={`cat-pill ${on("/categories") ? "on" : ""}`} to="/categories">
+            <Glyph name="tag" strokeWidth={1.7} /><span>دسته‌بندی‌ها</span>
+          </Link>
+          <Link className={`cat-pill ${loc.pathname === "/deals" ? "on" : ""}`} to="/deals">
+            <Glyph name="sparkle" strokeWidth={1.7} /><span>پیشنهادها</span>
+          </Link>
           {data.categories.map((c) => (
-            <Link
-              key={c.id}
-              className={`cat-pill ${onProducts && cat === c.id ? "on" : ""}`}
-              to={`/products?cat=${c.id}`}
-            >
+            <Link key={c.id} className={`cat-pill ${catId === c.id ? "on" : ""}`} to={`/c/${c.id}`}>
               <Glyph name={c.icon} strokeWidth={1.7} />
               <span>{c.name}</span>
             </Link>

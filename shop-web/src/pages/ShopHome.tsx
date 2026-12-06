@@ -4,7 +4,7 @@
 import { Link } from "react-router-dom";
 import { Glyph } from "../components/Glyph";
 import { ProductCard } from "../components/ProductCard";
-import { faNum, type ShopData, type ShopProduct } from "../data";
+import { faNum, faOneDecimal, type ShopData, type ShopProduct } from "../data";
 
 function tone(id: string): string {
   switch (id) {
@@ -53,8 +53,8 @@ export function ShopHome({ data }: { data: ShopData }) {
       <section className="sec">
         <div className="sec-head">
           <h2>دسته‌بندی‌ها</h2>
-          <Link className="sec-more" to="/products">
-            همهٔ کالاها <Glyph name="chevron" strokeWidth={2} />
+          <Link className="sec-more" to="/categories">
+            همهٔ دسته‌بندی‌ها <Glyph name="chevron" strokeWidth={2} />
           </Link>
         </div>
         <div className="cat-grid">
@@ -62,7 +62,7 @@ export function ShopHome({ data }: { data: ShopData }) {
             <Link
               key={c.id}
               className="cat-card"
-              to={`/products?cat=${c.id}`}
+              to={`/c/${c.id}`}
               style={{ "--c-tone": tone(c.id) } as React.CSSProperties}
             >
               <span className="cat-ico"><Glyph name={c.icon} strokeWidth={1.5} /></span>
@@ -82,6 +82,31 @@ export function ShopHome({ data }: { data: ShopData }) {
         </div>
         <div className="p-grid">
           {featured.map((p) => <ProductCard key={p.id} product={p} />)}
+        </div>
+      </section>
+
+      <section className="sec">
+        <div className="sec-head">
+          <h2>فروشندگان برگزیده</h2>
+          <Link className="sec-more" to="/products">
+            همهٔ کالاها <Glyph name="chevron" strokeWidth={2} />
+          </Link>
+        </div>
+        <div className="seller-row">
+          {data.sellers.map((s) => (
+            <Link className="seller-chip" to={`/seller/${s.id}`} key={s.id}>
+              <span className="seller-chip-logo" style={{ "--s-tone": s.tone } as React.CSSProperties}>
+                <Glyph name={s.glyph} strokeWidth={1.5} />
+              </span>
+              <span className="seller-chip-txt">
+                <b>
+                  {s.name}
+                  {s.verified && <Glyph name="shield" strokeWidth={2.2} className="ver" />}
+                </b>
+                <span className="num">{faOneDecimal(s.rating)} · {faNum(s.sales)} فروش</span>
+              </span>
+            </Link>
+          ))}
         </div>
       </section>
 

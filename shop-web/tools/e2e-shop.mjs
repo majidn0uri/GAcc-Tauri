@@ -95,7 +95,7 @@ for (const [k, base] of Object.entries(BASES)) {
   R.cartRowsAfterDel = await p.locator(".cart-row").count();
 
   // ۱۱) اگر سبد خالی شد، «پرداخت» معنا ندارد؛ اول یک قلم اضافه تا پرداخت تست شود
-  if ((await p.locator(".sum-go").count()) === 0) {
+  if ((await p.locator(".go-checkout").count()) === 0) {
     await p.goto(base + "/products", { waitUntil: "networkidle" });
     await p.waitForTimeout(500);
     await p.locator(".p-card").first().locator(".p-add").click();
@@ -104,10 +104,10 @@ for (const [k, base] of Object.entries(BASES)) {
     await p.waitForTimeout(700);
   }
   R.beforeCheckoutRows = await p.locator(".cart-row").count();
-  await p.locator(".sum-go").click();
+  await p.locator(".go-checkout").click();
   await p.waitForTimeout(900);
-  R.afterCheckoutDone = await p.locator(".sum-done").count();
-  R.afterCheckoutEmpty = await p.locator(".cart-empty").count();
+  R.afterCheckoutUrl = new URL(p.url()).pathname;
+  R.afterCheckoutSteps = await p.locator(".step").count();
 
   // ۱۲) پایداری سبد در F5
   await p.goto(base + "/product/P-1001", { waitUntil: "networkidle" });
@@ -122,6 +122,120 @@ for (const [k, base] of Object.entries(BASES)) {
   await p.goto(base + "/this-does-not-exist", { waitUntil: "networkidle" });
   await p.waitForTimeout(500);
   R.nfCode = await p.locator(".nf-code").innerText().catch(() => "none");
+
+  // ۱۳) علاقه‌مندی و مقایسه از کارت‌ها
+  await p.goto(base + "/wishlist", { waitUntil: "networkidle" });
+  await p.evaluate(() => { localStorage.removeItem("bazargah.wish.v1"); localStorage.removeItem("bazargah.compare.v1"); });
+  await p.goto(base + "/products", { waitUntil: "networkidle" });
+  await p.waitForTimeout(500);
+  R.emptyWish = await p.goto(base + "/wishlist").then(() => p.locator(".empty-mini").count());
+  await p.goto(base + "/products", { waitUntil: "networkidle" });
+  const c0 = p.locator(".p-card").nth(0), c1 = p.locator(".p-card").nth(1);
+  await c0.locator(".p-tool").first().click();
+  await p.waitForTimeout(400);
+  await c1.locator(".p-tool").first().click();
+  await c0.locator(".p-tool").nth(1).click();
+  await p.waitForTimeout(400);
+  await c1.locator(".p-tool").nth(1).click();
+  await p.waitForTimeout(500);
+  R.wishBadge = await p.locator(".tool-num").first().innerText();
+  R.wishStore = await p.evaluate(() => localStorage.getItem("bazargah.wish.v1"));
+  R.compareStore = await p.evaluate(() => localStorage.getItem("bazargah.compare.v1"));
+
+  await p.goto(base + "/wishlist", { waitUntil: "networkidle" });
+  await p.waitForTimeout(500);
+  R.wishCards = await p.locator(".p-card").count();
+  await p.goto(base + "/compare", { waitUntil: "networkidle" });
+  await p.waitForTimeout(500);
+  R.cmpCols = await p.locator(".cmp thead th").count();
+  R.cmpBest = await p.locator(".cmp-best").count();
+
+  // مقایسه: سقف ۴ — پنجمی قدیمی‌ترین را بیرون می‌کند
+  await p.goto(base + "/compare", { waitUntil: "networkidle" });
+  await p.evaluate(() => localStorage.setItem("bazargah.compare.v1", "[]"));
+  await p.goto(base + "/products", { waitUntil: "networkidle" });
+  await p.waitForTimeout(500);
+  for (let i = 0; i < 6; i++) {
+    await p.locator(".p-card").nth(i).locator(".p-tool").nth(1).click();
+    await p.waitForTimeout(220);
+  }
+  R.compareCapped = await p.evaluate(() => JSON.parse(localStorage.getItem("bazargah.compare.v1")).length);
+  R.compareEvicted = await p.evaluate(() => JSON.parse(localStorage.getItem("bazargah.compare.v1"))[0]);
+
+  // ۱۴) جست‌وجو
+  await p.goto(base + "/search?q=" + encodeURIComponent("قهوه"), { waitUntil: "networkidle" });
+  await p.waitForTimeout(500);
+  R.searchH1 = await p.locator("h1").first().innerText();
+  R.searchCards = await p.locator(".p-card").count();
+  R.popChips = await p.locator(".chip").count();
+  await p.goto(base + "/search?q=" + encodeURIComponent("xyz-نیست"), { waitUntil: "networkidle" });
+  await p.waitForTimeout(500);
+  R.searchMiss = await p.locator(".no-hit-terms").count();
+
+  // ۱۵) تگ‌های فیلتر فعال + حذف تک‌تگ
+  await p.goto(base + "/products?brand=b1&min=300000&rating=4&stock=1", { waitUntil: "networkidle" });
+  await p.waitForTimeout(500);
+  R.tagCount = await p.locator(".f-active-tags .tag-x").count();
+  await p.locator(".f-active-tags .tag-x a").first().click();
+  await p.waitForTimeout(700);
+  R.urlAfterTagX = new URL(p.url()).search;
+
+  // ۱۶) پیشنهادها: sale قفل است و برچسبش حذف‌شدنی نیست
+  await p.goto(base + "/deals", { waitUntil: "networkidle" });
+  await p.waitForTimeout(500);
+  R.dealCards = await p.locator(".p-card").count();
+  R.dealSaleTag = await p.locator(".f-active-tags .tag-x", { hasText: "تخفیف‌دار" }).count();
+  R.dealSaleLocked = await p.locator(".f-check.off input:disabled").count();
+  await p.selectOption(".sort-sel", "cheap");
+  await p.waitForTimeout(700);
+  R.dealUrlAfterSort = new URL(p.url()).search;
+  R.dealNoDrop = R.dealUrlAfterSort.includes("sale=1");
+
+  // ۱۷) صفحهٔ دسته: قفل دسته — تغییر برند نباید cat را بیندازد
+  await p.goto(base + "/c/digital", { waitUntil: "networkidle" });
+  await p.waitForTimeout(500);
+  R.catLandingCards = await p.locator(".p-card").count();
+  await p.locator(".f-group .f-item").filter({ hasText: "Bose" }).first().click().catch(() => {});
+  await p.waitForTimeout(700);
+  R.catKeptInUrl = new URL(p.url()).searchParams.get("cat") === "digital" || new URL(p.url()).pathname === "/c/digital";
+
+  // ۱۸) فروشنده: قفل seller
+  await p.goto(base + "/seller/s1", { waitUntil: "networkidle" });
+  await p.waitForTimeout(500);
+  R.sellerCards = await p.locator(".p-card").count();
+  R.sellerName = await p.locator(".seller-hero h1").innerText();
+
+  // ۱۹) مسیر کامل: کارت → سبد → تکمیل سفارش → ثبت
+  await p.goto(base + "/cart", { waitUntil: "networkidle" });
+  const goBtn = p.locator(".go-checkout");
+  if (await goBtn.count()) {
+    await goBtn.click();
+    await p.waitForTimeout(700);
+    R.checkoutUrl = new URL(p.url()).pathname;
+    R.coSteps = await p.locator(".step").count();
+    await p.locator(".co-next").click();
+    await p.waitForTimeout(400);
+    R.coShippingOpts = await p.locator(".opt").count();
+    R.coFreeOpt = await p.locator(".opt-fee.free").count();
+    await p.locator(".co-next").click();
+    await p.waitForTimeout(400);
+    R.coReviewTotal = await p.locator(".co-line.total b").innerText();
+    await p.locator(".co-next").click();
+    await p.waitForTimeout(900);
+    R.coDone = await p.locator(".cart-done b").first().innerText();
+    R.coOrderShape = /^BZ-\d{6}-\d{4}$/.test(await p.locator(".cart-done b").nth(1).innerText());
+    R.cartClearedAfter = await p.evaluate(() => localStorage.getItem("bazargah.cart.v1"));
+  }
+
+  // ۲۰) پنل کاربری: تب‌ها
+  await p.goto(base + "/account", { waitUntil: "networkidle" });
+  await p.waitForTimeout(500);
+  R.ordersCount = await p.locator(".order").count();
+  R.orderPills = await p.locator(".order .pill").count();
+  await p.goto(base + "/account?tab=addresses", { waitUntil: "networkidle" });
+  R.addrCards = await p.locator(".addr-card").count();
+  await p.goto(base + "/account?tab=profile", { waitUntil: "networkidle" });
+  R.profileRows = await p.locator(".profile-row").count();
 
   R.jsErrors = errs.length;
   if (errs.length) R.errSample = errs.slice(0, 3);

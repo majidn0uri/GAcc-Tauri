@@ -37,6 +37,26 @@ export interface ShopProduct {
   color: string;
   glyph: string;
   desc: string;
+  brand: string;
+  seller: string;
+  stock: number;
+}
+
+export interface ShopBrand { id: string; name: string; glyph: string }
+
+export interface ShopSeller {
+  id: string; name: string; city: string; rating: number; sales: number;
+  since: string; reply: number; verified: boolean; tone: string; glyph: string; about: string;
+}
+
+export interface ShippingMethod { id: string; label: string; note: string; fee: number; freeOver: number | null }
+export interface PaymentMethod { id: string; label: string; note: string; glyph: string }
+export interface ShopCheckout { shippingMethods: ShippingMethod[]; paymentMethods: PaymentMethod[] }
+
+export interface ShopAddress { id: string; title: string; text: string; phone: string; zip: string }
+export interface ShopAccount {
+  name: string; initials: string; email: string; phone: string; memberSince: string;
+  addresses: ShopAddress[];
 }
 
 export interface SortOption { id: string; label: string }
@@ -52,6 +72,11 @@ export interface ShopData {
   products: ShopProduct[];
   sortOptions: SortOption[];
   footer: ShopFooter;
+  brands: ShopBrand[];
+  sellers: ShopSeller[];
+  search: { popular: string[] };
+  checkout: ShopCheckout;
+  account: ShopAccount;
 }
 
 /** درصد تخفیف — همان فرمول ShopProduct.DiscountPercent در .NET. */
