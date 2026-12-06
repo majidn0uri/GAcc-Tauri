@@ -803,5 +803,89 @@
         }
       ]
     }
+  ],
+  "_banners_comment": "بنرهای تک‌اسلایدی بین بخش‌های خانه. هر گروه به ترتیب در صفحه ظاهر می‌شود؛ متن‌ها تبلیغاتی‌اند و بعداً از همین‌جا عوض می‌شوند.",
+  "banners": [
+    {
+      "eyebrow": "ارسال رایگان",
+      "title": "سفارش بالای ۵۰۰ هزار",
+      "subtitle": "ارسال به همهٔ شهرها، بدون هزینه",
+      "cta": "شروع خرید",
+      "href": "/products",
+      "tone": "mint",
+      "glyph": "truck"
+    },
+    {
+      "eyebrow": "ضمانت بازگشت",
+      "title": "۷ روز، بی‌قید و شرط",
+      "subtitle": "هر کالایی نپسندیدید، برگردانید",
+      "cta": "شرایط بازگشت",
+      "href": "/deals",
+      "tone": "sand",
+      "glyph": "shield"
+    },
+    {
+      "eyebrow": "کالای دیجیتال",
+      "title": "گجت تازه، قیمت کهنه",
+      "subtitle": "برگزیده‌های هفته با تخفیف",
+      "cta": "دیدن گجت‌ها",
+      "href": "/c/digital",
+      "tone": "forest",
+      "glyph": "device"
+    },
+    {
+      "eyebrow": "خانه و آشپزخانه",
+      "title": "خانه را بساز",
+      "subtitle": "از قابلمه تا چراغ",
+      "cta": "خرید لوازم خانه",
+      "href": "/c/home",
+      "tone": "deep",
+      "glyph": "home"
+    },
+    {
+      "eyebrow": "پوشاک و کیف",
+      "title": "استایل این فصل",
+      "subtitle": "کالکشن تازه رسید",
+      "cta": "دیدن کالکشن",
+      "href": "/c/clothing",
+      "tone": "olive",
+      "glyph": "shirt"
+    },
+    {
+      "eyebrow": "زیبایی و سلامت",
+      "title": "مراقبت روزانه",
+      "subtitle": "راهکار سادهٔ پوست شفاف",
+      "cta": "خرید مراقبت",
+      "href": "/c/beauty",
+      "tone": "peach",
+      "glyph": "drop"
+    },
+    {
+      "eyebrow": "ورزش و سفر",
+      "title": "آمادهٔ حرکت",
+      "subtitle": "برای هر مسیر و هر تمرین",
+      "cta": "خرید ورزشی",
+      "href": "/c/sport",
+      "tone": "sage",
+      "glyph": "ball"
+    },
+    {
+      "eyebrow": "اداری و تحریر",
+      "title": "دفتر کار تازه",
+      "subtitle": "لوازم تحریر و میز کار",
+      "cta": "خرید اداری",
+      "href": "/c/office",
+      "tone": "lime",
+      "glyph": "pen"
+    },
+    {
+      "eyebrow": "فروشندگان تأییدشده",
+      "title": "خرید مطمئن",
+      "subtitle": "از فروشندگانی با امتیاز بالا",
+      "cta": "دیدن فروشندگان",
+      "href": "/seller/s1",
+      "tone": "ink",
+      "glyph": "shield"
+    }
   ]
 }

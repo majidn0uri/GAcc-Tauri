@@ -10,7 +10,7 @@ import { faNum, type HeroSlide } from "../data";
 /** فاصلهٔ تعویض خودکار — همان ۷۰۰۰ میلی‌ثانیه در HeroCarousel.razor. */
 const INTERVAL_MS = 7000;
 
-export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
+export function HeroCarousel({ slides, headingLevel = 1 }: { slides: HeroSlide[]; headingLevel?: 1 | 2 }) {
   const [index, setIndex] = useState(0);
   const timer = useRef<number | null>(null);
 
@@ -57,7 +57,11 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
           >
             <div className="hero-copy">
               <span className="hero-eyebrow">{slide.eyebrow}</span>
-              <h1 className="hero-title">{slide.title}</h1>
+              {i !== index
+                ? <div className="hero-title">{slide.title}</div>
+                : headingLevel === 1
+                  ? <h1 className="hero-title">{slide.title}</h1>
+                  : <h2 className="hero-title">{slide.title}</h2>}
               <p className="hero-sub">{slide.subtitle}</p>
               <div className="hero-cta">
                 <a className="btn-primary" href={slide.primaryHref}>{slide.primaryCta}</a>

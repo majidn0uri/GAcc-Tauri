@@ -42,7 +42,9 @@ for (const base of [A, B]) {
     await page.addStyleTag({ content: "*,*::before,*::after{animation:none!important;transition:none!important}" });
     // هیروی اسلایدی خودکار می‌گردد؛ پیش از عکس، هر دو نسخه را روی اسلاید ۱ ثابت می‌کنیم.
     if (path === "/") {
-      await page.locator(".hero-dot").first().click().catch(() => {});
+      // هر دو هیرو روی اسلاید ۱ ثابت شوند، وگرنه تفاوت زمان‌بندی خودکار، دیف می‌سازد.
+      const dots = page.locator(".hero-dot:first-child");
+      for (let i = 0; i < await dots.count(); i++) await dots.nth(i).click().catch(() => {});
       await page.waitForTimeout(400);
     }
     await page.evaluate(() => { document.body.style.zoom = "0.9999"; void document.body.offsetHeight; document.body.style.zoom = ""; });

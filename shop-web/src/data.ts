@@ -36,6 +36,16 @@ export interface ShopHero {
   stats: HeroStat[];
 }
 
+export interface Banner {
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  cta: string;
+  href: string;
+  tone: string;
+  glyph: string;
+}
+
 export interface ShopCategory { id: string; name: string; icon: string; count: number }
 
 export interface ShopProduct {
@@ -82,6 +92,7 @@ export interface ShopData {
   store: ShopStore;
   hero: ShopHero;
   heroSlides: HeroSlide[];
+  banners: Banner[];
   categories: ShopCategory[];
   products: ShopProduct[];
   sortOptions: SortOption[];

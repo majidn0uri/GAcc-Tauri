@@ -1,27 +1,15 @@
 // راهنمای فایل: صفحهٔ اصلی — آینهٔ Components/Pages/ShopHome.razor.
-// هیروی اسلایدی + پنج «زون» به ترتیب: تخفیف ویژه، پیشنهاد امروز،
-// پرفروش‌ترین‌ها، داغ‌ترین‌های امروز، دسته‌بندی‌ها. کالاهای هر زون در یک
-// ردیف با ۱۲ کارت و اسکرول افقی (useRail) نمایش داده می‌شوند.
+// ترتیب: هیرو ۵ اسلایدی → تخفیف ویژه → ۲ بنر ساید به ساید → پیشنهاد امروز
+// → ۳ بنر → پرفروش‌ترین‌ها → ۴ بنر → داغ‌ترین‌های امروز → هیروی پایانی.
 
-import { Link } from "react-router-dom";
 import { Glyph } from "../components/Glyph";
 import { HeroCarousel } from "../components/HeroCarousel";
+import { CompactHero } from "../components/CompactHero";
 import { ProductCard } from "../components/ProductCard";
 import { useRail } from "../components/ZoneRail";
 import { faNum, type ShopData, type ShopProduct } from "../data";
 
 const RAIL_SIZE = 12; // همان .Take(12) در نسخهٔ .NET
-
-function tone(id: string): string {
-  switch (id) {
-    case "digital": return "var(--forest)";
-    case "home": return "var(--moss)";
-    case "clothing": return "var(--ink-soft)";
-    case "beauty": return "var(--peach)";
-    case "sport": return "var(--sage)";
-    default: return "var(--lime)";
-  }
-}
 
 /** درصد تخفیف — همان عددی که روی نشان کارت دیده می‌شود. */
 function off(p: ShopProduct): number {
@@ -37,21 +25,22 @@ export function ShopHome({ data }: { data: ShopData }) {
   const deals = data.products.filter((p) => off(p) > 0 && off(p) < 15).sort((a, b) => off(b) - off(a));
   // پرفروش‌ترین‌ها: ۱۲ کالای پرتعدادترین نظر
   const best = [...data.products].sort((a, b) => b.reviews - a.reviews).slice(0, RAIL_SIZE);
-  // داغ‌ترین‌های امروز: امتیاز ۴٫۵ به بالا با کم‌ترین موجودی (تقاضا از عرضه جلو زده)
+  // داغ‌ترین‌های امروز: امتیاز ۴٫۵ به بالا با کم‌ترین موجودی
   const hot = data.products
     .filter((p) => p.rating >= 4.5)
     .sort((a, b) => a.stock - b.stock || b.rating - a.rating)
     .slice(0, RAIL_SIZE);
 
+  const banners = data.banners ?? [];
+
   const railSpecial = useRail();
   const railDeals = useRail();
   const railBest = useRail();
   const railHot = useRail();
-  const railCats = useRail();
 
   return (
     <>
-      <HeroCarousel slides={data.heroSlides} />
+      <HeroCarousel slides={data.heroSlides} headingLevel={1} />
 
       <div className="home">
         <section className={`zone is-special ${railSpecial.zoneClass}`} aria-labelledby="zone-special">
@@ -64,9 +53,9 @@ export function ShopHome({ data }: { data: ShopData }) {
               </div>
             </div>
             <div className="zone-tools">
-              <Link className="sec-more" to="/deals?drop=15">
+              <a className="sec-more" href="/deals?drop=15">
                 همهٔ تخفیف‌ها <Glyph name="chevron" strokeWidth={2} />
-              </Link>
+              </a>
               {railSpecial.nav}
             </div>
           </div>
@@ -74,6 +63,8 @@ export function ShopHome({ data }: { data: ShopData }) {
             {special.slice(0, RAIL_SIZE).map((p) => <ProductCard key={p.id} product={p} />)}
           </div>
         </section>
+
+        <CompactHero banners={banners.slice(0, 2)} />
 
         <section className={`zone is-deals ${railDeals.zoneClass}`} aria-labelledby="zone-deals">
           <div className="zone-head">
@@ -85,9 +76,9 @@ export function ShopHome({ data }: { data: ShopData }) {
               </div>
             </div>
             <div className="zone-tools">
-              <Link className="sec-more" to="/deals">
+              <a className="sec-more" href="/deals">
                 همهٔ پیشنهادها <Glyph name="chevron" strokeWidth={2} />
-              </Link>
+              </a>
               {railDeals.nav}
             </div>
           </div>
@@ -95,6 +86,8 @@ export function ShopHome({ data }: { data: ShopData }) {
             {deals.slice(0, RAIL_SIZE).map((p) => <ProductCard key={p.id} product={p} />)}
           </div>
         </section>
+
+        <CompactHero banners={banners.slice(2, 5)} />
 
         <section className={`zone is-best ${railBest.zoneClass}`} aria-labelledby="zone-best">
           <div className="zone-head">
@@ -106,9 +99,9 @@ export function ShopHome({ data }: { data: ShopData }) {
               </div>
             </div>
             <div className="zone-tools">
-              <Link className="sec-more" to="/products?sort=popular">
+              <a className="sec-more" href="/products?sort=popular">
                 پرفروش‌ترین‌ها <Glyph name="chevron" strokeWidth={2} />
-              </Link>
+              </a>
               {railBest.nav}
             </div>
           </div>
@@ -116,6 +109,8 @@ export function ShopHome({ data }: { data: ShopData }) {
             {best.map((p) => <ProductCard key={p.id} product={p} />)}
           </div>
         </section>
+
+        <CompactHero banners={banners.slice(5, 9)} />
 
         <section className={`zone is-hot ${railHot.zoneClass}`} aria-labelledby="zone-hot">
           <div className="zone-head">
@@ -127,9 +122,9 @@ export function ShopHome({ data }: { data: ShopData }) {
               </div>
             </div>
             <div className="zone-tools">
-              <Link className="sec-more" to="/products?sort=rating">
+              <a className="sec-more" href="/products?sort=rating">
                 همهٔ پرامتیازها <Glyph name="chevron" strokeWidth={2} />
-              </Link>
+              </a>
               {railHot.nav}
             </div>
           </div>
@@ -137,41 +132,10 @@ export function ShopHome({ data }: { data: ShopData }) {
             {hot.map((p) => <ProductCard key={p.id} product={p} />)}
           </div>
         </section>
-
-        <section className={`zone is-cats ${railCats.zoneClass}`} aria-labelledby="zone-cats">
-          <div className="zone-head">
-            <div className="zone-title">
-              <span className="zone-badge"><Glyph name="grid" strokeWidth={1.8} /></span>
-              <div>
-                <h2 id="zone-cats">دسته‌بندی‌ها</h2>
-                <p className="zone-sub num">
-                  {faNum(data.categories.length)} دسته · {faNum(data.products.length)} کالا
-                </p>
-              </div>
-            </div>
-            <div className="zone-tools">
-              <Link className="sec-more" to="/categories">
-                همهٔ دسته‌بندی‌ها <Glyph name="chevron" strokeWidth={2} />
-              </Link>
-              {railCats.nav}
-            </div>
-          </div>
-          <div className="zone-rail" id="rail-cats" ref={railCats.railRef} onScroll={railCats.onScroll}>
-            {data.categories.map((c) => (
-              <Link
-                key={c.id}
-                className="cat-card"
-                to={`/c/${c.id}`}
-                style={{ "--c-tone": tone(c.id) } as React.CSSProperties}
-              >
-                <span className="cat-ico"><Glyph name={c.icon} strokeWidth={1.5} /></span>
-                <b>{c.name}</b>
-                <span className="cat-count num">{faNum(c.count)} کالا</span>
-              </Link>
-            ))}
-          </div>
-        </section>
       </div>
+
+      {/* هیروی پایانی — همان نوار اسلایدی با ۵ اسلاید، نمونهٔ مستقل */}
+      <HeroCarousel slides={data.heroSlides} headingLevel={2} />
     </>
   );
 }

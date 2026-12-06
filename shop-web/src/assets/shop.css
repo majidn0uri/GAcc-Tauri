@@ -1283,3 +1283,87 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible { outline: none; }
   pointer-events: none; opacity: 0; transition: opacity .2s ease;
 }
 .zone.has-more::after { opacity: 1; }
+
+/* ============================================================ بنرهای فشردهٔ میان‌صفحه */
+/* «هیرو ساید به ساید تک‌اسلایدی»: کنار هم در یک ردیف، هر کدام یک بنر کامل.
+   هیچه اسکرول/دکمه‌ای ندارند — فقط یک لینک CTA. */
+.banner-row {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 30px;
+}
+.banner-row[data-cols="2"] { --cols: 2; }
+.banner-row[data-cols="3"] { --cols: 3; }
+.banner-row[data-cols="4"] { --cols: 4; }
+
+.hero-compact { position: relative; }
+.banner-row > .hero-compact { margin-top: 0; }
+.home > .hero-compact { margin-top: 30px; }
+
+.hero-compact-inner {
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: space-between;
+  gap: 18px;
+  min-height: 168px;
+  padding: 20px 22px;
+  border-radius: var(--r-surface);
+  border: 1px solid var(--line);
+  background: var(--cream);
+  box-shadow: 0 1px 2px rgb(21 42 35 / 4%);
+  transition: transform .16s, box-shadow .16s;
+}
+.hero-compact-inner:hover { transform: translateY(-2px); box-shadow: var(--sh-card); }
+
+.hc-eyebrow {
+  display: inline-block; margin-bottom: 8px;
+  font-size: 11px; font-weight: 600;
+  border-radius: var(--r-pill); padding: 3px 10px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.hc-title { margin: 0 0 4px; font-size: 19px; line-height: 1.35; font-weight: 700; }
+.hc-sub { margin: 0 0 12px; font-size: 12px; opacity: .74; }
+.hc-cta {
+  display: inline-flex; align-items: center;
+  font-size: 12px; font-weight: 700;
+  border-radius: var(--r-control); padding: 7px 14px;
+  background: var(--forest);
+  color: var(--cream);
+  text-decoration: none;
+  width: fit-content;
+}
+.hc-cta:hover { filter: brightness(1.08); }
+.hc-art {
+  position: absolute; inset-inline-end: -18px; bottom: -16px;
+  color: currentColor; opacity: .16; pointer-events: none;
+}
+.hc-art .glyph { width: 96px; height: 96px; }
+
+/* تم‌های بنر — از پالت موجود */
+.tone-mint   { background: color-mix(in srgb, var(--mint) 62%, var(--cream)); color: var(--forest); }
+.tone-sand   { background: var(--sand); color: var(--forest-deep); }
+.tone-forest { background: var(--forest); color: var(--cream); border-color: var(--forest); }
+.tone-deep   { background: var(--forest-deep); color: var(--cream); border-color: var(--forest-deep); }
+.tone-olive  { background: var(--moss); color: var(--cream); border-color: var(--moss); }
+.tone-peach  { background: color-mix(in srgb, var(--peach) 40%, var(--cream)); color: var(--forest-deep); }
+.tone-sage   { background: color-mix(in srgb, var(--sage) 40%, var(--cream)); color: var(--forest-deep); }
+.tone-lime   { background: color-mix(in srgb, var(--lime) 62%, var(--cream)); color: var(--forest-deep); }
+.tone-ink    { background: var(--ink-soft); color: var(--cream); border-color: var(--ink-soft); }
+
+/* در تم‌های تیره دکمه باید روشن باشد */
+.tone-forest .hc-cta, .tone-deep .hc-cta, .tone-olive .hc-cta, .tone-ink .hc-cta {
+  background: var(--lime); color: var(--forest-deep);
+}
+
+@media (max-width: 1080px) {
+  .banner-row[data-cols="3"], .banner-row[data-cols="4"] { --cols: 2; }
+}
+@media (max-width: 780px) {
+  .banner-row { grid-template-columns: 1fr; }
+  .hero-compact-inner { min-height: 132px; }
+  .hc-title { font-size: 17px; }
+}
+
+/* ============================================================ هیروی پایانی (نمونهٔ دوم) */
+/* همان هیروی اسلایدی، با کمی فاصله از بلوک‌های کالا و تیتر h2. */
+.home > .hero-slider:last-child { margin-top: 44px; }

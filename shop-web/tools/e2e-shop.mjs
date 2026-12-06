@@ -18,38 +18,83 @@ for (const [k, base] of Object.entries(BASES)) {
   await p.waitForTimeout(700);
   R.homeCards = await p.locator(".p-card").count();
   R.homeCats = await p.locator(".cat-card").count();
-  R.heroTitle = await p.locator(".hero-slide.on .hero-title").innerText();
+  R.heroTitle = await p.locator(".hero-slider").first().locator(".hero-slide.on .hero-title").innerText();
 
-  // ۱ب) هیروی اسلایدی: تعداد، جابه‌جایی با دکمه‌ها، چرخش دوطرفه، نقطه‌ها
-  R.heroSlides = await p.locator(".hero-slide").count();
-  R.heroDots = await p.locator(".hero-dot").count();
-  R.heroOnlyOneShown = await p.evaluate(() =>
-    [...document.querySelectorAll(".hero-slide")].filter((e) => getComputedStyle(e).display !== "none").length,
+  // ۱ب) هیروها: دو نمونهٔ مستقل، هرکدام ۵ اسلاید. بررسی‌ها روی «اولین» هیرو
+  //     محدودند تا نمونهٔ پایانی صفحه نتیجه را مبهم نکند.
+  const hero0 = p.locator(".hero-slider").first();
+  const hero1 = p.locator(".hero-slider").nth(1);
+  R.heroInstances = await p.locator(".hero-slider").count();
+  R.heroSlidesEach = (await p.evaluate(() =>
+    [...document.querySelectorAll(".hero-slider")].map((h) => h.querySelectorAll(".hero-slide").length),
+  )).join(",");
+  R.heroDotsEach = (await p.evaluate(() =>
+    [...document.querySelectorAll(".hero-slider")].map((h) => h.querySelectorAll(".hero-dot").length),
+  )).join(",");
+  R.heroSlides = await hero0.locator(".hero-slide").count();
+  R.heroDots = await hero0.locator(".hero-dot").count();
+  R.heroOnlyOneShown = await hero0.evaluate((h) =>
+    [...h.querySelectorAll(".hero-slide")].filter((e) => getComputedStyle(e).display !== "none").length,
   );
-  R.heroTitle1 = await p.locator(".hero-slide.on .hero-title").innerText();
-  R.heroCount1 = await p.locator(".hero-count").innerText();
-  await p.locator(".hero-arrow.next").click();
+  R.heroTitle1 = await hero0.locator(".hero-slide.on .hero-title").innerText();
+  R.heroCount1 = await hero0.locator(".hero-count").innerText();
+  await hero0.locator(".hero-arrow.next").click();
   await p.waitForTimeout(500);
-  R.heroTitle2 = await p.locator(".hero-slide.on .hero-title").innerText();
-  await p.locator(".hero-arrow.prev").click();
+  R.heroTitle2 = await hero0.locator(".hero-slide.on .hero-title").innerText();
+  await hero0.locator(".hero-arrow.prev").click();
   await p.waitForTimeout(400);
-  await p.locator(".hero-arrow.prev").click();   // از ۱ به ۵ باید بپیچد
+  await hero0.locator(".hero-arrow.prev").click();   // از ۱ به ۵ باید بپیچد
   await p.waitForTimeout(500);
-  R.heroWrapPrev = await p.locator(".hero-count").innerText();
+  R.heroWrapPrev = await hero0.locator(".hero-count").innerText();
+
+  // مستقل بودن دو هیرو: «بعدی» روی هیروی پایانی نباید هیروی بالایی را بگرداند
+  const before1 = await hero0.locator(".hero-count").innerText();
+  await hero1.locator(".hero-arrow.next").click();
+  await p.waitForTimeout(500);
+  R.hero2Advanced = (await hero1.locator(".hero-count").innerText()) !== "۱ / ۵";
+  R.hero1Untouched = (await hero0.locator(".hero-count").innerText()) === before1;
+  await hero1.locator(".hero-dot").first().click();
+  await p.waitForTimeout(300);
+
+  // ۱ب-۲) بلوک‌های ثابت صفحه به ترتیب: هیرو، ۳ زون، ۳ ردیف بنر (۲،۳،۴)
+  R.homeOrder = (await p.evaluate(() => {
+    const seq = [];
+    const root = document.querySelector(".sh-main");
+    for (const el of root.children) {
+      if (el.classList.contains("hero-slider")) seq.push("hero");
+      else if (el.classList.contains("hero-compact")) seq.push("banner:1");
+      else if (el.classList.contains("home")) {
+        for (const c of el.children) {
+          if (c.classList.contains("zone")) seq.push("zone");
+          else if (c.classList.contains("banner-row")) seq.push("banner:" + c.children.length);
+        }
+      }
+    }
+    return seq;
+  })).join(",");
+  R.zoneTitles = (await p.evaluate(() =>
+    [...document.querySelectorAll(".zone h2")].map((h) => h.textContent),
+  )).join("|");
+  R.bannerTitles = (await p.evaluate(() =>
+    [...document.querySelectorAll(".hc-title")].map((h) => h.textContent),
+  )).join("|");
+  R.h1Count = await p.locator("h1").count();
+  R.catZone = await p.locator(".zone.is-cats").count();
 
   // جای فیزیکی دکمه‌ها: در RTL «قبلی» باید سمت راست باشد و «بعدی» سمت چپ.
   // (این ایراد یک بار از دست رفت چون هر دو نسخه به یک شکل غلط بودند.)
   const arrowSide = await p.evaluate(() => {
-    const hero = document.querySelector(".hero-slider").getBoundingClientRect();
+    const heroEl = document.querySelector(".hero-slider");
+    const hero = heroEl.getBoundingClientRect();
     const mid = hero.left + hero.width / 2;
-    const prev = document.querySelector(".hero-arrow.prev").getBoundingClientRect();
-    const next = document.querySelector(".hero-arrow.next").getBoundingClientRect();
+    const prev = heroEl.querySelector(".hero-arrow.prev").getBoundingClientRect();
+    const next = heroEl.querySelector(".hero-arrow.next").getBoundingClientRect();
     return {
       prev: prev.left > mid ? "RIGHT" : "LEFT",
       next: next.left < mid ? "LEFT" : "RIGHT",
-      prevArrowPointsRight: getComputedStyle(document.querySelector(".hero-arrow.prev .glyph")).transform === "none",
+      prevArrowPointsRight: getComputedStyle(heroEl.querySelector(".hero-arrow.prev .glyph")).transform === "none",
       nextArrowPointsLeft:
-        getComputedStyle(document.querySelector(".hero-arrow.next .glyph")).transform.startsWith("matrix(-1"),
+        getComputedStyle(heroEl.querySelector(".hero-arrow.next .glyph")).transform.startsWith("matrix(-1"),
     };
   });
   R.heroPrevSide = arrowSide.prev;
@@ -57,13 +102,13 @@ for (const [k, base] of Object.entries(BASES)) {
   R.heroPrevArrowRight = arrowSide.prevArrowPointsRight;
   R.heroNextArrowLeft = arrowSide.nextArrowPointsLeft;
 
-  await p.locator(".hero-dot").first().click();
+  await hero0.locator(".hero-dot").first().click();
   await p.waitForTimeout(400);
   // تعویض خودکار در ۷ ثانیه — کمی بیشتر صبر می‌کنیم
-  R.heroAutoBefore = await p.locator(".hero-count").innerText();
+  R.heroAutoBefore = await hero0.locator(".hero-count").innerText();
   await p.waitForTimeout(8000);
-  R.heroAutoAfter = await p.locator(".hero-count").innerText();
-  await p.locator(".hero-dot").first().click();
+  R.heroAutoAfter = await hero0.locator(".hero-count").innerText();
+  await hero0.locator(".hero-dot").first().click();
   await p.waitForTimeout(400);
 
   // ۱ج) ردیف‌های اسکرول‌شوندهٔ زون‌ها: یک ردیف، عرض ثابت، اسکرول با دکمه‌ها
