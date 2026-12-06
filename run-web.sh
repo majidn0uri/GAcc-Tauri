@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ============================================================================
-#  GAcc 2 | run-web.sh   v2026-12-06.5
+#  GAcc 2 | run-web.sh   v2026-12-06.6
 #  Runs the WEB version (React + Vite + PWA) on Linux/macOS.
 #  Requirements: Node.js 20+
 #
@@ -8,7 +8,7 @@
 #  every step is also written to run-web.log next to this file.
 # ============================================================================
 set -euo pipefail
-BATVER="2026-12-06.5"
+BATVER="2026-12-06.6"
 cd "$(dirname "$0")"
 ROOT="$(pwd)"
 LOG="$ROOT/run-web.log"

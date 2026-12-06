@@ -244,15 +244,6 @@ console.log("\n── native-contract ports ──");
   if (!noRawInGradient) fail++;
   console.log(`${noRawInGradient ? "ok  " : "FAIL"}  no raw colour token inside the fillet gradient`);
 
-  // توقف‌ها یک بار بازنویسی شدند: نسخهٔ اول `${line} 0 ${r}px` داشت (خطِ
-  // آلفا-صفر بیرونِ کمان) — آن زمان کمان به بیرون باز می‌شد و «بیرون» گوشهٔ
-  // بریده بود. حالا مرکز روی گوشهٔ بالاست، پس گوشهٔ بریده **داخل** است
-  // (r−b) و بیرونِ r باید **پر** باشد. توقف آلفا-صفر جایش به r−b منتقل شد
-  // و نامش هم صریح شد (`lineZero`).
-  const outerStopOk = /\$\{fill\} \$\{r\}px/.test(stripSrc) && /\$\{lineZero\}/.test(stripSrc);
-  if (!outerStopOk) fail++;
-  console.log(`${outerStopOk ? "ok  " : "FAIL"}  fillet: alpha-0 inside r−b, fill beyond r`);
-
   const headerZOk = /zIndex:\s*TAB_METRICS\.neckLayer/.test(shellSrc2);
   if (!headerZOk) fail++;
   console.log(`${headerZOk ? "ok  " : "FAIL"}  header row lifted to neckLayer, above the card`);
@@ -276,43 +267,6 @@ console.log("\n── native-contract ports ──");
   if (!notTransparent) fail++;
   console.log(`${notTransparent ? "ok  " : "FAIL"}  neck root is not pointer-transparent`);
 
-  // جهت فیلت — `FormTabNeck.DrawFillet` مرکز دایره را روی گوشهٔ بالا می‌گذارد:
-  //     var center = new Point(right ? x + Radius : x, 0);   // y = 0
-  // و بعد Exclude(square, outer) می‌کند، پس در مربع r×r:
-  //     d <  r−b  → هیچ چیز (شفاف)   ← بریدگی رو به داخل
-  //     r−b … r   → حلقهٔ خط
-  //     d >= r    → پر
-  // مرکز روی گوشهٔ پایین (`100% 100%`) یعنی دقیقاً برعکس: گوشه به بیرون
-  // قلنبه می‌زند و بریدگی به سمت خارج می‌شود — همان باگ که یک بار داشتیم.
-  const filletOrigins = [...stripSrc.matchAll(/const origin = ([^;]+);/g)].map(m => m[1].trim());
-  const leftIsTopLeft = /side === "left" \? "0% 0%"/.test(stripSrc);
-  const rightIsTopRight = /"100% 0%"/.test(stripSrc);
-  // فقط بدنهٔ کد، نه کامنت‌ها: توضیح باگ در کامنت `100% 100%` را ذکر می‌کند
-  // و مقایسهٔ ساده به آن گیر می‌کند.
-  const codeOnly = stripSrc
-    .replace(/\/\*[\s\S]*?\*\//g, "")
-    .split("\n").map(l => l.replace(/\/\/.*$/, "")).join("\n");
-  const noBottomOrigin = !/100%\s+100%/.test(codeOnly);
-  const filletDirOk = leftIsTopLeft && rightIsTopRight && noBottomOrigin;
-  if (!filletDirOk) fail++;
-  console.log(`${filletDirOk ? "ok  " : "FAIL"}  fillet origin is the TOP corner (notch faces inward)`);
-
-  // توقف‌ها باید آلفا-صفرِ صریح باشند، نه `hsl(...)0` که پارس نمی‌شود و
-  // کل توقف را دور می‌ریزد (و سوراخ را ۱px می‌کند، نه r−b).
-  const hasExplicitZero =
-    /const lineZero =/.test(stripSrc) &&
-    /\$\{lineZero\} 0,/.test(stripSrc) &&
-    /\$\{lineZero\} \$\{r - b\}px/.test(stripSrc);
-  if (!hasExplicitZero) fail++;
-  console.log(`${hasExplicitZero ? "ok  " : "FAIL"}  inner stop is explicit alpha-0, not a glued zero`);
-
-  // ترتیب: شفاف تا r−b، بعد حلقه تا r، بعد پر.
-  const orderOk =
-    stripSrc.indexOf("${lineZero} ${r - b}px") < stripSrc.indexOf("${line} ${r}px") &&
-    stripSrc.indexOf("${line} ${r}px") < stripSrc.indexOf("${fill} ${r}px");
-  if (!orderOk) fail++;
-  console.log(`${orderOk ? "ok  " : "FAIL"}  stops run transparent -> line -> fill outward`);
-
   // تب نباید به درون گردن سرریز کند. `.NET`'s Face is
   //     BorderThickness="3,3,3,0"  CornerRadius="9,9,0,0"
   // یعنی نه خط پایین، نه گوشهٔ گردِ پایین، و نه سرریز.
@@ -332,14 +286,26 @@ console.log("\n── native-contract ports ──");
   if (!tabSquareBottom) fail++;
   console.log(`${tabSquareBottom ? "ok  " : "FAIL"}  tab bottom corners are square (CornerRadius 9,9,0,0)`);
 
-  // `FormTabNeck` همه‌چیز را در مربعِ r×r کلیپ می‌کند:
-  //     dc.PushClip(square); ... dc.Pop();
-  // بدون این، گرادیان یک **رنگ‌آمیزی** است نه **شکل**: دایرهٔ r=6.5 روی
-  // گوشه تا 6.5·√2 می‌رسد و رنگ به بیرون مربع پاشیده می‌شود. اندازه‌گیری
-  // شد: ۲٫۵px سرریز به چپ و پایین — همان «نچسبیده» که با چشم دیده می‌شد.
-  const filletClipped = /clipPath:\s*"inset\(0\)"/.test(stripSrc);
-  if (!filletClipped) fail++;
-  console.log(`${filletClipped ? "ok  " : "FAIL"}  fillet is clipped to its r x r square (PushClip)`);
+  // فیلت با Canvas کشیده می‌شود، نه گرادیان. دلیل: `radial-gradient` یک
+  // **بیضی** است نه دایره. سه واریانت در المان ایزوله سنجیده شد
+  // (`circle 6.5px`، درصدی، پیش‌فرض) و هر سه در ردیف وسط `1.93` دادند در
+  // حالی که ریاضیات `1.21` می‌گوید — تقریباً دو برابر. `mask` و
+  // `clip-path: path()` هم قوس دقیق ندادند.
+  const usesCanvas = /getContext\("2d"\)/.test(stripSrc) && /ctx\.arc\(/.test(stripSrc);
+  if (!usesCanvas) fail++;
+  console.log(`${usesCanvas ? "ok  " : "FAIL"}  fillet drawn with canvas arcs, not a radial-gradient`);
+
+  // و رنگ باید پیش از `fillStyle` حل شود: Canvas متغیر CSS را پارس نمی‌کند
+  // و `hsl(var(--line-strong))` را نادیده می‌گیرد و مشکی می‌کشد.
+  const colourResolved = /getPropertyValue\(name\)/.test(stripSrc);
+  if (!colourResolved) fail++;
+  console.log(`${colourResolved ? "ok  " : "FAIL"}  canvas colour resolved from CSS var before fillStyle`);
+
+  // حلقه باید بین دو کمان **هم‌مرکز** با evenodd ساخته شود (Exclude(outer,inner))،
+  // نه «مربع منهای دایرهٔ کوچک» — نسخهٔ دوم گوه را هم با رنگ خط پر می‌کرد.
+  const annulusOk = /ctx\.arc\(cx, 0, r, 0, Math\.PI \* 2\);\s*ctx\.arc\(cx, 0, inner, 0, Math\.PI \* 2\)/.test(stripSrc);
+  if (!annulusOk) fail++;
+  console.log(`${annulusOk ? "ok  " : "FAIL"}  line is an annulus between two concentric arcs`);
 }
 
 console.log(`\n${fail === 0 ? "[tabs] OK — constants, rail math and native-contract ports all match .NET" : `[tabs] FAIL — ${fail} mismatch(es)`}`);

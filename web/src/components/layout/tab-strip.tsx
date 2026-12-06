@@ -72,77 +72,93 @@ function Neck({
 }) {
   const r = neck.radius;
   const b = M.border;
-  // همان رنگ خط با آلفای صفر — با توقف صریح، نه با چسباندن `0` به رنگ.
-  const lineZero = line.includes("/")
-    ? line.replace(/\s*\/\s*[^)]*/, " / 0")
-    : line.replace(/\)\s*$/, " / 0)");
-  // حلقهٔ خط: از (r−b) تا r، با مرکز روی گوشهٔ **بالا**.
+  // ── فیلت: یک قوس **واقعی**، نه گرادیان ──────────────────────────────
   //
-  // `FormTabNeck.DrawFillet` مرکز دایره را روی گوشهٔ بالا می‌گذارد:
-  //     var center = new Point(right ? x + Radius : x, 0);     // y = 0
-  // و بعد `Exclude(square, outer)` می‌کند. یعنی در دستگاه مربع r×r:
-  //     d <  r−b   → هیچ چیز (شفاف)      ← گوشهٔ بالا بریده
-  //     r−b…r      → حلقهٔ خط
-  //     d >= r     → پر                  ← گُوهِ پایین-راست، چسبیده به کارت
-  // پس قوس به سمت پایین-راست خم می‌شود و بریدگی رو به **داخل** است.
+  // `FormTabNeck.DrawFillet` این دو را می‌کشد، هر دو کلیپ در مربع r×r:
+  //     Fill = Exclude(square, disc(r))       → گُوهِ بیرونِ دایرهٔ r
+  //     Line = Exclude(disc(r), disc(r−b))    → حلقهٔ [r−b, r)
   //
-  // پیش‌تر مرکز را روی گوشهٔ پایین گذاشته بودم (`100% 100%`) — یعنی دقیقاً
-  // برعکس: بریدگی رو به بیرون شد و گوشه قلنبه‌ای به سمت خارج زد. این همان
-  // چیزی است که در مقایسه دیده می‌شد.
+  // چرا گرادیان نه: `radial-gradient` بیضی است نه دایره. سه واریانت را در
+  // المان ایزوله سنجیدم (`circle 6.5px`، درصدی، پیش‌فرض) و هر سه در ردیف
+  // وسط `1.93` دادند در حالی که ریاضیات `1.21` می‌گوید — تقریباً دو برابر.
+  // `mask` و `clip-path: path()` هم همین‌طور. هیچ‌کدام قوس دقیق نمی‌دهند.
+  //
+  // پس با Canvas واقعاً دایره می‌کشم. `useLayoutEffect` لازم است: `ref`
+  // تنها تضمین می‌کند المان **ساخته** شده، نه این‌که رنگ‌آمیزی‌اش انجام شده؛
+  // و اگر دوباره رندر شود، بوم پاک می‌شود.
+  const leftRing = useRef<HTMLCanvasElement | null>(null);
+  const leftWedge = useRef<HTMLCanvasElement | null>(null);
+  const rightRing = useRef<HTMLCanvasElement | null>(null);
+  const rightWedge = useRef<HTMLCanvasElement | null>(null);
+
+  useLayoutEffect(() => {
+    // همه‌چیز از تعریف .NET سرچشمه می‌گیرد، کلیپ‌شده در مربع r×r:
+    //   Fill = Exclude(square, disc(r))    → گُوه
+    //   Line = Exclude(disc(r), disc(r−b)) → حلقه
+    //
+    // دایرهٔ کامل با `ctx.arc` می‌آید؛ حلقه با evenodd بین دو کمان
+    // **هم‌مرکز** ساخته می‌شود و هیچ واسط دیگری لازم نیست.
+    const paint = (
+      el: HTMLCanvasElement | null,
+      cx: number,
+      inner: number | null
+    ) => {
+      if (!el) return;
+      const S = 16;
+      const size = Math.max(1, Math.round(r * S));
+      if (el.width !== size) { el.width = size; el.height = size; }
+      const ctx = el.getContext("2d");
+      if (!ctx) return;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, size, size);
+      ctx.scale(S, S);
+      // `ctx.fillStyle` متغیر CSS را **پارس نمی‌کند**: مقدار
+      // `hsl(var(--line-strong))` نامعتبر است و Canvas آن را نادیده
+      // می‌گیرد و از رنگ قبلی (مشکی) استفاده می‌کند. باید فقط توکن را
+      // با مقدار حل‌شده‌اش عوض کنیم و بقیهٔ عبارت را نگه داریم.
+      const raw = el.dataset.colour || "#000";
+      const resolved = raw.replace(/var\((--[\w-]+)\)/g, (m, name) => {
+        const v = getComputedStyle(el).getPropertyValue(name).trim();
+        return v ? v : m;
+      });
+      ctx.fillStyle = resolved;
+      ctx.beginPath();
+      if (inner === null) {
+        // گُوه: مربع منهای دایرهٔ r  (evenodd، دو زیرمسیر)
+        ctx.rect(0, 0, r, r);
+        ctx.arc(cx, 0, r, 0, Math.PI * 2);
+      } else {
+        // حلقه: دایرهٔ r منهای دایرهٔ r−b (evenodd، هم‌مرکز)
+        ctx.arc(cx, 0, r, 0, Math.PI * 2);
+        ctx.arc(cx, 0, inner, 0, Math.PI * 2);
+      }
+      ctx.fill("evenodd");
+    };
+    paint(leftWedge.current, 0, null);
+    paint(leftRing.current, 0, r - b);
+    paint(rightWedge.current, r, null);
+    paint(rightRing.current, r, r - b);
+  });
+
   const fillet = (side: "left" | "right") => {
     const at = side === "left" ? 0 : r + neck.width;
-    // بالا-چپ برای فیلت چپ، بالا-راست برای فیلت راست — هر دو y = 0
-    const origin = side === "left" ? "0% 0%" : "100% 0%";
+    const ring = side === "left" ? leftRing : rightRing;
+    const wedge = side === "left" ? leftWedge : rightWedge;
+    const common = {
+      position: "absolute" as const,
+      inset: 0,
+      width: r,
+      height: r
+    };
     return (
       <span
         key={side}
         aria-hidden="true"
-        style={{
-          position: "absolute",
-          left: at,
-          // حلقهٔ خط یک `border` بالا می‌رود و یک `border` بلندتر می‌شود.
-          // دلیلش در `net.PNG` دیده می‌شود: در یک ردیف بالای خط کارت،
-          // ستون‌های چپِ تب `oooo` یعنی مینت‌اند، نه سفید. اگر گردن دقیقاً
-          // از لبهٔ پایین تب شروع شود، بین قوسِ گردن و گوشهٔ گردِ تب یک
-          // عدسیِ سفید می‌ماند — همان چیزی که کاربر «نچسبیده» دید.
-          // `top: -b` مرکز قوس را همان‌جا که هست نگه می‌دارد (نسبت به کارت
-          // تغییر نمی‌کند) و فقط یک نوار به بالایش اضافه می‌کند.
-          top: 0,
-          width: r,
-          height: r,
-          // `FormTabNeck` همه‌چیز را در مربعِ r×r **کلیپ** می‌کند:
-          //     dc.PushClip(square);
-          // بدون این کلیپ، گرادیان یک **رنگ‌آمیزی** است نه یک **شکل**:
-          // دایرهٔ r=6.5 روی گوشه، تا فاصلهٔ 6.5·√2 = 9.19 می‌رسد، پس
-          // رنگ `fill` بیرون از مربع هم پاشیده می‌شود — اندازه‌گیری شد:
-          // قوس تا x=881 می‌رفت در حالی که neck.left=883.5، یعنی ۲٫۵px
-          // سرریز به چپ و پایین. همان «نچسبیده» که با چشم دیده می‌شد.
-          clipPath: "inset(0)",
-          // بیرونِ کمان باید **شفاف** باشد، نه پر: آن‌جا پس‌زمینهٔ سرصفحه
-          // (قاب Cream) دیده می‌شود، و پر کردنش با mint یک بریدگی روشن روی
-          // گوشه می‌گذاشت. ولی `transparent` در CSS یعنی شفافِ سیاه و
-          // درون‌یابی به آن روی کمان هالهٔ خاکستری می‌سازد. راه درست:
-          // همان رنگ خط با آلفای صفر، تا محو شدن در فضای رنگی خودش رخ دهد.
-          // ترتیب توقف‌ها، خوانده‌شده از Exclude(square,outer) و
-          // Exclude(outer,inner):
-          //   d <  r−b   → هیچ چیز رسم نمی‌شود        → آلفا صفر
-          //   r−b … r    → حلقه                        → رنگ خط
-          //   d >= r     → داخل مربع، بیرون حلقه       → رنگ بدنه
-          // `line 0` یعنی همان رنگ با آلفای صفر (نه `transparent`، که
-          // شفافِ سیاه است و روی کمان هالهٔ خاکستری می‌سازد).
-          // `transparent` را نمی‌شود استفاده کرد (شفافِ سیاه است و روی
-          // کمان هاله می‌سازد)، و `${line}0` هم پارس نمی‌شود — یک `0`
-          // چسبیده به `)` یک نشانگر نامعتبر است و کل توقف دور ریخته می‌شود.
-          // پس آلفا صفر را با رنگ‌آمیزی صریح می‌نویسیم:
-          // `hsl(var(--line-strong) / 0)`.
-          background: `radial-gradient(circle at ${origin},
-            ${lineZero} 0,
-            ${lineZero} ${r - b}px,
-            ${line} ${r - b}px,
-            ${line} ${r}px,
-            ${fill} ${r}px)`
-        }}
-      />
+        style={{ position: "absolute", left: at, top: 0, width: r, height: r }}
+      >
+        <canvas ref={wedge} data-colour={fill} aria-hidden="true" style={common} />
+        <canvas ref={ring} data-colour={line} aria-hidden="true" style={common} />
+      </span>
     );
   };
 
