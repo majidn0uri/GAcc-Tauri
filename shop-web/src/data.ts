@@ -14,6 +14,19 @@ export interface ShopStore {
 
 export interface HeroStat { value: string; label: string }
 
+export interface HeroSlide {
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  primaryCta: string;
+  primaryHref: string;
+  secondaryCta: string;
+  secondaryHref: string;
+  ctaTone: string;
+  glyph: string;
+  stats: { value: string; label: string }[];
+}
+
 export interface ShopHero {
   eyebrow: string;
   title: string;
@@ -68,6 +81,7 @@ export interface ShopFooter { about: string; columns: FooterColumn[]; trust: str
 export interface ShopData {
   store: ShopStore;
   hero: ShopHero;
+  heroSlides: HeroSlide[];
   categories: ShopCategory[];
   products: ShopProduct[];
   sortOptions: SortOption[];

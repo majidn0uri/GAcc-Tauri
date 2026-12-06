@@ -18,7 +18,32 @@ for (const [k, base] of Object.entries(BASES)) {
   await p.waitForTimeout(700);
   R.homeCards = await p.locator(".p-card").count();
   R.homeCats = await p.locator(".cat-card").count();
-  R.heroTitle = await p.locator(".hero-title").innerText();
+  R.heroTitle = await p.locator(".hero-slide.on .hero-title").innerText();
+
+  // ۱ب) هیروی اسلایدی: تعداد، جابه‌جایی با دکمه‌ها، چرخش دوطرفه، نقطه‌ها
+  R.heroSlides = await p.locator(".hero-slide").count();
+  R.heroDots = await p.locator(".hero-dot").count();
+  R.heroOnlyOneShown = await p.evaluate(() =>
+    [...document.querySelectorAll(".hero-slide")].filter((e) => getComputedStyle(e).display !== "none").length,
+  );
+  R.heroTitle1 = await p.locator(".hero-slide.on .hero-title").innerText();
+  R.heroCount1 = await p.locator(".hero-count").innerText();
+  await p.locator(".hero-arrow.next").click();
+  await p.waitForTimeout(500);
+  R.heroTitle2 = await p.locator(".hero-slide.on .hero-title").innerText();
+  await p.locator(".hero-arrow.prev").click();
+  await p.waitForTimeout(400);
+  await p.locator(".hero-arrow.prev").click();   // از ۱ به ۵ باید بپیچد
+  await p.waitForTimeout(500);
+  R.heroWrapPrev = await p.locator(".hero-count").innerText();
+  await p.locator(".hero-dot").first().click();
+  await p.waitForTimeout(400);
+  // تعویض خودکار در ۷ ثانیه — کمی بیشتر صبر می‌کنیم
+  R.heroAutoBefore = await p.locator(".hero-count").innerText();
+  await p.waitForTimeout(8000);
+  R.heroAutoAfter = await p.locator(".hero-count").innerText();
+  await p.locator(".hero-dot").first().click();
+  await p.waitForTimeout(400);
 
   // ۲) افزودن از کارت، بررسی مرحله‌شمار
   const first = p.locator(".p-card").first();

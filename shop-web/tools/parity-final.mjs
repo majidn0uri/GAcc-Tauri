@@ -40,6 +40,11 @@ for (const base of [A, B]) {
   for (const [name, path] of pages) {
     await page.goto(base + path, { waitUntil: "networkidle" });
     await page.addStyleTag({ content: "*,*::before,*::after{animation:none!important;transition:none!important}" });
+    // هیروی اسلایدی خودکار می‌گردد؛ پیش از عکس، هر دو نسخه را روی اسلاید ۱ ثابت می‌کنیم.
+    if (path === "/") {
+      await page.locator(".hero-dot").first().click().catch(() => {});
+      await page.waitForTimeout(400);
+    }
     await page.evaluate(() => { document.body.style.zoom = "0.9999"; void document.body.offsetHeight; document.body.style.zoom = ""; });
     await page.mouse.move(2, 898);
     await page.waitForTimeout(700);

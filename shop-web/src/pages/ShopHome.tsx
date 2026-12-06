@@ -3,6 +3,7 @@
 
 import { Link } from "react-router-dom";
 import { Glyph } from "../components/Glyph";
+import { HeroCarousel } from "../components/HeroCarousel";
 import { ProductCard } from "../components/ProductCard";
 import { faNum, faOneDecimal, type ShopData, type ShopProduct } from "../data";
 
@@ -25,30 +26,7 @@ export function ShopHome({ data }: { data: ShopData }) {
 
   return (
     <>
-      <section className="hero">
-        <div className="hero-copy">
-          <span className="hero-eyebrow">{data.hero.eyebrow}</span>
-          <h1 className="hero-title">{data.hero.title}</h1>
-          <p className="hero-sub">{data.hero.subtitle}</p>
-          <div className="hero-cta">
-            <Link className="btn-primary" to="/products">{data.hero.primaryCta}</Link>
-            <Link className="btn-ghost" to="/products?sort=cheap">{data.hero.secondaryCta}</Link>
-          </div>
-          <dl className="hero-stats">
-            {data.hero.stats.map((s) => (
-              <div className="hero-stat" key={s.label}>
-                <dt className="num">{s.value}</dt>
-                <dd>{s.label}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-        <div className="hero-art" aria-hidden="true">
-          <span className="hero-blob"></span>
-          <span className="hero-blob b2"></span>
-          <Glyph name="cart" strokeWidth={1.1} className="hero-glyph" />
-        </div>
-      </section>
+      <HeroCarousel slides={data.heroSlides} />
 
       <section className="sec">
         <div className="sec-head">

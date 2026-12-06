@@ -676,5 +676,132 @@
         "zip": "۱۹۹۱۲۳۴۵۶۷"
       }
     ]
-  }
+  },
+  "heroSlides": [
+    {
+      "eyebrow": "ارسال رایگان بالای ۵۰۰ هزار تومان",
+      "title": "همه چیز، یک‌جا",
+      "subtitle": "از کالای دیجیتال تا لوازم خانه و پوشاک — بیش از ۱۲ هزار کالا با ضمانت اصالت و بازگشت ۷ روزه.",
+      "primaryCta": "شروع خرید",
+      "primaryHref": "/products",
+      "secondaryCta": "دیدن پیشنهادها",
+      "secondaryHref": "/products?sort=cheap",
+      "ctaTone": "lime",
+      "glyph": "cart",
+      "stats": [
+        {
+          "value": "۱۲٬۴۰۰",
+          "label": "کالا"
+        },
+        {
+          "value": "۹۸٪",
+          "label": "رضایت مشتری"
+        },
+        {
+          "value": "۲۴ ساعت",
+          "label": "ارسال سریع"
+        }
+      ]
+    },
+    {
+      "eyebrow": "پیشنهاد امروز — فقط تا پایان شب",
+      "title": "تا ٪۲۵ تخفیف روی برگزیده‌ها",
+      "subtitle": "کالاهای پرفروش این هفته با قیمت ویژه؛ موجودی محدود است و هر روز عوض می‌شود.",
+      "primaryCta": "دیدن پیشنهادها",
+      "primaryHref": "/deals",
+      "secondaryCta": "ارزان‌ترین‌ها",
+      "secondaryHref": "/products?sort=cheap",
+      "ctaTone": "lime",
+      "glyph": "tag",
+      "stats": [
+        {
+          "value": "۱۱",
+          "label": "کالای تخفیف‌دار"
+        },
+        {
+          "value": "٪۲۵",
+          "label": "بیشترین تخفیف"
+        },
+        {
+          "value": "امشب",
+          "label": "پایان فرصت"
+        }
+      ]
+    },
+    {
+      "eyebrow": "جدید در کالای دیجیتال",
+      "title": "گجت‌هایی که زندگی را ساده می‌کنند",
+      "subtitle": "از ماشین قهوهٔ هوشمند تا ساعت ورزشی — با گارانتی معتبر و امکان مرجوعی هفت‌روزه.",
+      "primaryCta": "کالای دیجیتال",
+      "primaryHref": "/c/digital",
+      "secondaryCta": "همهٔ دسته‌بندی‌ها",
+      "secondaryHref": "/categories",
+      "ctaTone": "lime",
+      "glyph": "device",
+      "stats": [
+        {
+          "value": "۳٬۸۴۰",
+          "label": "کالای دیجیتال"
+        },
+        {
+          "value": "۴٫۶",
+          "label": "میانگین امتیاز"
+        },
+        {
+          "value": "۷ روز",
+          "label": "مرجوعی"
+        }
+      ]
+    },
+    {
+      "eyebrow": "خانه و آشپزخانه",
+      "title": "چیزهایی که خانه را خانه می‌کنند",
+      "subtitle": "از چراغ رومیزی و ست قابلمه تا روبالشی کتان — انتخابی برای هر گوشهٔ خانه.",
+      "primaryCta": "خانه و آشپزخانه",
+      "primaryHref": "/c/home",
+      "secondaryCta": "پرفروش‌ترین‌ها",
+      "secondaryHref": "/products?sort=popular",
+      "ctaTone": "lime",
+      "glyph": "lamp",
+      "stats": [
+        {
+          "value": "۲٬۹۱۰",
+          "label": "کالا"
+        },
+        {
+          "value": "۴٫۵",
+          "label": "میانگین امتیاز"
+        },
+        {
+          "value": "۴۹ هزار",
+          "label": "ارسال پست (تومان)"
+        }
+      ]
+    },
+    {
+      "eyebrow": "فروشندگان برگزیده",
+      "title": "از فروشنده‌های تأییدشده بخرید",
+      "subtitle": "هر فروشنده امتیاز، سابقه و پاسخ‌گویی دارد — پیش از خرید ببینید و با اطمینان انتخاب کنید.",
+      "primaryCta": "فروشندگان",
+      "primaryHref": "/seller/s1",
+      "secondaryCta": "همهٔ کالاها",
+      "secondaryHref": "/products",
+      "ctaTone": "lime",
+      "glyph": "shield",
+      "stats": [
+        {
+          "value": "۶",
+          "label": "فروشندهٔ برگزیده"
+        },
+        {
+          "value": "٪۹۶",
+          "label": "رضایت از فروشندگان"
+        },
+        {
+          "value": "هویت",
+          "label": "تأییدشده"
+        }
+      ]
+    }
+  ]
 }
