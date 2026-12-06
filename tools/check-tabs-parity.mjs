@@ -244,9 +244,14 @@ console.log("\n── native-contract ports ──");
   if (!noRawInGradient) fail++;
   console.log(`${noRawInGradient ? "ok  " : "FAIL"}  no raw colour token inside the fillet gradient`);
 
-  const outerStopOk = /\$\{line\} 0 \$\{r\}px/.test(stripSrc);
+  // توقف‌ها یک بار بازنویسی شدند: نسخهٔ اول `${line} 0 ${r}px` داشت (خطِ
+  // آلفا-صفر بیرونِ کمان) — آن زمان کمان به بیرون باز می‌شد و «بیرون» گوشهٔ
+  // بریده بود. حالا مرکز روی گوشهٔ بالاست، پس گوشهٔ بریده **داخل** است
+  // (r−b) و بیرونِ r باید **پر** باشد. توقف آلفا-صفر جایش به r−b منتقل شد
+  // و نامش هم صریح شد (`lineZero`).
+  const outerStopOk = /\$\{fill\} \$\{r\}px/.test(stripSrc) && /\$\{lineZero\}/.test(stripSrc);
   if (!outerStopOk) fail++;
-  console.log(`${outerStopOk ? "ok  " : "FAIL"}  fillet outer stop uses line at alpha 0 (no notch, no haze)`);
+  console.log(`${outerStopOk ? "ok  " : "FAIL"}  fillet: alpha-0 inside r−b, fill beyond r`);
 
   const headerZOk = /zIndex:\s*TAB_METRICS\.neckLayer/.test(shellSrc2);
   if (!headerZOk) fail++;
@@ -270,6 +275,43 @@ console.log("\n── native-contract ports ──");
   const notTransparent = !/pointerEvents:\s*"none"/.test(neckBlock.slice(0, 900));
   if (!notTransparent) fail++;
   console.log(`${notTransparent ? "ok  " : "FAIL"}  neck root is not pointer-transparent`);
+
+  // جهت فیلت — `FormTabNeck.DrawFillet` مرکز دایره را روی گوشهٔ بالا می‌گذارد:
+  //     var center = new Point(right ? x + Radius : x, 0);   // y = 0
+  // و بعد Exclude(square, outer) می‌کند، پس در مربع r×r:
+  //     d <  r−b  → هیچ چیز (شفاف)   ← بریدگی رو به داخل
+  //     r−b … r   → حلقهٔ خط
+  //     d >= r    → پر
+  // مرکز روی گوشهٔ پایین (`100% 100%`) یعنی دقیقاً برعکس: گوشه به بیرون
+  // قلنبه می‌زند و بریدگی به سمت خارج می‌شود — همان باگ که یک بار داشتیم.
+  const filletOrigins = [...stripSrc.matchAll(/const origin = ([^;]+);/g)].map(m => m[1].trim());
+  const leftIsTopLeft = /side === "left" \? "0% 0%"/.test(stripSrc);
+  const rightIsTopRight = /"100% 0%"/.test(stripSrc);
+  // فقط بدنهٔ کد، نه کامنت‌ها: توضیح باگ در کامنت `100% 100%` را ذکر می‌کند
+  // و مقایسهٔ ساده به آن گیر می‌کند.
+  const codeOnly = stripSrc
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .split("\n").map(l => l.replace(/\/\/.*$/, "")).join("\n");
+  const noBottomOrigin = !/100%\s+100%/.test(codeOnly);
+  const filletDirOk = leftIsTopLeft && rightIsTopRight && noBottomOrigin;
+  if (!filletDirOk) fail++;
+  console.log(`${filletDirOk ? "ok  " : "FAIL"}  fillet origin is the TOP corner (notch faces inward)`);
+
+  // توقف‌ها باید آلفا-صفرِ صریح باشند، نه `hsl(...)0` که پارس نمی‌شود و
+  // کل توقف را دور می‌ریزد (و سوراخ را ۱px می‌کند، نه r−b).
+  const hasExplicitZero =
+    /const lineZero =/.test(stripSrc) &&
+    /\$\{lineZero\} 0,/.test(stripSrc) &&
+    /\$\{lineZero\} \$\{r - b\}px/.test(stripSrc);
+  if (!hasExplicitZero) fail++;
+  console.log(`${hasExplicitZero ? "ok  " : "FAIL"}  inner stop is explicit alpha-0, not a glued zero`);
+
+  // ترتیب: شفاف تا r−b، بعد حلقه تا r، بعد پر.
+  const orderOk =
+    stripSrc.indexOf("${lineZero} ${r - b}px") < stripSrc.indexOf("${line} ${r}px") &&
+    stripSrc.indexOf("${line} ${r}px") < stripSrc.indexOf("${fill} ${r}px");
+  if (!orderOk) fail++;
+  console.log(`${orderOk ? "ok  " : "FAIL"}  stops run transparent -> line -> fill outward`);
 }
 
 console.log(`\n${fail === 0 ? "[tabs] OK — constants, rail math and native-contract ports all match .NET" : `[tabs] FAIL — ${fail} mismatch(es)`}`);
