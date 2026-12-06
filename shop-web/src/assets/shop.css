@@ -41,8 +41,8 @@
 
   --r-control: 9px;
   --r-field: 8px;
-  --r-card: 14px;
-  --r-surface: 20px;
+  --r-card: 9px;      /* کارت‌ها — کمی کم‌تر گرد */
+  --r-surface: 14px;  /* سطوح بزرگ: هیرو و زون‌ها */
   --r-pill: 999px;
   --sh-rest: 0 1px 2px -1px #152a2329, 0 1px 3px -2px #152a231a;
   --sh-card: 0 14px 40px -24px #152a2352;
