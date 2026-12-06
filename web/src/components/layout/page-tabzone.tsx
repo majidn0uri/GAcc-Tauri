@@ -66,8 +66,20 @@ export function PageTabZone({
     }
   }
 
+  // همان قاب بیرونیِ form-shell-page: «<Border Grid.Row="1" Margin="10,14,10,12"
+  // Padding="6" ...>». پیش از این فقط padding:6 بود، پس فاصلهٔ بالا ۶px می‌شد و
+  // تبِ داشبورد/تنظیمات ۸px بالاتر از تبِ فرم می‌نشست (کاربر: «وقتی تب تنظیمات و
+  // تب داشبورد را انتخاب می‌کنیم این فاصله از بین می‌رود»).
   return (
-    <div className="flex h-full min-h-0 flex-col bg-cream" style={{ padding: 6 }}>
+    <div
+      className="flex h-full min-h-0 flex-col bg-cream"
+      style={{
+        margin: "14px 10px 12px",
+        border: "1px solid hsl(var(--line))",
+        borderRadius: 18,
+        padding: 6
+      }}
+    >
       <div
         className="relative flex-none"
         style={{ height: TAB_METRICS.headerHeight, zIndex: TAB_METRICS.neckLayer }}
