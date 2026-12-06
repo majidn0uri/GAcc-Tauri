@@ -1289,16 +1289,18 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible { outline: none; }
    هیچه اسکرول/دکمه‌ای ندارند — فقط یک لینک CTA. */
 .banner-row {
   display: grid;
-  /* همهٔ ستون‌ها هم‌عرض‌اند و grid دقیقاً عرض ردیف را پر می‌کند:
-     جمع عرض n بنر + (n-1) فاصله = عرض هیروی تکی. هیچ عدد ثابتی لازم نیست. */
-  grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+  /* عرض هر بنر صریحاً با calc حساب می‌شود تا «ریاضی» آن قابل خواندن باشد:
+       عرض هر بنر = (عرض ردیف − (تعداد−۱) × فاصله) ÷ تعداد
+       و چون عرض ردیف = عرض هیروی تکی، جمع کل دقیقاً همان می‌شود. */
+  --gap: 16px;
+  gap: var(--gap);
   grid-auto-rows: 1fr;      /* همهٔ بنرهای ردیف هم‌ارتفاع */
-  gap: 16px;
+  grid-template-columns: repeat(2, calc((100% - var(--gap)) / 2));
   margin-top: 30px;
 }
-.banner-row[data-cols="2"] { --cols: 2; }
-.banner-row[data-cols="3"] { --cols: 3; }
-.banner-row[data-cols="4"] { --cols: 4; }
+.banner-row[data-cols="2"] { grid-template-columns: repeat(2, calc((100% - var(--gap)) / 2)); }
+.banner-row[data-cols="3"] { grid-template-columns: repeat(3, calc((100% - 2 * var(--gap)) / 3)); }
+.banner-row[data-cols="4"] { grid-template-columns: repeat(4, calc((100% - 3 * var(--gap)) / 4)); }
 
 .hero-compact { position: relative; height: 100%; }
 .banner-row > .hero-compact { margin-top: 0; }
