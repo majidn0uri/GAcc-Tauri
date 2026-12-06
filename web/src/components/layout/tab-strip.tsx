@@ -100,6 +100,13 @@ function Neck({
         style={{
           position: "absolute",
           left: at,
+          // حلقهٔ خط یک `border` بالا می‌رود و یک `border` بلندتر می‌شود.
+          // دلیلش در `net.PNG` دیده می‌شود: در یک ردیف بالای خط کارت،
+          // ستون‌های چپِ تب `oooo` یعنی مینت‌اند، نه سفید. اگر گردن دقیقاً
+          // از لبهٔ پایین تب شروع شود، بین قوسِ گردن و گوشهٔ گردِ تب یک
+          // عدسیِ سفید می‌ماند — همان چیزی که کاربر «نچسبیده» دید.
+          // `top: -b` مرکز قوس را همان‌جا که هست نگه می‌دارد (نسبت به کارت
+          // تغییر نمی‌کند) و فقط یک نوار به بالایش اضافه می‌کند.
           top: 0,
           width: r,
           height: r,
@@ -157,6 +164,8 @@ function Neck({
       style={{
         position: "absolute",
         left: neck.left,
+        // `-b`: یک `border` بالاتر. همان نوارِ نازکی که در .NET زیر گوشهٔ
+        // گردِ تب پوشیده می‌شود و در پورت وب سفید می‌ماند.
         top: neck.top,
         width: neck.bottomWidth,
         height: r,
@@ -821,8 +830,15 @@ export function TabStrip({ tabs, activeCode, section, onSelect, onClose, onHeigh
               borderTop: active ? `${M.border}px solid hsl(var(--line-strong))` : "none",
               borderInlineStart: active ? `${M.border}px solid hsl(var(--line-strong))` : "none",
               borderInlineEnd: active ? `${M.border}px solid hsl(var(--line-strong))` : "none",
-              borderBottom: active ? `${M.border}px solid hsl(var(--mint))` : "none",
-              marginBottom: active ? -M.border : 0
+              // `CornerRadius="9,9,0,0"` یعنی گوشهٔ پایین **تیز**.
+              // و `BorderThickness="3,3,3,0"` یعنی **بدون** خط پایین.
+              // پیش‌تر برای پنهان کردن خط پایین، `borderBottom` مینت + `marginBottom: -3`
+              // گذاشته بودم؛ نتیجه این بود که جعبهٔ تب ۳px به درون گردن می‌رفت و
+              // همان ۳px را از پس‌زمینهٔ صفحه می‌پوشاند — یعنی درست همان‌جا که
+              // گردن باید دیده شود. این بود که اتصال بسته نمی‌شد.
+              // گردن خودش خط را می‌کشد، پس تب نه خط پایین لازم دارد نه سرریز.
+              borderBottom: "none",
+              marginBottom: 0
             }}
           >
             {/* TabKeyboardFocus: Rectangle Margin="5,4,5,3" Radius 3

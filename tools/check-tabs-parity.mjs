@@ -312,6 +312,25 @@ console.log("\n── native-contract ports ──");
     stripSrc.indexOf("${line} ${r}px") < stripSrc.indexOf("${fill} ${r}px");
   if (!orderOk) fail++;
   console.log(`${orderOk ? "ok  " : "FAIL"}  stops run transparent -> line -> fill outward`);
+
+  // تب نباید به درون گردن سرریز کند. `.NET`'s Face is
+  //     BorderThickness="3,3,3,0"  CornerRadius="9,9,0,0"
+  // یعنی نه خط پایین، نه گوشهٔ گردِ پایین، و نه سرریز.
+  // پورت من `borderBottom: mint` + `marginBottom: -3` داشت تا خط پایین را
+  // پنهان کند؛ نتیجه این بود که جعبهٔ تب ۳px به درون گردن می‌رفت و همان
+  // ۳px را از پس‌زمینه می‌پوشاند — یعنی درست جایی که گردن باید دیده شود.
+  const tabNoOverflow = !/marginBottom:\s*active\s*\?\s*-/.test(stripSrc);
+  if (!tabNoOverflow) fail++;
+  console.log(`${tabNoOverflow ? "ok  " : "FAIL"}  tab does not overflow into the neck (no negative margin)`);
+
+  const tabNoBottomBorder = !/borderBottom:\s*active\s*\?\s*`\$\{M\.border\}px solid/.test(stripSrc);
+  if (!tabNoBottomBorder) fail++;
+  console.log(`${tabNoBottomBorder ? "ok  " : "FAIL"}  tab has no bottom border (BorderThickness 3,3,3,0)`);
+
+  // گوشهٔ پایین تب باید تیز باشد: `9px 9px 0 0`
+  const tabSquareBottom = /`\$\{M\.tabCornerRadius\}px \$\{M\.tabCornerRadius\}px 0 0`/.test(stripSrc);
+  if (!tabSquareBottom) fail++;
+  console.log(`${tabSquareBottom ? "ok  " : "FAIL"}  tab bottom corners are square (CornerRadius 9,9,0,0)`);
 }
 
 console.log(`\n${fail === 0 ? "[tabs] OK — constants, rail math and native-contract ports all match .NET" : `[tabs] FAIL — ${fail} mismatch(es)`}`);
