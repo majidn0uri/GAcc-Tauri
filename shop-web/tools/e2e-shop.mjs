@@ -110,6 +110,28 @@ for (const [k, base] of Object.entries(BASES)) {
   R.bannerSumMatchesHero = bannerGeo.rows.map((r) => r.sumOk).join(",");
   R.bannerSumVsHero = `${bannerGeo.rows.map((r) => r.total).join(",")} / ${bannerGeo.heroW}`;
 
+  // ۱ب-۴) همان قاعده در عرض‌های باریک: ردیف‌ها نباید بشکنند و جمع باید با هیرو جور بماند.
+  const narrowWidths = [1000, 760, 420];
+  const narrowResults = [];
+  for (const w of narrowWidths) {
+    await p.setViewportSize({ width: w, height: 900 });
+    await p.waitForTimeout(250);
+    narrowResults.push(await p.evaluate(() => {
+      const hero = document.querySelector(".hero-slider").getBoundingClientRect();
+      return [...document.querySelectorAll(".banner-row")].every((row) => {
+        const cs = [...row.children].map((c) => c.getBoundingClientRect());
+        const gap = parseFloat(getComputedStyle(row).gap);
+        const total = cs.reduce((a, c) => a + c.width, 0) + gap * (cs.length - 1);
+        const oneRow = new Set(cs.map((c) => Math.round(c.top))).size === 1;
+        const eqW = Math.max(...cs.map((c) => c.width)) - Math.min(...cs.map((c) => c.width)) < 1;
+        return oneRow && eqW && Math.abs(total - hero.width) < 1;
+      });
+    }));
+  }
+  R.bannerNarrowOk = narrowResults.map((x) => !!x).join(",");
+  await p.setViewportSize({ width: 1360, height: 900 });
+  await p.waitForTimeout(250);
+
   // جای فیزیکی دکمه‌ها: در RTL «قبلی» باید سمت راست باشد و «بعدی» سمت چپ.
   // (این ایراد یک بار از دست رفت چون هر دو نسخه به یک شکل غلط بودند.)
   const arrowSide = await p.evaluate(() => {
