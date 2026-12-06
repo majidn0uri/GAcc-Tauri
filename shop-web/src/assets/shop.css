@@ -1219,6 +1219,8 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible { outline: none; }
 .zone.is-deals .zone-badge { background: color-mix(in srgb, var(--peach) 40%, var(--cream)); color: var(--forest-deep); }
 .zone.is-best .zone-badge { background: color-mix(in srgb, var(--lime) 46%, var(--cream)); color: var(--forest-deep); }
 .zone.is-cats .zone-badge { background: color-mix(in srgb, var(--sage) 30%, var(--cream)); color: var(--forest-deep); }
+.zone.is-special .zone-badge { background: color-mix(in srgb, var(--danger) 22%, var(--cream)); color: var(--forest-deep); }
+.zone.is-hot .zone-badge { background: color-mix(in srgb, var(--danger) 34%, var(--cream)); color: var(--forest-deep); }
 
 /* زون‌های داخل .home: بخش‌های داخلشان فاصلهٔ اضافی نمی‌خواهند */
 .home .zone .sec { margin-top: 0; }
