@@ -494,14 +494,13 @@ goto :stop
 echo.
 echo [X] Script self-check failed: %VFAIL%
 echo     A mixed set of scripts is the #1 cause of "it is fixed but still
-echo     does not work". One command repairs the version drift - it reads
-echo     VERSION and rewrites every wrapper (.bat AND .sh) from it:
-echo         python tools\sync-versions.py
-echo     The same command with no error means the tree is fine; then the
-echo     remaining suspects are stale line endings or a half-pulled tree:
-echo         git pull
-echo     Last resort: delete the folder and clone it again.
-echo     Details were written to run-pc.log next to this file.
+echo     does not work". Do not repair this by hand - run the one file that
+echo     does all of it (pull, line endings, version stamp, checks):
+echo.
+echo         repair.bat
+echo.
+echo     It reports only (changes nothing) with:   repair.bat --check
+echo     Details of THIS failure were written to run-pc.log next to this file.
 >>"%LOG%" echo ERROR script self-check failed: %VFAIL%
 goto :stop
 
