@@ -87,6 +87,7 @@ def main() -> int:
         expected = vf.read_text(encoding="utf-8").strip()
 
     problems: list[str] = []
+    warnings: list[str] = []
     for f in files:
         problems += check(f, expected)
 
@@ -99,8 +100,16 @@ def main() -> int:
     shells = sorted(ROOT.glob("*.sh"))
     for f in shells:
         raw = f.read_bytes()
+        # A CRLF .sh is broken ON POSIX but harmless on the Windows machine that
+        # created it: cmd.exe never runs these files. Treating it as a hard
+        # failure stopped run-pc.bat on healthy Windows trees, where
+        # core.autocrlf=true rewrites every text file on checkout. .gitattributes
+        # now pins *.sh to eol=lf so a fresh clone is correct; when an older
+        # checkout still carries CRLF we warn and carry on, because the thing
+        # that actually breaks (bash on Linux) is not what is running here.
         if b"\r\n" in raw:
-            problems.append(f"{f.name}: CRLF line endings in a POSIX shell script")
+            warnings.append(f"{f.name}: CRLF line endings (broken on POSIX, "
+                            f"harmless here; `git pull` fixes it)")
         try:
             txt = raw.decode("utf-8")
         except UnicodeDecodeError as exc:
@@ -112,14 +121,17 @@ def main() -> int:
         elif expected and m.group(1) != expected:
             problems.append(f"{f.name}: BATVER={m.group(1)} but VERSION={expected}")
 
+    for w in warnings:
+        print("[bat] WARN  " + w)
+
     if problems:
         print("[bat] FAILED")
         for p in problems:
             print("  " + p)
         return 1
 
-    print(f"[bat] OK - {len(files)} .bat + {len(shells)} .sh, "
-          f"line endings correct and every goto resolves")
+    tail = "every goto resolves" if not warnings else "every goto resolves (with warnings above)"
+    print(f"[bat] OK - {len(files)} .bat + {len(shells)} .sh, {tail}")
     for f in files:
         txt = f.read_bytes().decode("utf-8")
         m = re.search(r'set "BATVER=([^"]*)"', txt)

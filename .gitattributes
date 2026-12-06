@@ -1,0 +1,37 @@
+# ---------------------------------------------------------------------------
+# Line endings are part of the contract, not a local preference.
+#
+# Without this file a Windows checkout runs with core.autocrlf=true (Git for
+# Windows' default), which rewrites EVERY text file to CRLF on checkout. That
+# is correct for .bat, fatal for the POSIX shell wrappers: bash on Linux/macOS
+# rejects `#!/usr/bin/env bash\r` with "$'\r': command not found".
+#
+# It also made tools/check-bat-files.py fail on a perfectly healthy Windows
+# tree, because the .sh CRLF check could never pass there. The checker now
+# tolerates it, but the real fix is to stop the conversion happening at all.
+# ---------------------------------------------------------------------------
+
+# Batch files must be CRLF on disk; they are read by cmd.exe on Windows.
+*.bat           text eol=crlf
+
+# Shell wrappers must be LF on disk; they are read by /bin/sh.
+*.sh            text eol=lf
+*.bash          text eol=lf
+
+# Interpreter scripts with a shebang.
+*.py            text eol=lf
+
+# Never let git guess about these.
+VERSION         text eol=lf
+.gitattributes  text eol=lf
+
+# Binary-ish assets: leave bytes exactly as committed.
+*.png           binary
+*.jpg           binary
+*.jpeg          binary
+*.ico           binary
+*.woff          binary
+*.woff2         binary
+*.webp          binary
+*.exe           binary
+*.dll           binary
