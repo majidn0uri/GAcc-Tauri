@@ -40,3 +40,5 @@ src-tauri/gen/
 # محلی — پیش‌نمایش تم و اسکرین‌شات‌ها
 theme-preview.html
 shots-*.png
+_shots/
+verify.mjs
