@@ -301,6 +301,11 @@ export class TabViewport {
         if (intersects && insideL !== insideR) {
           const delta = insideL ? viewport - right : -left;
           memory.offset = clamp(memory.offset + delta, 0, maximum);
+          // انتخاب کاربر با اسکرول انجام شد؛ دیگر نباید `anchorLatched`
+          // دوباره فعال شود و در همان رندر با `clamp(nat, ...)` تب را به
+          // لبه بچسباند — همان چیزی که باعث می‌شد تب بعد از کلیک هم
+          // نیمه‌پنهان بماند.
+          this.anchorLatched = true;
         }
       }
     }

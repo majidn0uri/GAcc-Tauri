@@ -155,7 +155,31 @@ console.log(`ok    ${cases.length} rail vectors identical`);
 // این‌ها عدد نیستند، ولی اگر روزی کسی پیاده‌سازی را ساده کند باید بشکند.
 console.log("\n── native-contract ports ──");
 {
+  const viewSrc = read(path.join(ROOT, "web/src/lib/tab-viewport.ts"));
   const stripSrc = read(path.join(ROOT, "web/src/components/layout/tab-strip.tsx"));
+  // بریدنِ هر تب با `clipPath` فقط نقاشی را می‌برد، نه ناحیهٔ برخورد را؛
+  // نتیجه: تب نیمه‌پنهان کلیک‌پذیر نبود و کلیک به خودِ ریشه می‌خورد.
+  // ناحیهٔ دید جداگانه با clip-path لازم است، وگرنه تب‌ها از لبه بیرون
+  // می‌زنند و روی سایدبار می‌افتند.
+  const clipViewport = /clipPath:\s*`inset\(0 \$\{M\.viewportInset\}px 0 \$\{M\.viewportInset\}px\)`/.test(stripSrc);
+  if (!clipViewport) fail++;
+  console.log(`${clipViewport ? "ok  " : "FAIL"}  tabs are clipped by a viewport box (clip-path, not per-tab only)`);
+
+  // انتخاب کاربر باید `prepareUserSelection` را صدا بزند و `reflow` را
+  // وادار کند تب را کامل به دید بیاورد — «کمترین حرکت»، نه پرش.
+  const userSelectWired = /viewport\.prepareUserSelection\(code\)/.test(stripSrc);
+  if (!userSelectWired) fail++;
+  console.log(`${userSelectWired ? "ok  " : "FAIL"}  clicking a tab calls prepareUserSelection (reveal it)`);
+
+  const revealLogic = /pending === activeCode && activeChanged/.test(viewSrc);
+  if (!revealLogic) fail++;
+  console.log(`${revealLogic ? "ok  " : "FAIL"}  reflow reveals a half-visible tab on user selection`);
+
+  // و نباید inset را دوباره اضافه کرد: `frame.tabs[].left` از پیش شامل آن است.
+  const noDoubleInset = !/left:\s*M\.viewportInset,\s*\n\s*top:\s*0,\s*\n\s*width:\s*`calc\(100% - /.test(stripSrc);
+  if (!noDoubleInset) fail++;
+  console.log(`${noDoubleInset ? "ok  " : "FAIL"}  viewport box does not re-add viewportInset (tabs would shift 28px)`);
+
   const must = [
     // WM_MOUSEHWHEEL: شنونده در سطح پنجره + فیلتر مستطیل سرصفحه
     ["window-level wheel listener", /window\.addEventListener\("wheel"/],
@@ -306,6 +330,8 @@ console.log("\n── native-contract ports ──");
   const annulusOk = /ctx\.arc\(cx, 0, r, 0, Math\.PI \* 2\);\s*ctx\.arc\(cx, 0, inner, 0, Math\.PI \* 2\)/.test(stripSrc);
   if (!annulusOk) fail++;
   console.log(`${annulusOk ? "ok  " : "FAIL"}  line is an annulus between two concentric arcs`);
+
+
 }
 
 console.log(`\n${fail === 0 ? "[tabs] OK — constants, rail math and native-contract ports all match .NET" : `[tabs] FAIL — ${fail} mismatch(es)`}`);

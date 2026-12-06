@@ -382,6 +382,24 @@ export function TabStrip({ tabs, activeCode, section, onSelect, onClose, onHeigh
   const hostRef = useRef<HTMLDivElement>(null);
   const probeRefs = useRef<Record<string, HTMLSpanElement | null>>({});
   const viewport = useRef(new TabViewport()).current;
+
+  /**
+   * `OnTabSelected` در `FormTabsHost`: انتخاب کاربر، برخلاف بازشدن تبِ تازه،
+   * باید تب را **کامل** به دید بیاورد. اگر تب نیمه‌پنهان باشد و کلیک شود،
+   * WPF آفست را با «کمترین حرکت» جبران می‌کند؛ بدون این، تب همان‌جا نیمه‌کاره
+   * می‌ماند — همان چیزی که کاربر دید.
+   *
+   * `prepareUserSelection` یک‌بارمصرف است و در `reflow` با آمدنِ تغییرِ
+   * فعال مصرف می‌شود، پس این‌جا فقط اعلام می‌کنیم و تصمیم را به لایهٔ
+   * چیدمان می‌سپاریم.
+   */
+  const selectTab = useCallback(
+    (code: string) => {
+      viewport.prepareUserSelection(code);
+      onSelect(code);
+    },
+    [onSelect, viewport]
+  );
   const [frame, setFrame] = useState<Frame>(() => viewport.Frame);
   const [hostWidth, setHostWidth] = useState(0);
   const [hover, setHover] = useState<string | null>(null);
@@ -800,7 +818,39 @@ export function TabStrip({ tabs, activeCode, section, onSelect, onClose, onHeigh
         }}
       />
 
-      {/* تب‌ها */}
+      {/* ناحیهٔ دید تب‌ها — همان `Clip` ویوپورت در XAML.
+          چرا لازم است: بریدنِ هر تب با `clipPath` فقط **نقاشی** را می‌برد،
+          نه ناحیهٔ برخورد را. نتیجه دو باگ بود:
+            ۱) تبِ نیمه‌پنهان در لبه، کلیک‌پذیر نبود — کلیک به خودِ ریشه
+               می‌خورد (`elementFromPoint` → `#form-tab-strip`).
+            ۲) تب‌ها از لبهٔ راست بیرون می‌زدند و روی سایدبار می‌افتادند.
+          با `overflow: hidden` روی ناحیهٔ دید، هر دو حل می‌شود: هرچه بیرون
+          است نه دیده می‌شود نه کلیک می‌گیرد. */}
+      <div
+        aria-hidden="false"
+        style={{
+          // ⚠ `frame.tabs[].left` از پیش شامل `M.viewportInset` است
+          // (`left = M.viewportInset + localLeft` در `reflow`). پس این
+          // ناحیه نباید دوباره آن را اضافه کند، وگرنه هر تب ۲۸px به راست
+          // می‌افتد و از لبه بیرون می‌زند — دقیقاً همان ۲۸px اختلافی که بین
+          // `frame.left=776` و `DOM.left=804` دیده می‌شد.
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width: "100%",
+          height: M.headerHeight,
+          // کلیپ با `clip-path` انجام می‌شود، نه padding: فرزندان مطلق
+          // نسبت به **padding box** موقعیت می‌گیرند، پس padding دوباره
+          // ۲۸px اضافه می‌کرد. `inset` روی همین جعبه، هم نقاشی را می‌برد
+          // هم ناحیهٔ برخورد را — همان چیزی که `overflow:hidden` می‌داد
+          // بدون هیچ جابه‌جایی.
+          clipPath: `inset(0 ${M.viewportInset}px 0 ${M.viewportInset}px)`,
+          // کلیک روی فضای خالیِ همین ناحیه نباید بلعیده شود؛ فقط فرزندان
+          // (تب‌ها) کلیک می‌گیرند.
+          pointerEvents: "none",
+          zIndex: 3
+        }}
+      >
       {tabs.map((t) => {
         const p = frame.tabs.find((x) => x.code === t.code);
         if (!p) return null;
@@ -817,15 +867,18 @@ export function TabStrip({ tabs, activeCode, section, onSelect, onClose, onHeigh
             title={`${t.label} · ${t.code}`}
             onMouseEnter={() => setHover(t.code)}
             onMouseLeave={() => setHover((h) => (h === t.code ? null : h))}
-            onClick={() => onSelect(t.code)}
+            onClick={() => selectTab(t.code)}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
-                onSelect(t.code);
+                selectTab(t.code);
               }
             }}
             style={{
               ...styleOf(p),
+              // والدِ ناحیهٔ دید pointerEvents:none است؛ خودِ تب آن را
+              // بازمی‌گرداند تا کلیک بگیرد.
+              pointerEvents: "auto",
               outline: "none",
               // هاور تب غیرفعال = ۳px بالا آمدن (TranslateTransform(0, -Border))
               transform: !active && hov ? `translateY(${-M.border}px)` : undefined,
@@ -943,6 +996,7 @@ export function TabStrip({ tabs, activeCode, section, onSelect, onClose, onHeigh
           </div>
         );
       })}
+      </div>
 
       {/* گردن — بالای کارت (ZIndex 5) ولی زیر تب فعال (6) */}
       {frame.neck && (
