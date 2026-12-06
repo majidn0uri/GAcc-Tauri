@@ -64,7 +64,7 @@ export function ShopHome({ data }: { data: ShopData }) {
           </div>
         </section>
 
-        <CompactHero banners={banners.slice(0, 2)} />
+        <CompactHero banners={banners.slice(0, 2)} variant="half" />
 
         <section className={`zone is-deals ${railDeals.zoneClass}`} aria-labelledby="zone-deals">
           <div className="zone-head">

@@ -1329,6 +1329,13 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible { outline: none; }
 .banner-row .hero-compact-inner { min-height: 0; justify-content: center; gap: 10px; }
 .banner-row .hc-art .glyph { width: 132px; height: 132px; }
 
+/* نیم‌ارتفاع: همان عرض، ارتفاع = نصف عرض (نسبت ۲:۱). فقط برای ردیفی که
+   صریحاً Variant="half" گرفته استفاده می‌شود. */
+.banner-row.is-half > .hero-compact { aspect-ratio: 2 / 1; }
+.banner-row.is-half .hc-art .glyph { width: 96px; height: 96px; }
+.banner-row.is-half .hc-title { font-size: 17px; }
+.banner-row.is-half .hc-sub { font-size: 11.5px; margin-bottom: 8px; }
+
 .hc-eyebrow {
   display: inline-block; margin-bottom: 8px;
   font-size: 11px; font-weight: 600;

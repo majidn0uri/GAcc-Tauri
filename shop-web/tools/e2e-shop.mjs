@@ -96,8 +96,12 @@ for (const [k, base] of Object.entries(BASES)) {
         n: boxes.length,
         equalW: Math.max(...ws) - Math.min(...ws) < 0.2,
         equalH: new Set(hs).size === 1,
-        // عرض = ارتفاع: هر بنر باید مربع باشد
-        squares: boxes.every((b) => Math.abs(b.width - b.height) < 1),
+        // ردیف نیم‌ارتفاع: عرض = ۲×ارتفاع؛ بقیه: مربع (عرض = ارتفاع)
+        half: row.classList.contains("is-half"),
+        squares: boxes.every((b) =>
+          row.classList.contains("is-half")
+            ? Math.abs(b.width - 2 * b.height) < 1.5
+            : Math.abs(b.width - b.height) < 1),
         oneRow: tops.size === 1,
         sumOk: Math.abs(total - hero.width) < 0.6,
         total: Math.round(total),
@@ -111,6 +115,7 @@ for (const [k, base] of Object.entries(BASES)) {
   R.bannerEqualWidths = bannerGeo.rows.map((r) => r.equalW).join(",");
   R.bannerEqualHeights = bannerGeo.rows.map((r) => r.equalH).join(",");
   R.bannerOneRow = bannerGeo.rows.map((r) => r.oneRow).join(",");
+  R.bannerRatio = bannerGeo.rows.map((r) => (r.half ? "2:1" : "1:1")).join(",");
   R.bannerSquare = bannerGeo.rows.map((r) => r.squares).join(",");
   R.bannerWxH = bannerGeo.rows.map((r) => `${r.w}x${r.h}`).join(" | ");
   R.bannerSumMatchesHero = bannerGeo.rows.map((r) => r.sumOk).join(",");
@@ -130,7 +135,10 @@ for (const [k, base] of Object.entries(BASES)) {
         const total = cs.reduce((a, c) => a + c.width, 0) + gap * (cs.length - 1);
         const oneRow = new Set(cs.map((c) => Math.round(c.top))).size === 1;
         const eqW = Math.max(...cs.map((c) => c.width)) - Math.min(...cs.map((c) => c.width)) < 1;
-        return oneRow && eqW && Math.abs(total - hero.width) < 1;
+        const ratioOk = row.classList.contains("is-half")
+          ? Math.abs(cs[0].width - 2 * cs[0].height) < 1.5
+          : Math.abs(cs[0].width - cs[0].height) < 1;
+        return oneRow && eqW && ratioOk && Math.abs(total - hero.width) < 1.5;
       });
     }));
   }

@@ -5,7 +5,7 @@
 import { Glyph } from "./Glyph";
 import type { Banner } from "../data";
 
-export function CompactHero({ banners }: { banners: Banner[] }) {
+export function CompactHero({ banners, variant = "" }: { banners: Banner[]; variant?: string }) {
   if (banners.length === 0) return null;
 
   if (banners.length === 1) {
@@ -26,7 +26,7 @@ export function CompactHero({ banners }: { banners: Banner[] }) {
   }
 
   return (
-    <div className="banner-row" data-cols={banners.length}>
+    <div className={`banner-row ${variant ? `is-${variant}` : ""}`} data-cols={banners.length}>
       {banners.map((b) => (
         <section className="hero-compact" aria-label={b.eyebrow} key={b.title}>
           <div className={`hero-compact-inner tone-${b.tone}`}>
