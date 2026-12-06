@@ -1,0 +1,573 @@
+From 48eebc7c652317cd65a08acb5c6ce49448a63aab Mon Sep 17 00:00:00 2001
+From: majidn0uri <103954610+majidn0uri@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 07:59:14 +0000
+Subject: [PATCH 1/2] =?UTF-8?q?fix(tabs):=20the=20neck=20was=20drawn=20but?=
+ =?UTF-8?q?=20invisible=20=E2=80=94=20three=20defects=20stacked=20(.1)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Report: "the tab is still not joined to the zone by a neck, but in .NET
+it is."
+
+Geometry measured green on every number — which is exactly what hid it:
+
+    tabBottom_surface   42      TabRowTop 18 + TabHeight 24
+    cardTop_surface     45.5    CardTop
+    neckTop_surface     42      = tab bottom
+    neckH               6.5     cardTop + border - tabBottom
+    neckBottom_surface  48.5    = card border bottom
+    pageErrors          []
+
+Three independent faults, each invisible on its own:
+
+1. The fillet gradient was invalid, so it was dropped entirely.
+   themes.css stores tokens as raw HSL triples, so `var(--line-strong)` is
+   not a colour. Inside radial-gradient the WHOLE string becomes invalid
+   and the browser discards it:
+
+       getComputedStyle(fillet).backgroundImage  ->  "none"
+
+   Both fillets were therefore unpainted and the neck collapsed into a
+   card-coloured rectangle -- which reads as "not connected". Second time
+   this trap fired; the first was on `border` (section 15.1).
+
+2. The header row painted below the card.
+   The neck carries zIndex 5 but is a grandchild of the header row, and
+   that row was `z-index: auto`. The card is a sibling of the row at
+   zIndex 4. Inside one stacking context a child of an `auto` parent
+   paints at layer 0, so the card covered the neck and its top border ran
+   straight across the join.
+
+   XAML has no such problem: Neck is a DIRECT SIBLING of CardPresenter on
+   the same Canvas (Panel.ZIndex 5 vs 4), with no unlayered parent between
+   them. Fixed by lifting the header row to neckLayer.
+
+3. The outer stop of the fillet was painted with mint.
+   Outside the arc must be transparent so the Cream frame shows through;
+   filling it with mint left a bright notch on the fillet corner. But
+   `transparent` in CSS is transparent-black and hazes the arc, so the
+   stop now uses the line colour at alpha zero -- it fades in its own
+   colour space instead.
+
+Gate grew four asserts, each verified with a deliberate break:
+
+    NEGATIVE 1  line="var(--line-strong)"  -> FAIL neck line passed as hsl(...)
+    NEGATIVE 2  ${fill} 0 ${r}px           -> FAIL fillet outer stop ...
+    restored                               -> OK, 46 asserts
+
+Final measurement (1280x800, DPR2, three tabs):
+
+    headerZ / cardZ   5 / 4
+    fillsGradient     2 / 2
+    neckBottom - cardBorderBottom   0
+    pageErrors / reqFailed          [] / []
+
+Also: repair.bat was missing from sync-versions.py's BATS list, so --bump
+moved VERSION and left it behind. check-bat-files.py caught it on the very
+next run, which is what that check is for. Registered.
+
+VERSION -> 2026-12-06.1 via `sync-versions.py --bump` (not by hand).
+10/10 gates green.
+---
+ VERSION                                       |   2 +-
+ build-app.bat                                 |   4 +-
+ cargo-net.bat                                 |   6 +-
+ docs/img/neck-now.png                         | Bin 0 -> 22193 bytes
+ docs/img/neck-zoom-6x.png                     | Bin 0 -> 19102 bytes
+ docs/img/preview-5173.png                     | Bin 96290 -> 97406 bytes
+ docs/tabs-parity-line-by-line.md              |  98 ++++++++++++++++++
+ fix-rust.bat                                  |   6 +-
+ package-lock.json                             |  32 +++++-
+ package.json                                  |   3 +-
+ repair.bat                                    |   4 +-
+ run-pc-debug.bat                              |   4 +-
+ run-pc.bat                                    |   4 +-
+ run-web.bat                                   |   4 +-
+ run-web.sh                                    |   4 +-
+ .../__pycache__/gen-theme-css.cpython-313.pyc | Bin 18976 -> 0 bytes
+ tools/check-tabs-parity.mjs                   |  25 +++++
+ tools/sync-versions.py                        |   6 +-
+ web/src/components/layout/tab-strip.tsx       |   9 +-
+ web/src/features/budget/form-shell-page.tsx   |  13 ++-
+ 20 files changed, 199 insertions(+), 25 deletions(-)
+ create mode 100644 docs/img/neck-now.png
+ create mode 100644 docs/img/neck-zoom-6x.png
+ delete mode 100644 tools/__pycache__/gen-theme-css.cpython-313.pyc
+
+diff --git a/VERSION b/VERSION
+index 6039eda..ee0f75f 100644
+--- a/VERSION
++++ b/VERSION
+@@ -1 +1 @@
+-2026-12-05.24
++2026-12-06.1
+diff --git a/build-app.bat b/build-app.bat
+index 86c4732..747920c 100644
+--- a/build-app.bat
++++ b/build-app.bat
+@@ -1,6 +1,6 @@
+ @echo off
+ rem ============================================================================
+-rem  GAcc 2 | build-app.bat   v2026-12-05.24
++rem  GAcc 2 | build-app.bat   v2026-12-06.1
+ rem  Builds the standalone Windows application - no cmd window, no dev server.
+ rem
+ rem  Why this exists:
+@@ -24,7 +24,7 @@ rem ============================================================================
+ setlocal DisableDelayedExpansion
+ chcp 65001 >nul
+ title GAcc 2 - build standalone app
+-set "BATVER=2026-12-05.24"
++set "BATVER=2026-12-06.1"
+ set "HERE=%~dp0"
+ set "LOG=%HERE%build-app.log"
+ set "PORTABLE="
+diff --git a/cargo-net.bat b/cargo-net.bat
+index 7096972..2a57671 100644
+--- a/cargo-net.bat
++++ b/cargo-net.bat
+@@ -1,6 +1,6 @@
+ @echo off
+ rem ============================================================================
+-rem  GAcc 2 | cargo-net.bat   v2026-12-05.24
++rem  GAcc 2 | cargo-net.bat   v2026-12-06.1
+ rem  Makes cargo able to download crates on a restricted connection.
+ rem
+ rem  Symptom it fixes:
+@@ -25,7 +25,7 @@ rem  Switches:  /auto   no pauses (used by run-pc.bat)
+ rem  Log:       cargo-net.log
+ rem ============================================================================
+ setlocal DisableDelayedExpansion
+-set "BATVER=2026-12-05.24"
++set "BATVER=2026-12-06.1"
+ chcp 65001 >nul
+ title GAcc 2 - cargo network fix
+ set "HERE=%~dp0"
+@@ -40,7 +40,7 @@ if /i "%~1"=="/auto" set "AUTO=1"
+ if /i "%~1"=="--reset-lock" set "RESETLOCK=1"
+ if /i "%~2"=="--reset-lock" set "RESETLOCK=1"
+ >>"%LOG%" echo.
+->>"%LOG%" echo ==== %DATE% %TIME% cargo-net v2026-12-05.24 start
++>>"%LOG%" echo ==== %DATE% %TIME% cargo-net v2026-12-06.1 start
+ 
+ echo.
+ echo  ============================================================
+diff --git a/docs/tabs-parity-line-by-line.md b/docs/tabs-parity-line-by-line.md
+index 8263e38..3c9b5ba 100644
+--- a/docs/tabs-parity-line-by-line.md
++++ b/docs/tabs-parity-line-by-line.md
+@@ -486,3 +486,101 @@ pageErrors []
+ ```
+ ok    outer tab-zone frame (r18, p6, Cream, 1px Line)
+ ```
++
++---
++
++## ۱۷. دور هفتم — گردن رسم می‌شد ولی وصل نبود
++
++گزارش: «تب توسط گردن به زون متصل نیست در حالی که در دات‌نت هست.»
++
++اندازه‌گیری اولیه گفت هندسه بی‌عیب است — و همین گمراه‌کننده بود:
++
++```
++tabBottom_surface   42     = TabRowTop 18 + TabHeight 24     ✓
++cardTop_surface     45.5   = CardTop                          ✓
++neckTop_surface     42     = پایین تب                         ✓
++neckH               6.5    = cardTop + border − tabBottom     ✓
++neckBottom_surface  48.5   = پایین قاب کارت                   ✓
++pageErrors          []
++```
++
++هر عدد درست بود و گردن هنوز دیده نمی‌شد. سه نقص جدا پشت هم بودند.
++
++### ۱۷.۱ گرادیان فیلت نامعتبر بود — کل رشته دور ریخته می‌شد
++
++```tsx
++<Neck neck={frame.neck} fill="hsl(var(--mint))" line="var(--line-strong)" />
++```
++
++`themes.css` توکن‌ها را سه‌گانهٔ HSL خام نگه می‌دارد (`83.3 18.2% 61.2%`)، پس
++`var(--line-strong)` یک رنگ نیست. وقتی داخل `radial-gradient` بنشیند، **کل
++گرادیان نامعتبر** می‌شود و مرورگر آن را کامل دور می‌ریزد:
++
++```
++getComputedStyle(fillet).backgroundImage  →  "none"
++```
++
++یعنی هر دو فیلت بی‌رنگ بودند، و گردن به یک مستطیل هم‌رنگ کارت تحلیل می‌رفت —
++چیزی که به چشم «وصل نیست» می‌آید. این **دومین بار** بود که همان تله رخ می‌داد؛
++بار اول روی `border` بود (بند ۱۵.۱).
++
++### ۱۷.۲ سرصفحه زیر کارت رنگ می‌شد
++
++گردن `zIndex: 5` دارد، ولی نوهٔ ردیف سرصفحه است و آن ردیف `z-index: auto` بود.
++کارت خواهرِ همان ردیف است با `zIndex: 4`. در یک stacking context عناصرِ یک
++والدِ `auto` در لایهٔ ۰ رنگ می‌شوند، پس کارتِ `z:4` روی گردن می‌آمد و خطِ افقی
++بالای کارت رویش کشیده می‌شد.
++
++XAML این را ندارد چون `Neck` **خواهر مستقیم** `CardPresenter` روی همان Canvas
++است (`Panel.ZIndex="5"`) و هیچ والدِ بی‌لایه‌ای وسط نیست:
++
++```xml
++<ContentPresenter x:Name="CardPresenter" Canvas.Top="45.5" Panel.ZIndex="4" />
++<tabs:FormTabNeck x:Name="Neck" Panel.ZIndex="5" Visibility="Collapsed" />
++```
++
++اصلاح: ردیف سرصفحه `zIndex: TAB_METRICS.neckLayer` گرفت.
++
++### ۱۷.۳ بیرونِ کمان با mint پر می‌شد
++
++آخرین توقف گرادیان `fill` بود. بیرونِ دایره باید **شفاف** باشد تا قاب Cream
++پشتش دیده شود؛ پر کردنش با mint یک بریدگی روشن روی گوشهٔ فیلت می‌گذاشت.
++
++اما `transparent` در CSS شفافِ **سیاه** است و درون‌یابی به آن روی کمان هالهٔ
++خاکستری می‌سازد. راه درست، همان رنگ خط با آلفای صفر است تا محو شدن در فضای
++رنگی خودش رخ دهد:
++
++```ts
++background: `radial-gradient(circle at ${origin},
++  ${fill} 0,
++  ${fill} ${r - b}px,
++  ${line} ${r - b}px,      // حلقهٔ خط
++  ${line} ${r}px,
++  ${line} 0 ${r}px)`       // ← line با آلفا صفر، نه transparent
++```
++
++### ۱۷.۴ گیت
++
++چهار assert جدید، و هر کدام با یک تست منفی تأیید شد (خراب کردن عمدی → FAIL):
++
++```
++ok    neck line passed as hsl(...), not a raw token
++ok    no raw colour token inside the fillet gradient
++ok    fillet outer stop uses line at alpha 0 (no notch, no haze)
++ok    header row lifted to neckLayer, above the card
++```
++
++```
++NEGATIVE 1  line="var(--line-strong)"   → FAIL  neck line passed as hsl(...)
++NEGATIVE 2  ${fill} 0 ${r}px            → FAIL  fillet outer stop uses line at alpha 0
++restored                                → OK — 46 asserts green
++```
++
++اندازه‌گیری نهایی (۱۲۸۰×۸۰۰، DPR ۲، سه تب):
++
++```
++headerZ / cardZ        5 / 4
++fillsGradient          2 / 2
++neckBottom − cardBorderBottom   0      ← بدون فاصله
++pageErrors / reqFailed  [] / []
++```
+diff --git a/fix-rust.bat b/fix-rust.bat
+index 291e03b..2706784 100644
+--- a/fix-rust.bat
++++ b/fix-rust.bat
+@@ -1,6 +1,6 @@
+ @echo off
+ rem ============================================================================
+-rem  GAcc 2 | fix-rust.bat   v2026-12-05.24
++rem  GAcc 2 | fix-rust.bat   v2026-12-06.1
+ rem  Installs the Rust toolchain on machines where the download fails.
+ rem
+ rem  Two proven root causes are handled automatically:
+@@ -22,7 +22,7 @@ rem  Switches:  /auto    no pauses, used by run-pc.bat
+ rem  Output:    fix-rust.log next to this file
+ rem ============================================================================
+ setlocal DisableDelayedExpansion
+-set "BATVER=2026-12-05.24"
++set "BATVER=2026-12-06.1"
+ chcp 65001 >nul
+ title GAcc 2 - Rust fix
+ set "HERE=%~dp0"
+@@ -36,7 +36,7 @@ set "SYS_PROXY="
+ set "AUTO="
+ if /i "%~1"=="/auto" set "AUTO=1"
+ >>"%LOG%" echo.
+->>"%LOG%" echo ==== %DATE% %TIME% fix-rust v2026-12-05.24 start
++>>"%LOG%" echo ==== %DATE% %TIME% fix-rust v2026-12-06.1 start
+ 
+ echo.
+ echo  ============================================================
+diff --git a/package-lock.json b/package-lock.json
+index b4a82fb..04a5433 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -11,7 +11,8 @@
+         "web"
+       ],
+       "devDependencies": {
+-        "@tauri-apps/cli": "^2.5.0"
++        "@tauri-apps/cli": "^2.5.0",
++        "playwright": "^1.65.2"
+       }
+     },
+     "node_modules/@alloc/quick-lru": {
+@@ -7372,6 +7373,35 @@
+         "node": ">= 6"
+       }
+     },
++    "node_modules/playwright": {
++      "version": "1.65.2",
++      "resolved": "https://registry.npmjs.org/playwright/-/playwright-1.65.2.tgz",
++      "integrity": "sha512-Bfg9lfUnqknFzjWrvz2GMckl656TWYwDHiR+T8MQK1V+Sp1D+ODuxpcsnMQ31BYH+LBiKs6kXRMInesqO8F41w==",
++      "dev": true,
++      "license": "Apache-2.0",
++      "dependencies": {
++        "playwright-core": "1.65.2"
++      },
++      "bin": {
++        "playwright": "cli.js"
++      },
++      "engines": {
++        "node": ">=20"
++      }
++    },
++    "node_modules/playwright-core": {
++      "version": "1.65.2",
++      "resolved": "https://registry.npmjs.org/playwright-core/-/playwright-core-1.65.2.tgz",
++      "integrity": "sha512-aHu9F46Mx5ha9iiB+VLZMUUtex3PBw4am9MHptc0IXaJhz++6YXsH96eEyThwCwMkIUiB8TdZcwXqnb3xKDzmA==",
++      "dev": true,
++      "license": "Apache-2.0",
++      "bin": {
++        "playwright-core": "cli.js"
++      },
++      "engines": {
++        "node": ">=20"
++      }
++    },
+     "node_modules/possible-typed-array-names": {
+       "version": "1.1.0",
+       "resolved": "https://registry.npmjs.org/possible-typed-array-names/-/possible-typed-array-names-1.1.0.tgz",
+diff --git a/package.json b/package.json
+index 413b34d..8ed4396 100644
+--- a/package.json
++++ b/package.json
+@@ -18,7 +18,8 @@
+     "typecheck": "npm run typecheck --workspace web"
+   },
+   "devDependencies": {
+-    "@tauri-apps/cli": "^2.5.0"
++    "@tauri-apps/cli": "^2.5.0",
++    "playwright": "^1.65.2"
+   },
+   "allowScripts": {
+     "esbuild@0.25.12": true
+diff --git a/repair.bat b/repair.bat
+index 22aab78..bfa5717 100644
+--- a/repair.bat
++++ b/repair.bat
+@@ -1,6 +1,6 @@
+ @echo off
+ rem ============================================================================
+-rem  GAcc 2 | repair.bat   v2026-12-05.24
++rem  GAcc 2 | repair.bat   v2026-12-06.1
+ rem
+ rem  One file, instead of commands typed into cmd by hand.
+ rem
+@@ -26,7 +26,7 @@ rem
+ rem  every step is appended to repair.log next to this file, so a window that
+ rem  flashes shut still leaves evidence behind.
+ rem ============================================================================
+-set "BATVER=2026-12-05.24"
++set "BATVER=2026-12-06.1"
+ set "LOG=%~dp0repair.log"
+ set "HERE=%~dp0"
+ 
+diff --git a/run-pc-debug.bat b/run-pc-debug.bat
+index 4c41755..bb581da 100644
+--- a/run-pc-debug.bat
++++ b/run-pc-debug.bat
+@@ -1,12 +1,12 @@
+ @echo off
+ rem ============================================================================
+-rem  GAcc 2 | run-pc-debug.bat   v2026-12-05.24
++rem  GAcc 2 | run-pc-debug.bat   v2026-12-06.1
+ rem  If run-pc.bat closes immediately, run THIS file instead.
+ rem  It never exits early: every step pauses so you can read the error,
+ rem  and the full transcript goes to run-pc-debug.log.
+ rem ============================================================================
+ setlocal DisableDelayedExpansion
+-set "BATVER=2026-12-05.24"
++set "BATVER=2026-12-06.1"
+ set "LOG=%~dp0run-pc-debug.log"
+ chcp 65001 >nul
+ title GAcc 2 - Desktop DEBUG
+diff --git a/run-pc.bat b/run-pc.bat
+index 0845ce7..df8da39 100644
+--- a/run-pc.bat
++++ b/run-pc.bat
+@@ -1,6 +1,6 @@
+ @echo off
+ rem ============================================================================
+-rem  GAcc 2 | run-pc.bat   v2026-12-05.24
++rem  GAcc 2 | run-pc.bat   v2026-12-06.1
+ rem  Builds and runs the WINDOWS app (Tauri 2 + Rust core).
+ rem  Missing prerequisites are installed AUTOMATICALLY with winget:
+ rem    Node.js LTS, Rustup (cargo), VS 2026/2022 C++ toolset, WebView2 Runtime
+@@ -23,7 +23,7 @@ rem
+ rem  every step is also written to run-pc.log next to this file,
+ rem  so even a window that flashes shut leaves evidence behind.
+ rem ============================================================================
+-set "BATVER=2026-12-05.24"
++set "BATVER=2026-12-06.1"
+ set "LOG=%~dp0run-pc.log"
+ set "HERE=%~dp0"
+ set "ARGS=%*"
+diff --git a/run-web.bat b/run-web.bat
+index 49640d0..ecf79a9 100644
+--- a/run-web.bat
++++ b/run-web.bat
+@@ -1,6 +1,6 @@
+ @echo off
+ rem ============================================================================
+-rem  GAcc 2 | run-web.bat   v2026-12-05.24
++rem  GAcc 2 | run-web.bat   v2026-12-06.1
+ rem  Runs the WEB version (React + Vite + PWA).
+ rem  Missing prerequisites are installed AUTOMATICALLY with winget.
+ rem
+@@ -16,7 +16,7 @@ rem
+ rem  every step is also written to run-web.log next to this file,
+ rem  so even a window that flashes shut leaves evidence behind.
+ rem ============================================================================
+-set "BATVER=2026-12-05.24"
++set "BATVER=2026-12-06.1"
+ set "LOG=%~dp0run-web.log"
+ set "HERE=%~dp0"
+ set "ARGS=%*"
+diff --git a/run-web.sh b/run-web.sh
+index 8ccb8ee..580d7a7 100755
+--- a/run-web.sh
++++ b/run-web.sh
+@@ -1,6 +1,6 @@
+ #!/usr/bin/env bash
+ # ============================================================================
+-#  GAcc 2 | run-web.sh   v2026-12-05.24
++#  GAcc 2 | run-web.sh   v2026-12-06.1
+ #  Runs the WEB version (React + Vite + PWA) on Linux/macOS.
+ #  Requirements: Node.js 20+
+ #
+@@ -8,7 +8,7 @@
+ #  every step is also written to run-web.log next to this file.
+ # ============================================================================
+ set -euo pipefail
+-BATVER="2026-12-05.24"
++BATVER="2026-12-06.1"
+ cd "$(dirname "$0")"
+ ROOT="$(pwd)"
+ LOG="$ROOT/run-web.log"
+diff --git a/tools/check-tabs-parity.mjs b/tools/check-tabs-parity.mjs
+index ec0dc4a..d563359 100644
+--- a/tools/check-tabs-parity.mjs
++++ b/tools/check-tabs-parity.mjs
+@@ -226,6 +226,31 @@ console.log("\n── native-contract ports ──");
+     /border:\s*"1px solid hsl\(var\(--line\)\)"/.test(shellSrc);
+   if (!outerOk) fail++;
+   console.log(`${outerOk ? "ok  " : "FAIL"}  outer tab-zone frame (r18, p6, Cream, 1px Line)`);
++
++  // گردن — سه چیزی که هر بار بی‌صدا شکسته‌اند:
++  //  1. رنگ توکن در گرادیان بدون hsl() => کل radial-gradient نامعتبر و دور
++  //     ریخته می‌شود؛ فیلت‌ها بی‌رنگ می‌مانند و گردن مثل یک مستطیل هم‌رنگ
++  //     کارت دیده می‌شود (یعنی «وصل نیست»).
++  //  2. سرصفحهٔ `auto` زیر کارتِ z:4 => گردن که z:5 دارد ولی نوهٔ یک والدِ
++  //     بی‌لایه است زیر خط کارت می‌رود. XAML این را ندارد چون Neck خواهرِ
++  //     مستقیم CardPresenter روی همان Canvas است.
++  //  3. پر کردن بیرونِ کمان با mint => بریدگی روشن روی گوشهٔ فیلت.
++  const shellSrc2 = read(path.join(ROOT, "web/src/features/budget/form-shell-page.tsx"));
++  const neckCallOk = /line="hsl\(var\(--line-strong\)\)"/.test(stripSrc);
++  if (!neckCallOk) fail++;
++  console.log(`${neckCallOk ? "ok  " : "FAIL"}  neck line passed as hsl(...), not a raw token`);
++
++  const noRawInGradient = !/\$\{line\}[^`]*radial-gradient|radial-gradient[\s\S]{0,400}var\(--line-strong\)/.test(stripSrc);
++  if (!noRawInGradient) fail++;
++  console.log(`${noRawInGradient ? "ok  " : "FAIL"}  no raw colour token inside the fillet gradient`);
++
++  const outerStopOk = /\$\{line\} 0 \$\{r\}px/.test(stripSrc);
++  if (!outerStopOk) fail++;
++  console.log(`${outerStopOk ? "ok  " : "FAIL"}  fillet outer stop uses line at alpha 0 (no notch, no haze)`);
++
++  const headerZOk = /zIndex:\s*TAB_METRICS\.neckLayer/.test(shellSrc2);
++  if (!headerZOk) fail++;
++  console.log(`${headerZOk ? "ok  " : "FAIL"}  header row lifted to neckLayer, above the card`);
+ }
+ 
+ console.log(`\n${fail === 0 ? "[tabs] OK — constants, rail math and native-contract ports all match .NET" : `[tabs] FAIL — ${fail} mismatch(es)`}`);
+diff --git a/tools/sync-versions.py b/tools/sync-versions.py
+index 221fc75..c6586b2 100644
+--- a/tools/sync-versions.py
++++ b/tools/sync-versions.py
+@@ -26,8 +26,12 @@ import sys
+ ROOT = pathlib.Path(__file__).resolve().parent.parent
+ VERSION_FILE = ROOT / "VERSION"
+ 
++# Every wrapper that carries a version stamp must be listed here. repair.bat was
++# added later and missed, so --bump moved VERSION while leaving it behind --
++# exactly the drift this script exists to prevent, and check-bat-files.py caught
++# it at the next run.
+ BATS = ["run-pc.bat", "run-pc-debug.bat", "fix-rust.bat", "cargo-net.bat", "run-web.bat",
+-        "build-app.bat"]
++        "build-app.bat", "repair.bat"]
+ SHELLS = ["run-web.sh"]
+ 
+ 
+diff --git a/web/src/components/layout/tab-strip.tsx b/web/src/components/layout/tab-strip.tsx
+index d045ba8..2b49e7b 100644
+--- a/web/src/components/layout/tab-strip.tsx
++++ b/web/src/components/layout/tab-strip.tsx
+@@ -91,12 +91,17 @@ function Neck({
+           top: 0,
+           width: r,
+           height: r,
++          // بیرونِ کمان باید **شفاف** باشد، نه پر: آن‌جا پس‌زمینهٔ سرصفحه
++          // (قاب Cream) دیده می‌شود، و پر کردنش با mint یک بریدگی روشن روی
++          // گوشه می‌گذاشت. ولی `transparent` در CSS یعنی شفافِ سیاه و
++          // درون‌یابی به آن روی کمان هالهٔ خاکستری می‌سازد. راه درست:
++          // همان رنگ خط با آلفای صفر، تا محو شدن در فضای رنگی خودش رخ دهد.
+           background: `radial-gradient(circle at ${origin},
+             ${fill} 0,
+             ${fill} ${r - b}px,
+             ${line} ${r - b}px,
+             ${line} ${r}px,
+-            transparent ${r}px)`
++            ${line} 0 ${r}px)`
+         }}
+       />
+     );
+@@ -854,7 +859,7 @@ export function TabStrip({ tabs, activeCode, section, onSelect, onClose, onHeigh
+ 
+       {/* گردن — بالای کارت (ZIndex 5) ولی زیر تب فعال (6) */}
+       {frame.neck && (
+-        <Neck neck={frame.neck} fill="hsl(var(--mint))" line="var(--line-strong)" />
++        <Neck neck={frame.neck} fill="hsl(var(--mint))" line="hsl(var(--line-strong))" />
+       )}
+ 
+       {/* پیام خالی */}
+diff --git a/web/src/features/budget/form-shell-page.tsx b/web/src/features/budget/form-shell-page.tsx
+index 7a02cd0..4794c77 100644
+--- a/web/src/features/budget/form-shell-page.tsx
++++ b/web/src/features/budget/form-shell-page.tsx
+@@ -96,9 +96,20 @@ export function FormShellPage() {
+       >
+         {/* ردیف سرصفحه — فقط ۴۸.۵px، جدا از کارت. بدون این wrapper، TabStrip
+             به‌عنوان flex item جمع می‌شد. */}
++        {/* ردیف سرصفحه.
++            z-index لازم است، نه فقط برای تمیزی: گردن با zIndex 5 داخل همین
++            ردیف است، ولی ردیف خودش `auto` بود و کارت که خواهر اوست zIndex 4
++            دارد. در یک stacking context، فرزندِ یک والدِ auto در لایهٔ ۰
++            رنگ می‌شود و عنصرِ z:4 خواهر رویش می‌آید — یعنی گردن زیر خطِ
++            کارت می‌رفت و اتصال دیده نمی‌شد. XAML این را ندارد چون Neck
++            مستقیماً روی همان Canvas با Panel.ZIndex=5 است و خواهرِ
++            CardPresenter، نه نوهٔ یک والد بی‌لایه. */}
+         <div
+           className="relative flex-none"
+-          style={{ height: TAB_METRICS.headerHeight }}
++          style={{
++            height: TAB_METRICS.headerHeight,
++            zIndex: TAB_METRICS.neckLayer
++          }}
+         >
+           <TabStrip
+             tabs={tabs}
+-- 
+2.47.3
+

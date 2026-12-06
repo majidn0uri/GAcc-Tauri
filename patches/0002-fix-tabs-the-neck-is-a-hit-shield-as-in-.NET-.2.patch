@@ -1,0 +1,474 @@
+From 591baf5084fc9a0af433bad78069f0259194f6b7 Mon Sep 17 00:00:00 2001
+From: majidn0uri <103954610+majidn0uri@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 08:14:42 +0000
+Subject: [PATCH 2/2] fix(tabs): the neck is a hit shield, as in .NET (.2)
+
+A clause-by-clause comparison against FormTabNeck.cs found six clauses
+matching and one implemented backwards.
+
+.NET, in its own words:
+
+    /// Its actual rectangle, including transparent fillet corners, is a
+    /// hit shield, just like the web pseudo-elements; no arbitrary hit padding.
+
+and in code:
+
+    HitTestCore(...) => new Rect(RenderSize).Contains(p.HitPoint) ? hit : null
+    OnMouseDown / OnMouseUp / OnTouchDown / OnTouchUp  =>  e.Handled = true
+
+So the whole neck rectangle -- transparent fillet corners included --
+swallows the gesture. The port had `pointerEvents: "none"`, which is the
+exact opposite: the equivalent of a HitTestCore that always returns null.
+
+It cost nothing visible today, because the neck sits inside the tab strip
+and the strip already paints above the card, so gestures were reaching the
+strip either way. But that is a layout coincidence, not the contract. Any
+future change to that layering would have turned the neck transparent
+silently.
+
+Now a single listener on the neck root swallows the four events. One
+handler stands in for four `e.Handled = true`, because the event bubbles up
+from whichever child it started on.
+
+Measured:
+
+    pointerEvents                     auto
+    elementFromPoint(bodyCentre)      NECK
+    elementFromPoint(filletCorner)    NECK    <- the transparent corner too
+    elementFromPoint(outside)         div     <- outside stays transparent
+    click on neck -> active tab       unchanged
+    click on another tab              works
+    shift+wheel on neck               167 -> 195
+    horizontal wheel on neck          195 -> 167
+    pageErrors                        []
+
+Gate, with a negative test for each:
+
+    NEGATIVE A  drop onTouchEnd      -> FAIL neck is a hit shield (4 events swallowed)
+    NEGATIVE B  pointerEvents:none   -> FAIL neck root is not pointer-transparent
+    restored                         -> OK, 48 asserts
+
+One suspicion worth recording: my first wheel test reported no movement and
+I nearly blamed the shield. Reverting to `pointerEvents: none` reproduced
+the same "no movement", so the test was at fault, not the change -- a
+synthetic WheelEvent without shiftKey lands on step(), which needs a frame
+to animate.
+
+VERSION -> 2026-12-06.2 via --bump. 10/10 gates green.
+---
+ VERSION                                 |   2 +-
+ build-app.bat                           |   4 +-
+ cargo-net.bat                           |   6 +-
+ docs/img/fillet-left-8x.png             | Bin 0 -> 1074 bytes
+ docs/tabs-parity-line-by-line.md        |  95 ++++++++++++++++++++++++
+ fix-rust.bat                            |   6 +-
+ repair.bat                              |   4 +-
+ run-pc-debug.bat                        |   4 +-
+ run-pc.bat                              |   4 +-
+ run-web.bat                             |   4 +-
+ run-web.sh                              |   4 +-
+ tools/check-tabs-parity.mjs             |  19 +++++
+ web/src/components/layout/tab-strip.tsx |  25 ++++++-
+ 13 files changed, 157 insertions(+), 20 deletions(-)
+ create mode 100644 docs/img/fillet-left-8x.png
+
+diff --git a/VERSION b/VERSION
+index ee0f75f..e1f8697 100644
+--- a/VERSION
++++ b/VERSION
+@@ -1 +1 @@
+-2026-12-06.1
++2026-12-06.2
+diff --git a/build-app.bat b/build-app.bat
+index 747920c..98c9c68 100644
+--- a/build-app.bat
++++ b/build-app.bat
+@@ -1,6 +1,6 @@
+ @echo off
+ rem ============================================================================
+-rem  GAcc 2 | build-app.bat   v2026-12-06.1
++rem  GAcc 2 | build-app.bat   v2026-12-06.2
+ rem  Builds the standalone Windows application - no cmd window, no dev server.
+ rem
+ rem  Why this exists:
+@@ -24,7 +24,7 @@ rem ============================================================================
+ setlocal DisableDelayedExpansion
+ chcp 65001 >nul
+ title GAcc 2 - build standalone app
+-set "BATVER=2026-12-06.1"
++set "BATVER=2026-12-06.2"
+ set "HERE=%~dp0"
+ set "LOG=%HERE%build-app.log"
+ set "PORTABLE="
+diff --git a/cargo-net.bat b/cargo-net.bat
+index 2a57671..5e5aadc 100644
+--- a/cargo-net.bat
++++ b/cargo-net.bat
+@@ -1,6 +1,6 @@
+ @echo off
+ rem ============================================================================
+-rem  GAcc 2 | cargo-net.bat   v2026-12-06.1
++rem  GAcc 2 | cargo-net.bat   v2026-12-06.2
+ rem  Makes cargo able to download crates on a restricted connection.
+ rem
+ rem  Symptom it fixes:
+@@ -25,7 +25,7 @@ rem  Switches:  /auto   no pauses (used by run-pc.bat)
+ rem  Log:       cargo-net.log
+ rem ============================================================================
+ setlocal DisableDelayedExpansion
+-set "BATVER=2026-12-06.1"
++set "BATVER=2026-12-06.2"
+ chcp 65001 >nul
+ title GAcc 2 - cargo network fix
+ set "HERE=%~dp0"
+@@ -40,7 +40,7 @@ if /i "%~1"=="/auto" set "AUTO=1"
+ if /i "%~1"=="--reset-lock" set "RESETLOCK=1"
+ if /i "%~2"=="--reset-lock" set "RESETLOCK=1"
+ >>"%LOG%" echo.
+->>"%LOG%" echo ==== %DATE% %TIME% cargo-net v2026-12-06.1 start
++>>"%LOG%" echo ==== %DATE% %TIME% cargo-net v2026-12-06.2 start
+ 
+ echo.
+ echo  ============================================================
+diff --git a/docs/img/fillet-left-8x.png b/docs/img/fillet-left-8x.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..71e625f688a1ef96f480782ba76ceffb5c8e66ed
+GIT binary patch
+literal 1074
+zcmeAS@N?(olHy`uVBq!ia0vp^8-REL2NRG~W-gq>z`*?6)5S5QV$PepXY+&tCE7oh
+zYy4d_ZAtIeWp^d6ADf%!yCwUr?2WD44}})6#!ThzHC$#G_&Q0ZJLsPQ^Jmtlw$Fbq
+z?LMhFyG`A=eR^ZrWfRjC4>J;SckJ0=q+WOT&yJsejjdluBy8KgdH?Rqr}=iV-MMx1
+z-rEu@mPYHlYjgD^1y~pz1xO-RZ@PN(*O#Y@D-XwB*PeLw!>6CGFSkE`#_PD{d_J$6
+zz}n*2W<i(Td#)$2TwKJEWzdx2EnzC*xJ7A(RFA?e?@1~kTIy6*#m6_H20#fD!*vhe
+zeCcFuQOM%j#HQR)<+S!7$D+1|Y=fp1T5o`AwK(?yg+C>&017Yh02-*FJP#;5t!ouf
+z_-NAVgB(eX96;3?Lg_&3cP?71IJxD^f1|d=j^ASZ{w-43cv61*tFL$5_f>zsw}<mB
+zkKx_#Up8-j_4R0fiOL`UJk{)Y{i-G058o?Z+PZ%CKDPF<wiD~_d@qW5wq37fZ+pc3
+z!kPDX9az3!k%LL;jqQ<N*Tn5F2|g1zqsUU+@$LFd=Nyw~0#gmz6ZjNoI2*JJ?0M6o
+zz`+5L2U1OzF27%&Q8be(?(hQ3p8+c4h%0jvU|}f+%LA!{GK>C}J`<4cwRBNk$hvU;
+z-kAFzZ#+F3y6sWPcY|Xxi(VFrHTo9DHh(N-*qX`y^3FNM(p}RPI!>keac)0!GqS9G
+zaU*NW)%(nbo4se;H{8&ELud7Db00sRr}yuF>acWK`Ss^%7pw2DjK2P@`YiuU;Pmy+
+zX1tN+CohTi?~qSA`Ef^E)%%9(BQlGw^ent*Yb5vaTlvC0+O9u7XFn78S@fOPaL?hR
+ze+62<o15(KKBxRl!1DFu%g&#F=h!Ck8D>9A3N(pL;CmQ))$&NsqL)m?9P(1<<d*H9
+zJImIE1IU{7C1lGZ?&6M^kN4b<%RD-FrOfD_b?!{(GxyF0{N9mqRQ#F1r#~Bk!M70@
+zo)@OvVHev|c~Iui&bH?@-++O9!x<PzJ7+jM9I<Zq*cV%G_Q0OFG<)(ke?RZV7xor*
+zH(r1L_M3h0;d}QU9{hLz@#23kPhPxv^5f5&i<jRq6rKM1ef;M6to#oqk(v)k$}|G?
+nzzqNYfBkwsAkDxA%JR$%pJJz&?)~082PEX_>gTe~DWM4f2z|mL
+
+literal 0
+HcmV?d00001
+
+diff --git a/docs/tabs-parity-line-by-line.md b/docs/tabs-parity-line-by-line.md
+index 3c9b5ba..74514a4 100644
+--- a/docs/tabs-parity-line-by-line.md
++++ b/docs/tabs-parity-line-by-line.md
+@@ -584,3 +584,98 @@ fillsGradient          2 / 2
+ neckBottom − cardBorderBottom   0      ← بدون فاصله
+ pageErrors / reqFailed  [] / []
+ ```
++
++---
++
++## ۱۸. دور هشتم — سپر ضربهٔ گردن
++
++مقایسهٔ بند‌به‌بند گردن با `FormTabNeck.cs` شش بند منطبق و یک بند معکوس داد.
++
++### ۱۸.۱ شش بند منطبق
++
++| بند | .NET | پورت | |
++|---|---|---|---|
++| هندسه | `Math.Max(2, cardTop + border − tabBottom)` | همان، بدون گرد کردن | ✓ |
++| بدنه | `Rect(Radius, 0, BodyWidth, Radius)` با `Mint` | `left: r, w: bodyWidth, bg: fill` | ✓ |
++| فیلت — پر | `Exclude(square, circle(r))` → `Fill` | `fill 0 … fill (r−b)` | ✓ |
++| فیلت — حلقه | `Exclude(circle(r), circle(r−3))` → `Line` | `line (r−b) … line r` | ✓ |
++| شعاع داخلی | `Math.Max(0, Radius − Border)` | `r − b` | ✓ |
++| شرط رسم | `active && localLeft+w > 0 && localLeft < viewport` | همان | ✓ |
++| کلیپ | فقط `button.Clip`، هرگز `Neck` | `clipPath` روی تب، `none` روی گردن | ✓ |
++
++اندازه‌گیری زنده: `left 856.5 · top 42 · w 103 · h 6.5 · bottom 48.5`، فیلت چپ
++در `0` و راست در `96.5` — همه منطبق با `Radius = Height`، `Left = BodyLeft − Radius`،
++`BottomWidth = Width + 2·Radius`.
++
++نکته: در تحلیل اولم گمان کردم ربع دایره ۱۸۰ درجه اشتباه است. غلط بود. با
++مختصات دقیق: مرکز روی گوشهٔ **بالا-چپ** مربع فیلت است، پس `Exclude(square, circle)`
++گوشهٔ **پایین-راست** را نگه می‌دارد — و CSS من دقیقاً همان را با
++`circle at 100% 100%` می‌سازد.
++
++### ۱۸.۲ بند معکوس — سپر ضربه
++
++```csharp
++protected override HitTestResult? HitTestCore(PointHitTestParameters p) =>
++    new Rect(RenderSize).Contains(p.HitPoint) ? new PointTestResult(this, p.HitPoint) : null;
++
++protected override void OnMouseDown(MouseButtonEventArgs e) { base.OnMouseDown(e); e.Handled = true; }
++protected override void OnMouseUp(MouseButtonEventArgs e)   { base.OnMouseUp(e);   e.Handled = true; }
++protected override void OnTouchDown(TouchEventArgs e)       { base.OnTouchDown(e); e.Handled = true; }
++protected override void OnTouchUp(TouchEventArgs e)         { base.OnTouchUp(e);   e.Handled = true; }
++```
++
++خودِ کامنت .NET قرارداد را می‌گوید: *«Its actual rectangle, **including
++transparent fillet corners**, is a hit shield»* — کل مستطیل، شامل گوشه‌های
++شفاف، ضربه را می‌بلعد.
++
++پورت من `pointerEvents: "none"` داشت: عمداً برعکس، یعنی معادلِ `HitTestCore`
++که همیشه `null` برمی‌گرداند.
++
++اصلاح: شنونده روی ریشهٔ گردن، چون رویداد از فرزندان حباب می‌کند بالا و همان‌جا
++متوقف می‌شود — معادل یک شنونده برای چهار `e.Handled`:
++
++```tsx
++const swallow = (e: { stopPropagation: () => void }) => e.stopPropagation();
++
++<div aria-hidden="true"
++     onMouseDown={swallow} onMouseUp={swallow}
++     onTouchStart={swallow} onTouchEnd={swallow}
++     style={{ …, pointerEvents: "auto", cursor: "default" }}>
++```
++
++اندازه‌گیری پس از اصلاح:
++
++```
++pointerEvents          auto
++elementFromPoint(bodyCentre)    NECK
++elementFromPoint(filletCorner)  NECK     ← گوشهٔ شفاف هم می‌گیرد
++elementFromPoint(outside)       div      ← بیرون گردن نافذ
++click on neck → active tab      تغییر نکرد
++click on another tab            کار می‌کند
++shift+wheel on neck             167 → 195
++wheel افقی on neck              195 → 167
++pageErrors                      []
++```
++
++### ۱۸.۳ آنچه رگرسیون نبود
++
++تست اولم چرخ روی گردن را «بی‌حرکت» نشان داد و شک کردم سپر آن را شکسته.
++با برگرداندن موقت گردن به `pointerEvents: "none"` همان نتیجه آمد — پس رفتار
++قبلی هم همین بود و تست ناقص بود: `WheelEvent` بدون `shiftKey` به
++`step()` می‌افتد که برای جابه‌جایی به یک فریم انیمیشن نیاز دارد. با
++`shiftKey` (مسیر اسکرول فوری) و `deltaX` نتیجه درست بود.
++
++### ۱۸.۴ گیت
++
++```
++ok    neck is a hit shield (4 events swallowed)
++ok    neck root is not pointer-transparent
++```
++
++هر دو با تست منفی تأیید شدند:
++
++```
++NEGATIVE A  حذف onTouchEnd       → FAIL  neck is a hit shield (4 events swallowed)
++NEGATIVE B  pointerEvents:none   → FAIL  neck root is not pointer-transparent
++restored                         → OK — 48 asserts green
++```
+diff --git a/fix-rust.bat b/fix-rust.bat
+index 2706784..ed4ed45 100644
+--- a/fix-rust.bat
++++ b/fix-rust.bat
+@@ -1,6 +1,6 @@
+ @echo off
+ rem ============================================================================
+-rem  GAcc 2 | fix-rust.bat   v2026-12-06.1
++rem  GAcc 2 | fix-rust.bat   v2026-12-06.2
+ rem  Installs the Rust toolchain on machines where the download fails.
+ rem
+ rem  Two proven root causes are handled automatically:
+@@ -22,7 +22,7 @@ rem  Switches:  /auto    no pauses, used by run-pc.bat
+ rem  Output:    fix-rust.log next to this file
+ rem ============================================================================
+ setlocal DisableDelayedExpansion
+-set "BATVER=2026-12-06.1"
++set "BATVER=2026-12-06.2"
+ chcp 65001 >nul
+ title GAcc 2 - Rust fix
+ set "HERE=%~dp0"
+@@ -36,7 +36,7 @@ set "SYS_PROXY="
+ set "AUTO="
+ if /i "%~1"=="/auto" set "AUTO=1"
+ >>"%LOG%" echo.
+->>"%LOG%" echo ==== %DATE% %TIME% fix-rust v2026-12-06.1 start
++>>"%LOG%" echo ==== %DATE% %TIME% fix-rust v2026-12-06.2 start
+ 
+ echo.
+ echo  ============================================================
+diff --git a/repair.bat b/repair.bat
+index bfa5717..b4ab3c9 100644
+--- a/repair.bat
++++ b/repair.bat
+@@ -1,6 +1,6 @@
+ @echo off
+ rem ============================================================================
+-rem  GAcc 2 | repair.bat   v2026-12-06.1
++rem  GAcc 2 | repair.bat   v2026-12-06.2
+ rem
+ rem  One file, instead of commands typed into cmd by hand.
+ rem
+@@ -26,7 +26,7 @@ rem
+ rem  every step is appended to repair.log next to this file, so a window that
+ rem  flashes shut still leaves evidence behind.
+ rem ============================================================================
+-set "BATVER=2026-12-06.1"
++set "BATVER=2026-12-06.2"
+ set "LOG=%~dp0repair.log"
+ set "HERE=%~dp0"
+ 
+diff --git a/run-pc-debug.bat b/run-pc-debug.bat
+index bb581da..e10dbb6 100644
+--- a/run-pc-debug.bat
++++ b/run-pc-debug.bat
+@@ -1,12 +1,12 @@
+ @echo off
+ rem ============================================================================
+-rem  GAcc 2 | run-pc-debug.bat   v2026-12-06.1
++rem  GAcc 2 | run-pc-debug.bat   v2026-12-06.2
+ rem  If run-pc.bat closes immediately, run THIS file instead.
+ rem  It never exits early: every step pauses so you can read the error,
+ rem  and the full transcript goes to run-pc-debug.log.
+ rem ============================================================================
+ setlocal DisableDelayedExpansion
+-set "BATVER=2026-12-06.1"
++set "BATVER=2026-12-06.2"
+ set "LOG=%~dp0run-pc-debug.log"
+ chcp 65001 >nul
+ title GAcc 2 - Desktop DEBUG
+diff --git a/run-pc.bat b/run-pc.bat
+index df8da39..2c50450 100644
+--- a/run-pc.bat
++++ b/run-pc.bat
+@@ -1,6 +1,6 @@
+ @echo off
+ rem ============================================================================
+-rem  GAcc 2 | run-pc.bat   v2026-12-06.1
++rem  GAcc 2 | run-pc.bat   v2026-12-06.2
+ rem  Builds and runs the WINDOWS app (Tauri 2 + Rust core).
+ rem  Missing prerequisites are installed AUTOMATICALLY with winget:
+ rem    Node.js LTS, Rustup (cargo), VS 2026/2022 C++ toolset, WebView2 Runtime
+@@ -23,7 +23,7 @@ rem
+ rem  every step is also written to run-pc.log next to this file,
+ rem  so even a window that flashes shut leaves evidence behind.
+ rem ============================================================================
+-set "BATVER=2026-12-06.1"
++set "BATVER=2026-12-06.2"
+ set "LOG=%~dp0run-pc.log"
+ set "HERE=%~dp0"
+ set "ARGS=%*"
+diff --git a/run-web.bat b/run-web.bat
+index ecf79a9..163fcdc 100644
+--- a/run-web.bat
++++ b/run-web.bat
+@@ -1,6 +1,6 @@
+ @echo off
+ rem ============================================================================
+-rem  GAcc 2 | run-web.bat   v2026-12-06.1
++rem  GAcc 2 | run-web.bat   v2026-12-06.2
+ rem  Runs the WEB version (React + Vite + PWA).
+ rem  Missing prerequisites are installed AUTOMATICALLY with winget.
+ rem
+@@ -16,7 +16,7 @@ rem
+ rem  every step is also written to run-web.log next to this file,
+ rem  so even a window that flashes shut leaves evidence behind.
+ rem ============================================================================
+-set "BATVER=2026-12-06.1"
++set "BATVER=2026-12-06.2"
+ set "LOG=%~dp0run-web.log"
+ set "HERE=%~dp0"
+ set "ARGS=%*"
+diff --git a/run-web.sh b/run-web.sh
+index 580d7a7..f66f4db 100755
+--- a/run-web.sh
++++ b/run-web.sh
+@@ -1,6 +1,6 @@
+ #!/usr/bin/env bash
+ # ============================================================================
+-#  GAcc 2 | run-web.sh   v2026-12-06.1
++#  GAcc 2 | run-web.sh   v2026-12-06.2
+ #  Runs the WEB version (React + Vite + PWA) on Linux/macOS.
+ #  Requirements: Node.js 20+
+ #
+@@ -8,7 +8,7 @@
+ #  every step is also written to run-web.log next to this file.
+ # ============================================================================
+ set -euo pipefail
+-BATVER="2026-12-06.1"
++BATVER="2026-12-06.2"
+ cd "$(dirname "$0")"
+ ROOT="$(pwd)"
+ LOG="$ROOT/run-web.log"
+diff --git a/tools/check-tabs-parity.mjs b/tools/check-tabs-parity.mjs
+index d563359..196441a 100644
+--- a/tools/check-tabs-parity.mjs
++++ b/tools/check-tabs-parity.mjs
+@@ -251,6 +251,25 @@ console.log("\n── native-contract ports ──");
+   const headerZOk = /zIndex:\s*TAB_METRICS\.neckLayer/.test(shellSrc2);
+   if (!headerZOk) fail++;
+   console.log(`${headerZOk ? "ok  " : "FAIL"}  header row lifted to neckLayer, above the card`);
++
++  // سپر ضربه — `FormTabNeck.HitTestCore` + چهار `e.Handled = true`.
++  // کل مستطیل گردن، شامل گوشه‌های شفاف فیلت، ضربه را می‌بلعد تا به کارت
++  // نرسد. پیش‌تر `pointerEvents: "none"` بود: عمداً برعکسِ .NET.
++  const shieldOk =
++    /onMouseDown=\{swallow\}/.test(stripSrc) &&
++    /onMouseUp=\{swallow\}/.test(stripSrc) &&
++    /onTouchStart=\{swallow\}/.test(stripSrc) &&
++    /onTouchEnd=\{swallow\}/.test(stripSrc) &&
++    /e\.stopPropagation\(\)/.test(stripSrc);
++  if (!shieldOk) fail++;
++  console.log(`${shieldOk ? "ok  " : "FAIL"}  neck is a hit shield (4 events swallowed)`);
++
++  // و برعکس: گردن نباید نافذ باشد. `pointerEvents: "none"` روی همان المان
++  // یعنی معادلِ «HitTestCore همیشه null برمی‌گرداند» — دقیقاً آنچه .NET نیست.
++  const neckBlock = stripSrc.slice(stripSrc.indexOf("return (\n    <div\n      aria-hidden=\"true\"\n      onMouseDown"));
++  const notTransparent = !/pointerEvents:\s*"none"/.test(neckBlock.slice(0, 900));
++  if (!notTransparent) fail++;
++  console.log(`${notTransparent ? "ok  " : "FAIL"}  neck root is not pointer-transparent`);
+ }
+ 
+ console.log(`\n${fail === 0 ? "[tabs] OK — constants, rail math and native-contract ports all match .NET" : `[tabs] FAIL — ${fail} mismatch(es)`}`);
+diff --git a/web/src/components/layout/tab-strip.tsx b/web/src/components/layout/tab-strip.tsx
+index 2b49e7b..ae756bf 100644
+--- a/web/src/components/layout/tab-strip.tsx
++++ b/web/src/components/layout/tab-strip.tsx
+@@ -107,9 +107,29 @@ function Neck({
+     );
+   };
+ 
++  // سپر ضربه — معادل `FormTabNeck.HitTestCore` + چهار `e.Handled = true`.
++  // در XAML کل مستطیل گردن، **شامل گوشه‌های شفافِ فیلت**، ضربه را می‌بلعد
++  // («Its actual rectangle, including transparent fillet corners, is a hit
++  // shield»). پیش‌تر `pointerEvents: none` گذاشته بودم — یعنی عمداً برعکس.
++  // نتیجه امروز یکی بود چون گردن درون TabStrip است و strip بالای کارت؛ ولی
++  // مکانیزم باید همان چیزی باشد که .NET تضمین می‌کند، نه یک تصادف چیدمانی.
++  //
++  // به‌جای چهار شنوندهٔ جدا، یک شنونده روی ریشهٔ گردن کافی است: رویداد از
++  // فرزند حباب می‌کند بالا و همان‌جا متوقف می‌شود. `aria-hidden` می‌ماند چون
++  // هیچ محتوای معناداری ندارد، و `cursor: default` تا نشانگر روی گردن
++  // دستگر نگیرد.
++  // MouseEvent و TouchEvent هر دو SyntheticEvent‌اند؛ فقط همین را لازم داریم.
++  const swallow = (e: { stopPropagation: () => void }) => {
++    e.stopPropagation();
++  };
++
+   return (
+     <div
+       aria-hidden="true"
++      onMouseDown={swallow}
++      onMouseUp={swallow}
++      onTouchStart={swallow}
++      onTouchEnd={swallow}
+       style={{
+         position: "absolute",
+         left: neck.left,
+@@ -117,7 +137,10 @@ function Neck({
+         width: neck.bottomWidth,
+         height: r,
+         zIndex: M.neckLayer,
+-        pointerEvents: "none"
++        // `auto` (پیش‌فرض) تا HitTestCore معنا داشته باشد؛ سپر بودن از
++        // شنونده‌های بالا می‌آید، نه از نافذ بودن.
++        pointerEvents: "auto",
++        cursor: "default"
+       }}
+     >
+       {fillet("left")}
+-- 
+2.47.3
+
