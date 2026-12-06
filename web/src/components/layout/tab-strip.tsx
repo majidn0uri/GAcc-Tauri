@@ -91,12 +91,17 @@ function Neck({
           top: 0,
           width: r,
           height: r,
+          // بیرونِ کمان باید **شفاف** باشد، نه پر: آن‌جا پس‌زمینهٔ سرصفحه
+          // (قاب Cream) دیده می‌شود، و پر کردنش با mint یک بریدگی روشن روی
+          // گوشه می‌گذاشت. ولی `transparent` در CSS یعنی شفافِ سیاه و
+          // درون‌یابی به آن روی کمان هالهٔ خاکستری می‌سازد. راه درست:
+          // همان رنگ خط با آلفای صفر، تا محو شدن در فضای رنگی خودش رخ دهد.
           background: `radial-gradient(circle at ${origin},
             ${fill} 0,
             ${fill} ${r - b}px,
             ${line} ${r - b}px,
             ${line} ${r}px,
-            transparent ${r}px)`
+            ${line} 0 ${r}px)`
         }}
       />
     );
@@ -854,7 +859,7 @@ export function TabStrip({ tabs, activeCode, section, onSelect, onClose, onHeigh
 
       {/* گردن — بالای کارت (ZIndex 5) ولی زیر تب فعال (6) */}
       {frame.neck && (
-        <Neck neck={frame.neck} fill="hsl(var(--mint))" line="var(--line-strong)" />
+        <Neck neck={frame.neck} fill="hsl(var(--mint))" line="hsl(var(--line-strong))" />
       )}
 
       {/* پیام خالی */}

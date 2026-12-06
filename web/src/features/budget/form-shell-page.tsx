@@ -96,9 +96,20 @@ export function FormShellPage() {
       >
         {/* ردیف سرصفحه — فقط ۴۸.۵px، جدا از کارت. بدون این wrapper، TabStrip
             به‌عنوان flex item جمع می‌شد. */}
+        {/* ردیف سرصفحه.
+            z-index لازم است، نه فقط برای تمیزی: گردن با zIndex 5 داخل همین
+            ردیف است، ولی ردیف خودش `auto` بود و کارت که خواهر اوست zIndex 4
+            دارد. در یک stacking context، فرزندِ یک والدِ auto در لایهٔ ۰
+            رنگ می‌شود و عنصرِ z:4 خواهر رویش می‌آید — یعنی گردن زیر خطِ
+            کارت می‌رفت و اتصال دیده نمی‌شد. XAML این را ندارد چون Neck
+            مستقیماً روی همان Canvas با Panel.ZIndex=5 است و خواهرِ
+            CardPresenter، نه نوهٔ یک والد بی‌لایه. */}
         <div
           className="relative flex-none"
-          style={{ height: TAB_METRICS.headerHeight }}
+          style={{
+            height: TAB_METRICS.headerHeight,
+            zIndex: TAB_METRICS.neckLayer
+          }}
         >
           <TabStrip
             tabs={tabs}

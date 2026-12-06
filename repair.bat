@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================================
-rem  GAcc 2 | repair.bat   v2026-12-05.24
+rem  GAcc 2 | repair.bat   v2026-12-06.1
 rem
 rem  One file, instead of commands typed into cmd by hand.
 rem
@@ -26,7 +26,7 @@ rem
 rem  every step is appended to repair.log next to this file, so a window that
 rem  flashes shut still leaves evidence behind.
 rem ============================================================================
-set "BATVER=2026-12-05.24"
+set "BATVER=2026-12-06.1"
 set "LOG=%~dp0repair.log"
 set "HERE=%~dp0"
 

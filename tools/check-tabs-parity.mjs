@@ -226,6 +226,31 @@ console.log("\n── native-contract ports ──");
     /border:\s*"1px solid hsl\(var\(--line\)\)"/.test(shellSrc);
   if (!outerOk) fail++;
   console.log(`${outerOk ? "ok  " : "FAIL"}  outer tab-zone frame (r18, p6, Cream, 1px Line)`);
+
+  // گردن — سه چیزی که هر بار بی‌صدا شکسته‌اند:
+  //  1. رنگ توکن در گرادیان بدون hsl() => کل radial-gradient نامعتبر و دور
+  //     ریخته می‌شود؛ فیلت‌ها بی‌رنگ می‌مانند و گردن مثل یک مستطیل هم‌رنگ
+  //     کارت دیده می‌شود (یعنی «وصل نیست»).
+  //  2. سرصفحهٔ `auto` زیر کارتِ z:4 => گردن که z:5 دارد ولی نوهٔ یک والدِ
+  //     بی‌لایه است زیر خط کارت می‌رود. XAML این را ندارد چون Neck خواهرِ
+  //     مستقیم CardPresenter روی همان Canvas است.
+  //  3. پر کردن بیرونِ کمان با mint => بریدگی روشن روی گوشهٔ فیلت.
+  const shellSrc2 = read(path.join(ROOT, "web/src/features/budget/form-shell-page.tsx"));
+  const neckCallOk = /line="hsl\(var\(--line-strong\)\)"/.test(stripSrc);
+  if (!neckCallOk) fail++;
+  console.log(`${neckCallOk ? "ok  " : "FAIL"}  neck line passed as hsl(...), not a raw token`);
+
+  const noRawInGradient = !/\$\{line\}[^`]*radial-gradient|radial-gradient[\s\S]{0,400}var\(--line-strong\)/.test(stripSrc);
+  if (!noRawInGradient) fail++;
+  console.log(`${noRawInGradient ? "ok  " : "FAIL"}  no raw colour token inside the fillet gradient`);
+
+  const outerStopOk = /\$\{line\} 0 \$\{r\}px/.test(stripSrc);
+  if (!outerStopOk) fail++;
+  console.log(`${outerStopOk ? "ok  " : "FAIL"}  fillet outer stop uses line at alpha 0 (no notch, no haze)`);
+
+  const headerZOk = /zIndex:\s*TAB_METRICS\.neckLayer/.test(shellSrc2);
+  if (!headerZOk) fail++;
+  console.log(`${headerZOk ? "ok  " : "FAIL"}  header row lifted to neckLayer, above the card`);
 }
 
 console.log(`\n${fail === 0 ? "[tabs] OK — constants, rail math and native-contract ports all match .NET" : `[tabs] FAIL — ${fail} mismatch(es)`}`);

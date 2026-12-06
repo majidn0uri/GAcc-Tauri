@@ -486,3 +486,101 @@ pageErrors []
 ```
 ok    outer tab-zone frame (r18, p6, Cream, 1px Line)
 ```
+
+---
+
+## ۱۷. دور هفتم — گردن رسم می‌شد ولی وصل نبود
+
+گزارش: «تب توسط گردن به زون متصل نیست در حالی که در دات‌نت هست.»
+
+اندازه‌گیری اولیه گفت هندسه بی‌عیب است — و همین گمراه‌کننده بود:
+
+```
+tabBottom_surface   42     = TabRowTop 18 + TabHeight 24     ✓
+cardTop_surface     45.5   = CardTop                          ✓
+neckTop_surface     42     = پایین تب                         ✓
+neckH               6.5    = cardTop + border − tabBottom     ✓
+neckBottom_surface  48.5   = پایین قاب کارت                   ✓
+pageErrors          []
+```
+
+هر عدد درست بود و گردن هنوز دیده نمی‌شد. سه نقص جدا پشت هم بودند.
+
+### ۱۷.۱ گرادیان فیلت نامعتبر بود — کل رشته دور ریخته می‌شد
+
+```tsx
+<Neck neck={frame.neck} fill="hsl(var(--mint))" line="var(--line-strong)" />
+```
+
+`themes.css` توکن‌ها را سه‌گانهٔ HSL خام نگه می‌دارد (`83.3 18.2% 61.2%`)، پس
+`var(--line-strong)` یک رنگ نیست. وقتی داخل `radial-gradient` بنشیند، **کل
+گرادیان نامعتبر** می‌شود و مرورگر آن را کامل دور می‌ریزد:
+
+```
+getComputedStyle(fillet).backgroundImage  →  "none"
+```
+
+یعنی هر دو فیلت بی‌رنگ بودند، و گردن به یک مستطیل هم‌رنگ کارت تحلیل می‌رفت —
+چیزی که به چشم «وصل نیست» می‌آید. این **دومین بار** بود که همان تله رخ می‌داد؛
+بار اول روی `border` بود (بند ۱۵.۱).
+
+### ۱۷.۲ سرصفحه زیر کارت رنگ می‌شد
+
+گردن `zIndex: 5` دارد، ولی نوهٔ ردیف سرصفحه است و آن ردیف `z-index: auto` بود.
+کارت خواهرِ همان ردیف است با `zIndex: 4`. در یک stacking context عناصرِ یک
+والدِ `auto` در لایهٔ ۰ رنگ می‌شوند، پس کارتِ `z:4` روی گردن می‌آمد و خطِ افقی
+بالای کارت رویش کشیده می‌شد.
+
+XAML این را ندارد چون `Neck` **خواهر مستقیم** `CardPresenter` روی همان Canvas
+است (`Panel.ZIndex="5"`) و هیچ والدِ بی‌لایه‌ای وسط نیست:
+
+```xml
+<ContentPresenter x:Name="CardPresenter" Canvas.Top="45.5" Panel.ZIndex="4" />
+<tabs:FormTabNeck x:Name="Neck" Panel.ZIndex="5" Visibility="Collapsed" />
+```
+
+اصلاح: ردیف سرصفحه `zIndex: TAB_METRICS.neckLayer` گرفت.
+
+### ۱۷.۳ بیرونِ کمان با mint پر می‌شد
+
+آخرین توقف گرادیان `fill` بود. بیرونِ دایره باید **شفاف** باشد تا قاب Cream
+پشتش دیده شود؛ پر کردنش با mint یک بریدگی روشن روی گوشهٔ فیلت می‌گذاشت.
+
+اما `transparent` در CSS شفافِ **سیاه** است و درون‌یابی به آن روی کمان هالهٔ
+خاکستری می‌سازد. راه درست، همان رنگ خط با آلفای صفر است تا محو شدن در فضای
+رنگی خودش رخ دهد:
+
+```ts
+background: `radial-gradient(circle at ${origin},
+  ${fill} 0,
+  ${fill} ${r - b}px,
+  ${line} ${r - b}px,      // حلقهٔ خط
+  ${line} ${r}px,
+  ${line} 0 ${r}px)`       // ← line با آلفا صفر، نه transparent
+```
+
+### ۱۷.۴ گیت
+
+چهار assert جدید، و هر کدام با یک تست منفی تأیید شد (خراب کردن عمدی → FAIL):
+
+```
+ok    neck line passed as hsl(...), not a raw token
+ok    no raw colour token inside the fillet gradient
+ok    fillet outer stop uses line at alpha 0 (no notch, no haze)
+ok    header row lifted to neckLayer, above the card
+```
+
+```
+NEGATIVE 1  line="var(--line-strong)"   → FAIL  neck line passed as hsl(...)
+NEGATIVE 2  ${fill} 0 ${r}px            → FAIL  fillet outer stop uses line at alpha 0
+restored                                → OK — 46 asserts green
+```
+
+اندازه‌گیری نهایی (۱۲۸۰×۸۰۰، DPR ۲، سه تب):
+
+```
+headerZ / cardZ        5 / 4
+fillsGradient          2 / 2
+neckBottom − cardBorderBottom   0      ← بدون فاصله
+pageErrors / reqFailed  [] / []
+```
