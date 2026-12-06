@@ -66,6 +66,47 @@ for (const [k, base] of Object.entries(BASES)) {
   await p.locator(".hero-dot").first().click();
   await p.waitForTimeout(400);
 
+  // ۱ج) ردیف‌های اسکرول‌شوندهٔ زون‌ها: یک ردیف، عرض ثابت، اسکرول با دکمه‌ها
+  const railInfo = await p.evaluate(() =>
+    [...document.querySelectorAll(".zone")].map((z) => {
+      const rail = z.querySelector(".zone-rail");
+      const cards = [...rail.children];
+      return {
+        cards: cards.length,
+        rows: new Set(cards.map((c) => Math.round(c.getBoundingClientRect().top))).size,
+        width: Math.round(cards[0].getBoundingClientRect().width),
+        overflow: rail.scrollWidth > rail.clientWidth,
+        hasMore: z.classList.contains("has-more"),
+        prevOff: z.querySelector(".rail-btn.prev").disabled,
+      };
+    }),
+  );
+  R.railRows = railInfo.map((z) => z.rows).join(",");
+  R.railWidths = railInfo.map((z) => z.width).join(",");
+  R.railOverflow = railInfo.map((z) => z.overflow).join(",");
+  R.railHasMore = railInfo.map((z) => z.hasMore).join(",");
+  R.railPrevStartsOff = railInfo.map((z) => z.prevOff).join(",");
+
+  const rail0 = p.locator(".zone").first().locator(".zone-rail");
+  const s0 = await rail0.evaluate((el) => Math.abs(el.scrollLeft));
+  await p.locator(".zone").first().locator(".rail-btn.next").click();
+  await p.waitForTimeout(900);
+  const s1 = await rail0.evaluate((el) => Math.abs(el.scrollLeft));
+  R.railScrolls = s1 > s0;
+  await p.locator(".zone").first().locator(".rail-btn.prev").click();
+  await p.waitForTimeout(900);
+  R.railBack = (await rail0.evaluate((el) => Math.abs(el.scrollLeft))) <= 4;
+
+  // تا انتها: دکمهٔ بعدی خاموش و سایهٔ لبه برداشته شود
+  for (let i = 0; i < 6; i++) {
+    await p.locator(".zone").first().locator(".rail-btn.next").click().catch(() => {});
+    await p.waitForTimeout(350);
+  }
+  R.railNextOffAtEnd = await p.locator(".zone").first().locator(".rail-btn.next").isDisabled();
+  R.railFadeOffAtEnd = !(await p.locator(".zone").first().evaluate((el) => el.classList.contains("has-more")));
+  await p.goto(base + "/", { waitUntil: "networkidle" });
+  await p.waitForTimeout(700);
+
   // ۲) افزودن از کارت، بررسی مرحله‌شمار
   const first = p.locator(".p-card").first();
   await first.locator(".p-add").click();
