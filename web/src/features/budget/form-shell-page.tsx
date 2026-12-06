@@ -59,8 +59,15 @@ export function FormShellPage() {
   }
 
   function goTab(tabCode: string) {
+    const q = params.get("guest") === "1" ? "?guest=1" : "";
+    // باگ ۵۰: مقایسه با فرمِ فعلی بود، نه تبِ فعال. در حالتِ اپنشدنِ فرم ۱ از
+    // داشبورد، `form.code` همان BGT-AGR-01 است ⇒ کلیک روی تبِ «فرم ۱» زودتر
+    // برمی‌گشت و هیچ ناوبری‌ای نمی‌شد (کاربر: «فرم یک انتخاب نمیشه»).
     if (tabCode === form.code) return;
-    navigate(`/forms/${tabCode}${params.get("guest") === "1" ? "?guest=1" : ""}`);
+    // تب‌های صفحه (داشبورد/تنظیمات) به مسیر خودشان می‌روند، نه /forms/page:*.
+    if (tabCode === "page:dashboard") { navigate(`/${q}`); return; }
+    if (tabCode === "page:settings") { navigate(`/settings${q}`); return; }
+    navigate(`/forms/${tabCode}${q}`);
   }
 
   function close(tabCode: string) {

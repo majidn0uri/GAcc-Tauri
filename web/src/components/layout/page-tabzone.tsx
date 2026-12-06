@@ -49,6 +49,8 @@ export function PageTabZone({
     setActive(section, next);
     if (next === PAGE_CODE.dashboard) navigate("/");
     else if (next === PAGE_CODE.settings) navigate("/settings");
+    // تبِ فرم: مسیرِ /forms/* است، نه page:* — باگ ۵۰: بود.
+    else if (next.startsWith("page:")) return;
     else navigate(`/forms/${next}`);
   }
 
