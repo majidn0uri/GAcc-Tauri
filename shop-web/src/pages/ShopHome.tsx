@@ -1,11 +1,12 @@
 // راهنمای فایل: صفحهٔ اصلی — آینهٔ Components/Pages/ShopHome.razor.
-// همان ترتیب بخش‌ها، همان متن‌ها، همان کلاس‌ها.
+// هیروی اسلایدی + سه «زون» مستقل: دسته‌بندی‌ها، پیشنهاد امروز، پرفروش‌ترین‌ها.
+// هر زون کارت خودش را دارد (تیتر + نشان آیکنی + زیرنویس).
 
 import { Link } from "react-router-dom";
 import { Glyph } from "../components/Glyph";
 import { HeroCarousel } from "../components/HeroCarousel";
 import { ProductCard } from "../components/ProductCard";
-import { faNum, faOneDecimal, type ShopData, type ShopProduct } from "../data";
+import { faNum, type ShopData } from "../data";
 
 function tone(id: string): string {
   switch (id) {
@@ -19,86 +20,83 @@ function tone(id: string): string {
 }
 
 export function ShopHome({ data }: { data: ShopData }) {
-  const featured: ShopProduct[] = data.products
-    .filter((p) => p.oldPrice != null && p.oldPrice > p.price)
-    .slice(0, 8);
-  const best = [...data.products].sort((a, b) => b.reviews - a.reviews).slice(0, 8);
+  const deals = data.products.filter((p) => p.oldPrice != null && p.oldPrice > p.price);
+  const best = [...data.products].sort((a, b) => b.reviews - a.reviews);
 
   return (
     <>
       <HeroCarousel slides={data.heroSlides} />
 
-      <section className="sec">
-        <div className="sec-head">
-          <h2>دسته‌بندی‌ها</h2>
-          <Link className="sec-more" to="/categories">
-            همهٔ دسته‌بندی‌ها <Glyph name="chevron" strokeWidth={2} />
-          </Link>
-        </div>
-        <div className="cat-grid">
-          {data.categories.map((c) => (
-            <Link
-              key={c.id}
-              className="cat-card"
-              to={`/c/${c.id}`}
-              style={{ "--c-tone": tone(c.id) } as React.CSSProperties}
-            >
-              <span className="cat-ico"><Glyph name={c.icon} strokeWidth={1.5} /></span>
-              <b>{c.name}</b>
-              <span className="cat-count num">{faNum(c.count)} کالا</span>
+      <div className="home">
+        <section className="zone is-cats" aria-labelledby="zone-cats">
+          <div className="zone-head">
+            <div className="zone-title">
+              <span className="zone-badge"><Glyph name="grid" strokeWidth={1.8} /></span>
+              <div>
+                <h2 id="zone-cats">دسته‌بندی‌ها</h2>
+                <p className="zone-sub num">
+                  {faNum(data.categories.length)} دسته · {faNum(data.products.length)} کالا
+                </p>
+              </div>
+            </div>
+            <Link className="sec-more" to="/categories">
+              همهٔ دسته‌بندی‌ها <Glyph name="chevron" strokeWidth={2} />
             </Link>
-          ))}
-        </div>
-      </section>
+          </div>
+          <div className="cat-grid">
+            {data.categories.map((c) => (
+              <Link
+                key={c.id}
+                className="cat-card"
+                to={`/c/${c.id}`}
+                style={{ "--c-tone": tone(c.id) } as React.CSSProperties}
+              >
+                <span className="cat-ico"><Glyph name={c.icon} strokeWidth={1.5} /></span>
+                <b>{c.name}</b>
+                <span className="cat-count num">{faNum(c.count)} کالا</span>
+              </Link>
+            ))}
+          </div>
+        </section>
 
-      <section className="sec">
-        <div className="sec-head">
-          <h2>پیشنهاد امروز</h2>
-          <Link className="sec-more" to="/products?sort=cheap">
-            ارزان‌ترین‌ها <Glyph name="chevron" strokeWidth={2} />
-          </Link>
-        </div>
-        <div className="p-grid">
-          {featured.map((p) => <ProductCard key={p.id} product={p} />)}
-        </div>
-      </section>
-
-      <section className="sec">
-        <div className="sec-head">
-          <h2>فروشندگان برگزیده</h2>
-          <Link className="sec-more" to="/products">
-            همهٔ کالاها <Glyph name="chevron" strokeWidth={2} />
-          </Link>
-        </div>
-        <div className="seller-row">
-          {data.sellers.map((s) => (
-            <Link className="seller-chip" to={`/seller/${s.id}`} key={s.id}>
-              <span className="seller-chip-logo" style={{ "--s-tone": s.tone } as React.CSSProperties}>
-                <Glyph name={s.glyph} strokeWidth={1.5} />
-              </span>
-              <span className="seller-chip-txt">
-                <b>
-                  {s.name}
-                  {s.verified && <Glyph name="shield" strokeWidth={2.2} className="ver" />}
-                </b>
-                <span className="num">{faOneDecimal(s.rating)} · {faNum(s.sales)} فروش</span>
-              </span>
+        <section className="zone is-deals" aria-labelledby="zone-deals">
+          <div className="zone-head">
+            <div className="zone-title">
+              <span className="zone-badge"><Glyph name="tag" strokeWidth={1.8} /></span>
+              <div>
+                <h2 id="zone-deals">پیشنهاد امروز</h2>
+                <p className="zone-sub num">
+                  {faNum(deals.length)} کالا با تخفیف — تا اتمام موجودی
+                </p>
+              </div>
+            </div>
+            <Link className="sec-more" to="/deals">
+              همهٔ پیشنهادها <Glyph name="chevron" strokeWidth={2} />
             </Link>
-          ))}
-        </div>
-      </section>
+          </div>
+          <div className="p-grid">
+            {deals.slice(0, 8).map((p) => <ProductCard key={p.id} product={p} />)}
+          </div>
+        </section>
 
-      <section className="sec">
-        <div className="sec-head">
-          <h2>پرفروش‌ترین‌ها</h2>
-          <Link className="sec-more" to="/products?sort=rating">
-            بیشترین امتیاز <Glyph name="chevron" strokeWidth={2} />
-          </Link>
-        </div>
-        <div className="p-grid">
-          {best.map((p) => <ProductCard key={p.id} product={p} />)}
-        </div>
-      </section>
+        <section className="zone is-best" aria-labelledby="zone-best">
+          <div className="zone-head">
+            <div className="zone-title">
+              <span className="zone-badge"><Glyph name="star" strokeWidth={1.8} /></span>
+              <div>
+                <h2 id="zone-best">پرفروش‌ترین‌ها</h2>
+                <p className="zone-sub">بر اساس تعداد فروش این ماه</p>
+              </div>
+            </div>
+            <Link className="sec-more" to="/products?sort=popular">
+              پرفروش‌ترین‌ها <Glyph name="chevron" strokeWidth={2} />
+            </Link>
+          </div>
+          <div className="p-grid">
+            {best.slice(0, 8).map((p) => <ProductCard key={p.id} product={p} />)}
+          </div>
+        </section>
+      </div>
     </>
   );
 }
