@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================================
-rem  GAcc 2 | apply-patches.bat   v2026-12-06.10
+rem  GAcc 2 | apply-patches.bat   v2026-12-06.11
 rem
 rem  Applies the two local commits that could not be pushed from the build
 rem  machine (no GitHub credentials there). Both fixes are for the tab neck:
@@ -19,7 +19,7 @@ rem
 rem  If a patch has already been applied it is skipped, not failed, so running
 rem  this twice is harmless.
 rem ============================================================================
-set "BATVER=2026-12-06.10"
+set "BATVER=2026-12-06.11"
 set "LOG=%~dp0apply-patches.log"
 set "HERE=%~dp0"
 

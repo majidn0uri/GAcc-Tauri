@@ -8,6 +8,8 @@ import { useSession } from "@/stores/session-store";
 import { api, isTauri, type AppInfo } from "@/lib/tauri";
 import { cn } from "@/lib/utils";
 import { toPersianDigits } from "@/lib/persian";
+import { PageTabZone } from "@/components/layout/page-tabzone";
+import { FORMS } from "@/data/forms";
 
 export function SettingsPage() {
   const { theme, setTheme, themes } = useTheme();
@@ -38,7 +40,8 @@ export function SettingsPage() {
     <div className="flex h-full min-h-0 flex-col">
       <PageTitle>تنظیمات</PageTitle>
 
-      <div className="min-h-0 flex-1 overflow-auto p-3">
+      <PageTabZone page="settings" section={FORMS[0].section}>
+      <div className="p-3">
         <div className="mx-auto grid max-w-4xl gap-2.5 lg:grid-cols-2">
           {/* تم */}
           <section className="zone-card p-4 lg:col-span-2">
@@ -144,6 +147,7 @@ export function SettingsPage() {
           </section>
         </div>
       </div>
+      </PageTabZone>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================================
-rem  GAcc 2 | push-fixes.bat   v2026-12-06.10
+rem  GAcc 2 | push-fixes.bat   v2026-12-06.11
 rem
 rem  Pushes the neck fixes that the build sandbox could not push (it can read
 rem  GitHub but has no credentials to write).
@@ -17,7 +17,7 @@ rem
 rem  The token is used for one command and never written to disk. It does
 rem  remain in this window's environment until you close it.
 rem ============================================================================
-set "BATVER=2026-12-06.10"
+set "BATVER=2026-12-06.11"
 set "LOG=%~dp0push-fixes.log"
 set "HERE=%~dp0"
 

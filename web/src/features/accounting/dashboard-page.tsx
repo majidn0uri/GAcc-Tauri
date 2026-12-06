@@ -12,6 +12,7 @@ import { DASHBOARD_KPIS, FLOW_DISTRIBUTION, MONTHLY_SERIES, RECENT_ACTIVITY } fr
 import { FORMS } from "@/data/forms";
 import { formatNumber, toPersianDigits } from "@/lib/persian";
 import { useSession } from "@/stores/session-store";
+import { PageTabZone } from "@/components/layout/page-tabzone";
 import { cn } from "@/lib/utils";
 
 const KPI_ICONS = {
@@ -131,7 +132,8 @@ export function DashboardPage() {
     <div className="flex h-full min-h-0 flex-col">
       <PageTitle>داشبورد</PageTitle>
 
-      <div className="min-h-0 flex-1 overflow-auto p-3">
+      <PageTabZone page="dashboard" section={FORMS[0].section}>
+      <div className="p-3">
         {/* خوش‌آمد */}
         <section className="zone-card mb-3 flex flex-wrap items-center gap-3 bg-gradient-to-l from-forest to-forest-deep p-4 text-lime-soft">
           <div className="min-w-0 flex-1">
@@ -270,6 +272,7 @@ export function DashboardPage() {
           </section>
         </div>
       </div>
+      </PageTabZone>
     </div>
   );
 }
