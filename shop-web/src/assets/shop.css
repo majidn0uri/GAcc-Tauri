@@ -1294,7 +1294,7 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible { outline: none; }
        و چون عرض ردیف = عرض هیروی تکی، جمع کل دقیقاً همان می‌شود. */
   --gap: 16px;
   gap: var(--gap);
-  grid-auto-rows: 1fr;      /* همهٔ بنرهای ردیف هم‌ارتفاع */
+  /* ارتفاع را خودِ کارت می‌سازد: عرض = ارتفاع (مربع). */
   grid-template-columns: repeat(2, calc((100% - var(--gap)) / 2));
   margin-top: 30px;
 }
@@ -1303,6 +1303,9 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible { outline: none; }
 .banner-row[data-cols="4"] { grid-template-columns: repeat(4, calc((100% - 3 * var(--gap)) / 4)); }
 
 .hero-compact { position: relative; height: 100%; }
+
+/* قاعدهٔ اصلی: هر بنر ساید‌به‌ساید «مربع» است — عرض = ارتفاع. */
+.banner-row > .hero-compact { height: auto; aspect-ratio: 1 / 1; }
 .banner-row > .hero-compact { margin-top: 0; }
 .home > .hero-compact { margin-top: 30px; }
 
@@ -1320,6 +1323,11 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible { outline: none; }
   transition: transform .16s, box-shadow .16s;
 }
 .hero-compact-inner:hover { transform: translateY(-2px); box-shadow: var(--sh-card); }
+
+/* داخل ردیف: ارتفاع از aspect-ratio می‌آید، پس min-height باید حذف شود و
+   محتوا عمودی وسط بنشیند تا فضای مربع خالی و بی‌هدف نماند. */
+.banner-row .hero-compact-inner { min-height: 0; justify-content: center; gap: 10px; }
+.banner-row .hc-art .glyph { width: 132px; height: 132px; }
 
 .hc-eyebrow {
   display: inline-block; margin-bottom: 8px;
@@ -1370,6 +1378,8 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible { outline: none; }
 }
 @media (max-width: 780px) {
   .hero-compact-inner { min-height: 128px; padding: 16px 16px; gap: 12px; }
+  .banner-row .hero-compact-inner { padding: 12px; gap: 6px; }
+  .banner-row .hc-art .glyph { width: 84px; height: 84px; }
   .hc-title { font-size: 15px; }
   .hc-sub { font-size: 11px; margin-bottom: 8px; }
   .hc-eyebrow { font-size: 10px; padding: 2px 8px; }
@@ -1378,8 +1388,11 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible { outline: none; }
   .hc-art { inset-inline-end: -14px; bottom: -12px; }
 }
 @media (max-width: 560px) {
-  .hc-sub { display: none; }       /* در عرض خیلی کم، متن فرعی حذف می‌شود نه چیدمان */
-  .hc-title { font-size: 13.5px; }
+  .banner-row .hc-sub,
+  .banner-row .hc-eyebrow { display: none; }  /* متن فرعی حذف می‌شود، نه مربع */
+  .banner-row .hc-title { font-size: 13px; }
+  .banner-row .hc-cta { font-size: 10.5px; padding: 5px 9px; }
+  .banner-row .hc-art .glyph { width: 54px; height: 54px; }
 }
 
 /* ============================================================ هیروی پایانی (نمونهٔ دوم) */

@@ -96,9 +96,13 @@ for (const [k, base] of Object.entries(BASES)) {
         n: boxes.length,
         equalW: Math.max(...ws) - Math.min(...ws) < 0.2,
         equalH: new Set(hs).size === 1,
+        // عرض = ارتفاع: هر بنر باید مربع باشد
+        squares: boxes.every((b) => Math.abs(b.width - b.height) < 1),
         oneRow: tops.size === 1,
         sumOk: Math.abs(total - hero.width) < 0.6,
         total: Math.round(total),
+        w: Math.round(ws[0]),
+        h: Math.round(hs[0]),
       };
     });
     return { heroW: Math.round(hero.width), rows };
@@ -107,6 +111,8 @@ for (const [k, base] of Object.entries(BASES)) {
   R.bannerEqualWidths = bannerGeo.rows.map((r) => r.equalW).join(",");
   R.bannerEqualHeights = bannerGeo.rows.map((r) => r.equalH).join(",");
   R.bannerOneRow = bannerGeo.rows.map((r) => r.oneRow).join(",");
+  R.bannerSquare = bannerGeo.rows.map((r) => r.squares).join(",");
+  R.bannerWxH = bannerGeo.rows.map((r) => `${r.w}x${r.h}`).join(" | ");
   R.bannerSumMatchesHero = bannerGeo.rows.map((r) => r.sumOk).join(",");
   R.bannerSumVsHero = `${bannerGeo.rows.map((r) => r.total).join(",")} / ${bannerGeo.heroW}`;
 
