@@ -1,0 +1,51 @@
+// تست پایانی برابری: بعد از یک «repaint» اجباری تا اثر میانجی‌گیری رسترِ first-paint
+// (که با هر تعامل واقعی کاربر هم پاک می‌شود) حذف شود. سپس مقایسهٔ پیکسلی.
+import { chromium } from "playwright";
+import { PNG } from "pngjs";
+import fs from "node:fs";
+
+const A = "http://127.0.0.1:5280", B = "http://127.0.0.1:5174";
+const pages = [
+  ["home", "/"],
+  ["list", "/products"],
+  ["list-cat", "/products?cat=home"],
+  ["list-sort", "/products?sort=cheap"],
+  ["detail", "/product/P-1007"],
+  ["detail2", "/product/P-1001"],
+  ["cart", "/cart"],
+  ["404", "/nope"],
+];
+
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 1360, height: 900 }, deviceScaleFactor: 1 });
+const page = await ctx.newPage();
+const shots = {};
+
+for (const base of [A, B]) {
+  const key = base === A ? "net" : "react";
+  for (const [name, path] of pages) {
+    await page.goto(base + path, { waitUntil: "networkidle" });
+    await page.addStyleTag({ content: "*,*::before,*::after{animation:none!important;transition:none!important}" });
+    await page.evaluate(() => { document.body.style.zoom = "0.9999"; void document.body.offsetHeight; document.body.style.zoom = ""; });
+    await page.mouse.move(2, 898);
+    await page.waitForTimeout(700);
+    const f = `./_shots/fin-${key}-${name}.png`;
+    await page.screenshot({ path: f, fullPage: true });
+    shots[`${key}:${name}`] = f;
+  }
+}
+
+function diff(a1, b1) {
+  const a = PNG.sync.read(fs.readFileSync(a1)), b = PNG.sync.read(fs.readFileSync(b1));
+  if (a.width !== b.width || a.height !== b.height) return `SIZE DIFF ${a.width}x${a.height} vs ${b.width}x${b.height}`;
+  let bad = 0; const total = a.width * a.height;
+  for (let i = 0; i < total; i++) {
+    const o = i * 4;
+    if (Math.abs(a.data[o]-b.data[o]) + Math.abs(a.data[o+1]-b.data[o+1]) + Math.abs(a.data[o+2]-b.data[o+2]) > 12) bad++;
+  }
+  return `${bad === 0 ? "IDENTICAL" : "differing=" + bad} (${((bad/total)*100).toFixed(4)}%) [${a.width}x${a.height}]`;
+}
+
+console.log("--- fullPage pixel diff (forced repaint, animations frozen) ---");
+for (const [name] of pages) console.log(name.padEnd(10), diff(shots[`net:${name}`], shots[`react:${name}`]));
+await browser.close();
