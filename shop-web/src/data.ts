@@ -46,6 +46,23 @@ export interface Banner {
   glyph: string;
 }
 
+export interface SiteTheme {
+  palette: string;
+  radiusCard: number;
+  radiusSurface: number;
+}
+
+export interface HomeSection {
+  id: string;
+  on: boolean;
+  variant?: string;
+}
+
+export interface SiteSettings {
+  theme: SiteTheme;
+  home: { sections: HomeSection[] };
+}
+
 export interface ShopCategory { id: string; name: string; icon: string; count: number }
 
 export interface ShopProduct {
@@ -92,6 +109,7 @@ export interface ShopData {
   hero: ShopHero;
   heroSlides: HeroSlide[];
   banners: Banner[];
+  site: SiteSettings;
   categories: ShopCategory[];
   products: ShopProduct[];
   sortOptions: SortOption[];

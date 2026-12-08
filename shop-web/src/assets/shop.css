@@ -1444,3 +1444,66 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible { outline: none; }
 /* ============================================================ هیروی پایانی (نمونهٔ دوم) */
 /* همان هیروی اسلایدی، با کمی فاصله از بلوک‌های کالا و تیتر h2. */
 .home > .hero-slider:last-child { margin-top: 44px; }
+
+/* ============================================================ پنل مدیر */
+.admin { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+.admin-login { max-width: 460px; margin: 40px auto 0; }
+.adm-form { display: flex; flex-direction: column; gap: 12px; padding: 4px 2px 2px; }
+.adm-field { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; font-weight: 600; }
+.adm-field input {
+  font: inherit; font-size: 14px; padding: 10px 12px;
+  border: 1px solid var(--line-strong); border-radius: var(--r-control);
+  background: var(--cream); color: var(--ink);
+}
+.adm-field input:focus { outline: 2px solid color-mix(in srgb, var(--forest) 40%, transparent); outline-offset: 1px; }
+.adm-error { margin: 0; color: var(--danger); font-size: 12.5px; font-weight: 600; }
+.adm-ok {
+  margin: 0 0 4px; padding: 9px 12px; border-radius: var(--r-field);
+  background: var(--mint); color: var(--forest-deep); font-size: 12.5px; font-weight: 600;
+}
+.adm-h3 { margin: 22px 0 10px; font-size: 14.5px; }
+.adm-h3:first-of-type { margin-top: 4px; }
+.adm-note { margin: -4px 0 10px; font-size: 11.5px; color: var(--muted); }
+
+.adm-palettes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.adm-pal {
+  display: flex; align-items: center; gap: 10px; cursor: pointer;
+  border: 1px solid var(--line); border-radius: var(--r-card);
+  background: var(--cream); padding: 9px 11px; font: inherit; text-align: start;
+  transition: border-color .15s, box-shadow .15s;
+}
+.adm-pal:hover { border-color: var(--line-strong); }
+.adm-pal.on { border-color: var(--forest); box-shadow: 0 0 0 2px color-mix(in srgb, var(--forest) 22%, transparent); }
+.adm-pal b { font-size: 12px; }
+.adm-swatches { display: inline-flex; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); flex: none; }
+.adm-swatches i { width: 14px; height: 22px; }
+
+.adm-sliders { display: flex; flex-direction: column; gap: 10px; }
+.adm-slider { display: grid; grid-template-columns: 170px 1fr 54px; align-items: center; gap: 10px; font-size: 12.5px; }
+.adm-slider input[type="range"] { accent-color: var(--forest); }
+.adm-slider b { font-size: 12px; color: var(--forest); }
+
+.adm-sections { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.adm-row {
+  display: flex; align-items: center; gap: 8px;
+  border: 1px solid var(--line); border-radius: var(--r-field);
+  background: var(--cream); padding: 7px 10px;
+}
+.adm-row.off { opacity: .55; }
+.adm-move {
+  width: 24px; height: 24px; flex: none; display: grid; place-items: center;
+  border: 1px solid var(--line); border-radius: 6px; background: var(--sand);
+  color: var(--ink); font-size: 9px; cursor: pointer; padding: 0;
+}
+.adm-move:disabled { opacity: .35; cursor: default; }
+.adm-row-title { font-size: 12.5px; font-weight: 600; flex: 1; }
+.adm-row-id { font-size: 11px; color: var(--muted); }
+.adm-toggle { display: flex; align-items: center; gap: 5px; font-size: 11.5px; cursor: pointer; }
+.adm-toggle input { accent-color: var(--forest); }
+
+.adm-actions { display: flex; align-items: center; gap: 14px; margin-top: 16px; }
+
+@media (max-width: 780px) {
+  .adm-palettes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .adm-slider { grid-template-columns: 1fr; }
+}

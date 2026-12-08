@@ -258,6 +258,21 @@ for (const [k, base] of Object.entries(BASES)) {
   R.cardPctOnImage = cardUi.pctOnImage;
   R.cardToolsOnImage = cardUi.toolsOnImage;
   R.cardBadgeCount = await p.locator(".p-card .p-badge").count();   // قرص «تخفیف/پرفروش» پاک شده
+  // ۱د) تم و چیدمان از تنظیمات مدیر: پالت روی <html> و ترتیب بخش‌ها از site.home
+  R.siteTheme = await p.evaluate(() => {
+    const cs = getComputedStyle(document.documentElement);
+    return `${document.documentElement.dataset.palette}|${cs.getPropertyValue("--forest").trim()}|${cs.getPropertyValue("--r-card").trim()}`;
+  });
+  R.siteSections = await p.evaluate(() =>
+    [...document.querySelectorAll(".home > *")].map((e) =>
+      e.classList.contains("zone")
+        ? "zone:" + [...e.classList].find((c) => c.startsWith("is-"))
+        : e.classList.contains("banner-row")
+          ? "banner:" + e.children.length
+          : e.className.split(" ")[0],
+    ).join(","));
+  // پنل مدیر روی .NET هست؛ در React هم صفحه‌اش هست (مسیر /admin) — فقط وجودش را می‌سنجیم
+  R.adminReachable = await p.locator(".admin").count();
   R.railNextOffAtEnd = await p.locator(".zone").first().locator(".rail-btn.next").isDisabled();
   R.railFadeOffAtEnd = !(await p.locator(".zone").first().evaluate((el) => el.classList.contains("has-more")));
   await p.goto(base + "/", { waitUntil: "networkidle" });

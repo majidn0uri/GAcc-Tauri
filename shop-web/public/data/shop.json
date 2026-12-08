@@ -865,5 +865,56 @@
       "tone": "ink",
       "glyph": "shield"
     }
-  ]
+  ],
+  "site": {
+    "theme": {
+      "palette": "forest",
+      "radiusCard": 9,
+      "radiusSurface": 14
+    },
+    "home": {
+      "sections": [
+        {
+          "id": "special",
+          "on": true,
+          "variant": null
+        },
+        {
+          "id": "banners-a",
+          "on": true,
+          "variant": "half"
+        },
+        {
+          "id": "deals",
+          "on": true,
+          "variant": null
+        },
+        {
+          "id": "banners-b",
+          "on": true,
+          "variant": null
+        },
+        {
+          "id": "best",
+          "on": true,
+          "variant": null
+        },
+        {
+          "id": "banners-c",
+          "on": true,
+          "variant": null
+        },
+        {
+          "id": "hot",
+          "on": true,
+          "variant": null
+        },
+        {
+          "id": "hero-bottom",
+          "on": true,
+          "variant": null
+        }
+      ]
+    }
+  }
 }
