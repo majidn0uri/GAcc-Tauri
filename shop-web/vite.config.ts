@@ -8,7 +8,12 @@ export default defineConfig({
   server: {
     port: 5174,
     host: true,
-    allowedHosts: [".e2b.app", ".e2b.dev", "localhost", "127.0.0.1"]
+    allowedHosts: [".e2b.app", ".e2b.dev", "localhost", "127.0.0.1"],
+    // پنل مدیرِ نسخهٔ React تنظیمات را به همان نویسندهٔ فایل در سایت .NET
+    // می‌دهد؛ از دید مرورگر همان origin است، پس CORS لازم نیست.
+    proxy: {
+      "/api": { target: "http://127.0.0.1:5280", changeOrigin: true }
+    }
   },
   preview: {
     port: 4174,

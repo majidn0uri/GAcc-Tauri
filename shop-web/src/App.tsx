@@ -17,6 +17,7 @@ import { Account } from "./pages/Account";
 import { Wishlist } from "./pages/Wishlist";
 import { CompareProducts } from "./pages/CompareProducts";
 import { SellerStore } from "./pages/SellerStore";
+import { AdminSite } from "./pages/AdminSite";
 import { useShopData } from "./data";
 
 export function App() {
@@ -50,6 +51,7 @@ export function App() {
           <Route path="wishlist" element={<Wishlist data={data} />} />
           <Route path="compare" element={<CompareProducts data={data} />} />
           <Route path="seller/:id" element={<SellerStore data={data} />} />
+          <Route path="admin" element={<AdminSite data={data} />} />
           <Route path="not-found" element={<NotFound />} />
           <Route path="*" element={<NotFound />} />
         </Route>

@@ -271,8 +271,24 @@ for (const [k, base] of Object.entries(BASES)) {
           ? "banner:" + e.children.length
           : e.className.split(" ")[0],
     ).join(","));
-  // پنل مدیر روی .NET هست؛ در React هم صفحه‌اش هست (مسیر /admin) — فقط وجودش را می‌سنجیم
-  R.adminReachable = await p.locator(".admin").count();
+  // پنل مدیر در هر دو نسخه هست: /admin باز می‌شود، رمز غلط پیام خطا می‌دهد
+  R.adminGate = await (async () => {
+    const a = await p.context().newPage();
+    await a.goto(base + "/admin", { waitUntil: "domcontentloaded" });
+    await a.waitForTimeout(700);
+    await a.locator(".adm-field input").fill("wrong-pw");
+    await a.locator(".admin-login .btn-primary").click();
+    await a.waitForTimeout(800);
+    const msg = (await a.locator(".adm-error").innerText().catch(() => "")).trim();
+    const locked = await a.locator(".admin-login").count();
+    await a.close();
+    return locked === 1 && msg === "رمز درست نیست." ? "gate-ok" : `bad:${msg || "no-msg"}`;
+  })();
+  // لینک «ورود همکاران» در فوتر → همان مسیر پنل
+  R.staffLink = await p.evaluate(() => {
+    const a = document.querySelector(".foot-staff");
+    return a ? `${a.getAttribute("href")}|${a.innerText.trim()}|${a.querySelectorAll(".glyph").length}` : "missing";
+  });
   R.railNextOffAtEnd = await p.locator(".zone").first().locator(".rail-btn.next").isDisabled();
   R.railFadeOffAtEnd = !(await p.locator(".zone").first().evaluate((el) => el.classList.contains("has-more")));
   await p.goto(base + "/", { waitUntil: "networkidle" });
