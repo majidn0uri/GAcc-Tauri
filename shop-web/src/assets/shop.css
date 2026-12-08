@@ -1225,6 +1225,13 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible { outline: none; }
 /* زون‌های داخل .home: بخش‌های داخلشان فاصلهٔ اضافی نمی‌خواهند */
 .home .zone .sec { margin-top: 0; }
 
+/* ---------- نسبت ۶۰/۴۰ در کارت‌های خانه ----------
+   بدنهٔ کارت (نام + امتیاز + قیمت) با min-height ثابتِ نام دقیقاً ۱۱۹px است و
+   پایهٔ دکمه ۶۱px → «بقیه» روی هم ۱۸۰px = ۴۰٪. پس تصویر باید ۲۷۰px باشد
+   تا کل کارت ۴۵۰px و سهم تصویر ۲۷۰/۴۵۰ = ۶۰٪ شود. */
+.zone-rail .p-media { height: 270px; }
+.zone-rail .p-glyph { width: 104px; height: 104px; }
+
 @media (max-width: 780px) {
   .zone { padding: 18px 16px 18px; }
   .zone-head { flex-wrap: wrap; }

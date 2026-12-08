@@ -212,6 +212,24 @@ for (const [k, base] of Object.entries(BASES)) {
     await p.locator(".zone").first().locator(".rail-btn.next").click().catch(() => {});
     await p.waitForTimeout(350);
   }
+  // ۱ج-۲) نسبت ۶۰/۴۰ در کارت‌های خانه: تصویر ≈۶۰٪ ارتفاع، بقیه ≈۴۰٪
+  const ratio6040 = await p.evaluate(() => {
+    const card = document.querySelector(".zone-rail .p-card");
+    const h = card.getBoundingClientRect().height;
+    const img = card.querySelector(".p-media").getBoundingClientRect().height;
+    const body = card.querySelector(".p-body").getBoundingClientRect().height;
+    const foot = card.querySelector(".p-foot").getBoundingClientRect().height;
+    return {
+      img: Math.round((img / h) * 100),
+      rest: Math.round(((body + foot) / h) * 100),
+      imgH: Math.round(img),
+      cardH: Math.round(h),
+    };
+  });
+  R.cardImgPct = ratio6040.img;
+  R.cardRestPct = ratio6040.rest;
+  R.cardImgH = ratio6040.imgH;
+  R.cardTotalH = ratio6040.cardH;
   R.railNextOffAtEnd = await p.locator(".zone").first().locator(".rail-btn.next").isDisabled();
   R.railFadeOffAtEnd = !(await p.locator(".zone").first().evaluate((el) => el.classList.contains("has-more")));
   await p.goto(base + "/", { waitUntil: "networkidle" });
