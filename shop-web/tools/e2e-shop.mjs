@@ -234,6 +234,29 @@ for (const [k, base] of Object.entries(BASES)) {
   R.cardTotalH = ratio6040.cardH;
   // اندازهٔ کارت باید همان ۲۱۷×۳۵۱ قبلی بماند (فقط تقسیم داخلی عوض شده)
   R.cardSize = `${ratio6040.w}x${ratio6040.h}`;
+  // ۱ج-۳) پاورقی کارت: دکمهٔ سبد (آیکن) + دو آیکن همردیف؛ درصد تخفیف کنار قیمت
+  const cardUi = await p.evaluate(() => {
+    const c = document.querySelector(".zone-rail .p-card");
+    const kids = [...c.querySelector(".p-foot").children];
+    const price = c.querySelector(".p-price");
+    const pct = price?.querySelector(".p-off-inline");
+    return {
+      footCount: kids.length,
+      footOneRow: new Set(kids.map((e) => Math.round(e.getBoundingClientRect().top))).size === 1,
+      cartIsIconOnly: !c.querySelector(".p-cart")?.textContent.trim(),
+      pctBesidePrice: !!pct,
+      pctInPriceBox: pct ? pct.getBoundingClientRect().left < price.getBoundingClientRect().left : false,
+      pctOnImage: !!c.querySelector(".p-media .p-off"),
+      toolsOnImage: !!c.querySelector(".p-media .p-tools"),
+      footKids: kids.map((e) => e.className.split(" ")[0]).join(","),
+    };
+  });
+  R.cardFootKids = cardUi.footKids;
+  R.cardFootOneRow = cardUi.footOneRow;
+  R.cardCartIconOnly = cardUi.cartIsIconOnly;
+  R.cardPctBesidePrice = cardUi.pctBesidePrice;
+  R.cardPctOnImage = cardUi.pctOnImage;
+  R.cardToolsOnImage = cardUi.toolsOnImage;
   R.railNextOffAtEnd = await p.locator(".zone").first().locator(".rail-btn.next").isDisabled();
   R.railFadeOffAtEnd = !(await p.locator(".zone").first().evaluate((el) => el.classList.contains("has-more")));
   await p.goto(base + "/", { waitUntil: "networkidle" });
@@ -241,7 +264,7 @@ for (const [k, base] of Object.entries(BASES)) {
 
   // ۲) افزودن از کارت، بررسی مرحله‌شمار
   const first = p.locator(".p-card").first();
-  await first.locator(".p-add").click();
+  await first.locator(".p-cart").click();
   await p.waitForTimeout(600);
   R.stepAfterAdd = await first.locator(".p-qnum").innerText();
   await first.locator(".p-q").last().click();
@@ -251,7 +274,7 @@ for (const [k, base] of Object.entries(BASES)) {
   await p.waitForTimeout(500);
   await first.locator(".p-q").first().click();
   await p.waitForTimeout(600);
-  R.backToAddBtn = await first.locator(".p-add").count();
+  R.backToCartBtn = await first.locator(".p-cart").count();
   R.badgeAfterDrain = await p.locator(".cart-num").count();
 
   // ۳) فهرست: فیلتر دسته
@@ -317,7 +340,7 @@ for (const [k, base] of Object.entries(BASES)) {
   if ((await p.locator(".go-checkout").count()) === 0) {
     await p.goto(base + "/products", { waitUntil: "networkidle" });
     await p.waitForTimeout(500);
-    await p.locator(".p-card").first().locator(".p-add").click();
+    await p.locator(".p-card").first().locator(".p-cart").click();
     await p.waitForTimeout(500);
     await p.goto(base + "/cart", { waitUntil: "networkidle" });
     await p.waitForTimeout(700);

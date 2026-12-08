@@ -22,7 +22,6 @@ export function ProductCard({ product }: { product: ShopProduct }) {
       <Link className="p-link" to={`/product/${product.id}`} aria-label={product.name}>
         <div className="p-media" style={{ "--p-tint": product.color } as React.CSSProperties}>
           {product.badge != null && <span className="p-badge">{product.badge}</span>}
-          {pct != null && <span className="p-off num">٪{faNum(pct)}</span>}
           <Glyph name={product.glyph} strokeWidth={1.25} className="p-glyph" />
           {product.stock === 0 && <span className="p-out">ناموجود</span>}
         </div>
@@ -37,12 +36,15 @@ export function ProductCard({ product }: { product: ShopProduct }) {
             {product.oldPrice != null && <s className="num p-old">{faNum(product.oldPrice)}</s>}
             <b className="num p-now">{faNum(product.price)}</b>
             <span className="p-cur">تومان</span>
+            {pct != null && <span className="p-off-inline num">٪{faNum(pct)}</span>}
           </div>
         </div>
       </Link>
       <div className="p-foot">
         {product.stock === 0 ? (
-          <button type="button" className="p-add" disabled>ناموجود</button>
+          <button type="button" className="p-cart" disabled aria-label="ناموجود">
+            <Glyph name="cart" strokeWidth={1.8} />
+          </button>
         ) : qty > 0 ? (
           <div className="p-step">
             <button type="button" className="p-q" aria-label="کم کردن"
@@ -56,12 +58,11 @@ export function ProductCard({ product }: { product: ShopProduct }) {
             </button>
           </div>
         ) : (
-          <button type="button" className="p-add" onClick={() => cart.add(product.id)}>
-            <Glyph name="plus" strokeWidth={2.2} /> افزودن
+          <button type="button" className="p-cart" aria-label="افزودن به سبد خرید"
+            title="افزودن به سبد خرید" onClick={() => cart.add(product.id)}>
+            <Glyph name="cart" strokeWidth={1.8} />
           </button>
         )}
-      </div>
-      <div className="p-tools">
         <button
           type="button"
           className={`p-tool ${wished ? "on" : ""}`}
