@@ -45,7 +45,6 @@ export function ProductDetail({ data }: { data: ShopData }) {
 
       <div className="detail">
         <div className="d-media" style={{ "--p-tint": product.color } as React.CSSProperties}>
-          {product.badge != null && <span className="p-badge">{product.badge}</span>}
           <Glyph name={product.glyph} strokeWidth={0.9} className="d-glyph" />
         </div>
 

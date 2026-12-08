@@ -257,6 +257,7 @@ for (const [k, base] of Object.entries(BASES)) {
   R.cardPctBesidePrice = cardUi.pctBesidePrice;
   R.cardPctOnImage = cardUi.pctOnImage;
   R.cardToolsOnImage = cardUi.toolsOnImage;
+  R.cardBadgeCount = await p.locator(".p-card .p-badge").count();   // قرص «تخفیف/پرفروش» پاک شده
   R.railNextOffAtEnd = await p.locator(".zone").first().locator(".rail-btn.next").isDisabled();
   R.railFadeOffAtEnd = !(await p.locator(".zone").first().evaluate((el) => el.classList.contains("has-more")));
   await p.goto(base + "/", { waitUntil: "networkidle" });

@@ -21,7 +21,6 @@ export function ProductCard({ product }: { product: ShopProduct }) {
     <article className="p-card">
       <Link className="p-link" to={`/product/${product.id}`} aria-label={product.name}>
         <div className="p-media" style={{ "--p-tint": product.color } as React.CSSProperties}>
-          {product.badge != null && <span className="p-badge">{product.badge}</span>}
           <Glyph name={product.glyph} strokeWidth={1.25} className="p-glyph" />
           {product.stock === 0 && <span className="p-out">ناموجود</span>}
         </div>

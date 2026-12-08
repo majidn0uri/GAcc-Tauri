@@ -56,7 +56,6 @@ export interface ShopProduct {
   oldPrice: number | null;
   rating: number;
   reviews: number;
-  badge: string | null;
   color: string;
   glyph: string;
   desc: string;
