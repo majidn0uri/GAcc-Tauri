@@ -636,6 +636,18 @@ a { color: inherit; text-decoration: none; }
 .foot-col a { color: var(--muted); }
 .foot-col a:hover { color: var(--forest); text-decoration: underline; text-underline-offset: 3px; }
 
+/* ورود همکاران — لینک کم‌رنگِ فوتر به پنل مدیریت؛ عمداً در نوار بالا نیست */
+.foot-staff {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-inline-start: auto; padding: 6px 11px 6px 9px;
+  border: 1px solid var(--line); border-radius: var(--r-surface);
+  font: inherit; font-size: 11.5px; color: var(--ink-soft);
+  text-decoration: none; background: var(--card);
+  transition: color .15s, border-color .15s, background .15s;
+}
+.foot-staff .glyph { width: 15px; height: 15px; }
+.foot-staff:hover { color: var(--forest); border-color: var(--forest); background: var(--lime-soft); }
+
 .foot-end {
   max-width: var(--page); margin: 0 auto; padding: 14px 20px 22px;
   border-top: 1px solid var(--line);

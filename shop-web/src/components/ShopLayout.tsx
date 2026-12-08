@@ -135,6 +135,9 @@ export function ShopLayout({ data }: { data: ShopData }) {
         <div className="foot-end">
           <span>© ۱۴۰۵ {data.store.name} — همهٔ حقوق محفوظ است.</span>
           <span className="num">{data.store.address}</span>
+          <Link className="foot-staff" to="/admin" aria-label="ورود همکاران — پنل مدیریت سایت">
+            <Glyph name="user" strokeWidth={1.8} />ورود همکاران
+          </Link>
         </div>
       </footer>
     </div>
