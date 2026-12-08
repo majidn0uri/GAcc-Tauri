@@ -224,12 +224,16 @@ for (const [k, base] of Object.entries(BASES)) {
       rest: Math.round(((body + foot) / h) * 100),
       imgH: Math.round(img),
       cardH: Math.round(h),
+      w: Math.round(card.getBoundingClientRect().width),
+      h: Math.round(h),
     };
   });
   R.cardImgPct = ratio6040.img;
   R.cardRestPct = ratio6040.rest;
   R.cardImgH = ratio6040.imgH;
   R.cardTotalH = ratio6040.cardH;
+  // اندازهٔ کارت باید همان ۲۱۷×۳۵۱ قبلی بماند (فقط تقسیم داخلی عوض شده)
+  R.cardSize = `${ratio6040.w}x${ratio6040.h}`;
   R.railNextOffAtEnd = await p.locator(".zone").first().locator(".rail-btn.next").isDisabled();
   R.railFadeOffAtEnd = !(await p.locator(".zone").first().evaluate((el) => el.classList.contains("has-more")));
   await p.goto(base + "/", { waitUntil: "networkidle" });
