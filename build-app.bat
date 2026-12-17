@@ -156,7 +156,7 @@ echo.
 echo [X] The build failed. The reason is in the output above and in:
 echo       %LOG%
 echo     Common causes:
-echo       - no network for crates.io (run cargo-net.bat)
+echo       - no network for crates.io (check your network and HTTPS_PROXY)
 echo       - node_modules incomplete (run: npm install)
 >>"%LOG%" echo ERROR build step failed
 goto :stop_fail

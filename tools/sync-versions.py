@@ -30,8 +30,7 @@ VERSION_FILE = ROOT / "VERSION"
 # added later and missed, so --bump moved VERSION while leaving it behind --
 # exactly the drift this script exists to prevent, and check-bat-files.py caught
 # it at the next run.
-BATS = ["run-pc.bat", "run-pc-debug.bat", "fix-rust.bat", "cargo-net.bat", "run-web.bat",
-        "build-app.bat", "repair.bat", "apply-patches.bat", "push-fixes.bat"]
+BATS = ["run-pc.bat", "run-web.bat", "build-app.bat"]
 SHELLS = ["run-web.sh"]
 
 
