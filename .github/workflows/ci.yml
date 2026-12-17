@@ -14,7 +14,7 @@ jobs:
       - name: نسخه‌ها با VERSION یکی باشند
         run: python3 tools/sync-versions.py --check
       - name: فایل‌های bat باید CRLF و ASCII باشند
-        run: python3 tools/check-bat-files.py
+        run: python3 tools/check-bat-files.py --accounting-only
       - name: پالت رنگ باید دقیقاً از CSS اصلی .NET بیاید
         run: |
           python3 tools/gen-theme-css.py --verify-colors

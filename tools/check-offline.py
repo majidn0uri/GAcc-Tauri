@@ -153,7 +153,7 @@ def main() -> int:
     # reached from a fallback (`goto :retry_online`, `:cargo_online`, ...).
     fallback_labels = {
         ":cargo_online", ":retry_online", ":retry_online_build",
-        ":npm_install", ":e_",
+        ":npm_install", ":e_", ":cargo_online_fetch",
     }
     current_label = ""
     for i, line in enumerate(lines):
@@ -189,7 +189,7 @@ def main() -> int:
         return 1
 
     print("[offline] OK - a normal run does not touch the network")
-    print("          cargo test --offline first, cargo-net only as a fallback")
+    print("          cargo test --offline first, internal cargo fetch only as a fallback")
     print("          CARGO_NET_OFFLINE=true for tauri dev/build, --online to override")
     return 0
 

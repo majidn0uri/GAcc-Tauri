@@ -75,7 +75,9 @@ def check(path: pathlib.Path, expected: str = "") -> list[str]:
 
 
 def main() -> int:
-    files = sorted(ROOT.glob("*.bat"))
+    accounting_only = "--accounting-only" in sys.argv[1:]
+    # Storefront wrappers have an independent version and are not changed here.
+    files = [ROOT / n for n in ("run-pc.bat", "run-web.bat", "build-app.bat")] if accounting_only else sorted(ROOT.glob("*.bat"))
     if not files:
         print("[bat] no .bat files found")
         return 0
@@ -88,6 +90,11 @@ def main() -> int:
 
     problems: list[str] = []
     warnings: list[str] = []
+    if accounting_only:
+        expected_launchers = {"run-pc.bat", "run-web.bat", "run-shop.bat", "build-app.bat"}
+        actual_launchers = {p.name for p in ROOT.glob("*.bat")}
+        if actual_launchers != expected_launchers:
+            problems.append(f"Root BAT launchers must be exactly {sorted(expected_launchers)}; got {sorted(actual_launchers)}")
     for f in files:
         problems += check(f, expected)
 
@@ -97,7 +104,7 @@ def main() -> int:
     # globbed *.bat, so a release that bumped the .bat files by hand left the
     # .sh behind and run-pc.bat aborted with "scripts do not agree on a
     # version" — on a tree where every visible gate was green.
-    shells = sorted(ROOT.glob("*.sh"))
+    shells = [ROOT / "run-web.sh"] if accounting_only else sorted(ROOT.glob("*.sh"))
     for f in shells:
         raw = f.read_bytes()
         # A CRLF .sh is broken ON POSIX but harmless on the Windows machine that

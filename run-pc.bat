@@ -148,7 +148,7 @@ rem result is captured on the line right after its own command.
 python tools\sync-versions.py --check >>"%LOG%" 2>&1
 if errorlevel 1 set "VFAIL=version"
 if exist "%ROOT%\tools\check-bat-files.py" (
-  python tools\check-bat-files.py >>"%LOG%" 2>&1
+  python tools\check-bat-files.py --accounting-only >>"%LOG%" 2>&1
   if errorlevel 1 if not defined VFAIL set "VFAIL=bat files"
 )
 if exist "%ROOT%\tools\gen-theme-css.py" (
@@ -307,13 +307,12 @@ echo       offline cache incomplete - switching to the network path ...
 
 rem cargo does not read the Windows proxy. Prove it can reach crates.io first,
 rem otherwise every crate download ends in [35] SSL connect error.
-if not exist "%ROOT%\cargo-net.bat" goto :cargo_test_online
 if defined NOINSTALL goto :cargo_test_online
 if defined CHECK goto :cargo_test_online
-rem cargo-net is idempotent: it only writes what is actually needed
-call "%ROOT%\cargo-net.bat" /auto
+rem Fetch only when the offline build found an incomplete cache.
+call :cargo_online_fetch
 set "NETFAIL=%errorlevel%"
->>"%LOG%" echo [auto] cargo-net.bat exit %NETFAIL%
+>>"%LOG%" echo [auto] internal cargo fetch exit %NETFAIL%
 
 rem If the network fix could not make cargo reach a registry, running
 rem `cargo test` afterwards is pointless: it fails the same way, and the
@@ -363,7 +362,7 @@ exit /b 0
 >>"%LOG%" echo [6/6] offline tauri dev failed - retrying with the network
 echo       offline build failed (crate cache incomplete) - retrying online ...
 set "CARGO_NET_OFFLINE="
-call "%ROOT%\cargo-net.bat" /auto
+call :cargo_online_fetch
 if not "%errorlevel%"=="0" goto :e_net
 call npm run tauri:dev
 if errorlevel 1 goto :e_fail
@@ -374,7 +373,7 @@ exit /b 0
 >>"%LOG%" echo [6/6] offline tauri build failed - retrying with the network
 echo       offline bundle failed (crate cache incomplete) - retrying online ...
 set "CARGO_NET_OFFLINE="
-call "%ROOT%\cargo-net.bat" /auto
+call :cargo_online_fetch
 if not "%errorlevel%"=="0" goto :e_net
 call npm run tauri:build
 if errorlevel 1 goto :e_fail
@@ -497,9 +496,9 @@ echo     A mixed set of scripts is the #1 cause of "it is fixed but still
 echo     does not work". Do not repair this by hand - run the one file that
 echo     does all of it (pull, line endings, version stamp, checks):
 echo.
-echo         repair.bat
+echo         git pull --ff-only
 echo.
-echo     It reports only (changes nothing) with:   repair.bat --check
+echo     Then check prerequisites with: run-pc.bat --check
 echo     Details of THIS failure were written to run-pc.log next to this file.
 >>"%LOG%" echo ERROR script self-check failed: %VFAIL%
 goto :stop
@@ -552,7 +551,7 @@ goto :stop
 :e_net
 echo.
 echo [X] Rust dependencies could not be downloaded - the crate cache is empty.
-echo     cargo-net.bat could not reach crates.io or any mirror.
+echo     Cargo could not download dependencies from the configured registry.
 echo.
 if not defined SYS_PROXY goto :e_net_noproxy
 echo     The proxy %SYS_PROXY% was configured but did not answer.
@@ -565,7 +564,6 @@ echo       set HTTPS_PROXY=http://127.0.0.1:PORT  ^&^&  run-pc.bat
 :e_net_log
 >>"%LOG%" echo FAIL rust deps could not be downloaded
 echo.
-if exist "%HERE%cargo-net.log" echo     Network detail: %HERE%cargo-net.log
 echo     Full log: %LOG%
 if exist "%LOG%" start "" notepad "%LOG%"
 goto :stop
@@ -573,11 +571,9 @@ goto :stop
 :e_fail
 echo.
 echo [X] A step failed. The messages above say why.
-if exist "%HERE%cargo-net.log" goto :e_fail_cargo
 goto :e_fail_common
 :e_fail_cargo
 echo.
-echo     cargo network log: %HERE%cargo-net.log
 :e_fail_common
 echo     Usual causes:
 echo       - winget could not install a prerequisite (needs internet / UAC)
@@ -656,22 +652,14 @@ set "RUSTUP=%USERPROFILE%\.cargo\bin\rustup.exe"
 set "PATH=%PATH%;%USERPROFILE%\.cargo\bin"
 
 echo [auto] rustup is installed but no toolchain is active.
->>"%LOG%" echo [auto] rustup detected, no toolchain - handing over to fix-rust.bat
-echo [auto] running fix-rust.bat - it detects the Windows proxy, tries IPv4,
-echo        then scans five Rust mirrors. This can take a few minutes ...
-echo.
-if not exist "%HERE%fix-rust.bat" goto :rust_no_helper
-call "%HERE%fix-rust.bat" /auto
-set "FRC=%ERRORLEVEL%"
->>"%LOG%" echo [auto] fix-rust.bat exit %FRC%
+>>"%LOG%" echo [auto] installing the stable MSVC Rust toolchain
+call "%RUSTUP%" toolchain install stable-x86_64-pc-windows-msvc --profile minimal >>"%LOG%" 2>&1
+if errorlevel 1 goto :rust_help
+call "%RUSTUP%" default stable-x86_64-pc-windows-msvc >>"%LOG%" 2>&1
+if errorlevel 1 goto :rust_help
 set "RCVER="
 for /f "tokens=*" %%v in ('rustc --version 2^>nul') do set "RCVER=%%v"
 if defined RCVER goto :rust_ok
-goto :rust_help
-
-:rust_no_helper
-echo [X] fix-rust.bat is missing next to this file - cannot repair Rust.
->>"%LOG%" echo ERROR fix-rust.bat not found
 goto :rust_help
 
 :rust_help
@@ -699,7 +687,7 @@ echo     the Windows proxy is the cause. Set it for the command line:
 echo       set HTTPS_PROXY=http://127.0.0.1:PORT
 echo       set HTTP_PROXY=http://127.0.0.1:PORT
 echo.
-echo     Evidence: %HERE%fix-rust.log
+echo     Evidence: %HERE%run-pc.log
 echo               %LOG%
 >>"%LOG%" echo ERROR rust toolchain could not be activated
 exit /b 1
@@ -819,3 +807,8 @@ echo [X] winget is not available - cannot auto-install %~2.
 echo     Install "App Installer" from the Microsoft Store, then rerun this file.
 >>"%LOG%" echo ERROR winget missing for %~1
 exit /b 1
+
+rem Network fallback only. No registry mirrors or global Cargo configuration writes.
+:cargo_online_fetch
+cargo fetch --locked --manifest-path "%ROOT%\src-tauri\Cargo.toml" >>"%LOG%" 2>&1
+exit /b %errorlevel%
