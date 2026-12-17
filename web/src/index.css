@@ -1,4 +1,5 @@
 @import "./themes/themes.css";
+@import "./accounting-print.css";
 
 @tailwind base;
 @tailwind components;

@@ -2935,11 +2935,14 @@
     "source": "responsive-pro-lab.html",
     "section": "adaptive",
     "heading": "دستگاهِ نامتقارن: پلتفرم‌ها و مرورگرهای نامساوی",
-    "status": "pending-individual-review",
-    "react": "pending",
-    "blazor": "pending",
+    "status": "partially-covered-phase5",
+    "react": "implemented subset; phase5-criteria.json",
+    "blazor": "implemented subset; phase5-criteria.json",
     "tauri-native": "pending",
-    "wpf": "pending"
+    "wpf": "pending",
+    "criteria": [
+      "AC-ENGINE-01"
+    ]
   },
   {
     "id": "responsive-pro-lab-132",
@@ -3439,11 +3442,14 @@
     "source": "responsive-pro-lab.html",
     "section": "testing",
     "heading": "تستِ بصری در برابر تستِ رفتاری: پیکسل معنا ندارد",
-    "status": "pending-individual-review",
-    "react": "pending",
-    "blazor": "pending",
+    "status": "partially-covered-phase5",
+    "react": "implemented subset; phase5-criteria.json",
+    "blazor": "implemented subset; phase5-criteria.json",
     "tauri-native": "pending",
-    "wpf": "pending"
+    "wpf": "pending",
+    "criteria": [
+      "AC-ENGINE-01"
+    ]
   },
   {
     "id": "responsive-pro-lab-177",
@@ -3498,11 +3504,15 @@
     "source": "responsive-pro-lab.html",
     "section": "testing",
     "heading": "چاپ: سومین حالتِ رندر که تست نمی‌شود",
-    "status": "pending-individual-review",
-    "react": "pending",
-    "blazor": "pending",
+    "status": "partially-covered-phase5",
+    "react": "implemented subset; phase5-criteria.json",
+    "blazor": "implemented subset; phase5-criteria.json",
     "tauri-native": "pending",
-    "wpf": "pending"
+    "wpf": "pending",
+    "criteria": [
+      "AC-PRINT-01",
+      "AC-PRINT-02"
+    ]
   },
   {
     "id": "responsive-pro-lab-182",

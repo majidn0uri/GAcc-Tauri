@@ -1,0 +1,30 @@
+[
+  {
+    "id": "AC-PRINT-01",
+    "sources": [
+      "responsive-pro-lab-181"
+    ],
+    "criterion": "Print current fields/rows model in a dedicated semantic report; no navigation, clipped scroll ancestors, fabricated totals or approved-financial-document claim.",
+    "evidence": "36 print contexts across3engines/2stacks/3forms/2tabs; report row count equals current screen model row count.18 print action wiring checks.",
+    "limits": "Only fields/rows report details; native print dialog and physical printers untested; other tabs show explicit unsupported notice."
+  },
+  {
+    "id": "AC-PRINT-02",
+    "sources": [
+      "responsive-pro-lab-181"
+    ],
+    "criterion": "Synthetic120row table preserves every marker, repeats headers across data pages and includes end marker in PDF.",
+    "evidence": "Chromium generated8page PDFs for both stacks; PyMuPDF assertions passed.",
+    "limits": "DOM-only artificial fixture, not financial data or tests of native pagination."
+  },
+  {
+    "id": "AC-ENGINE-01",
+    "sources": [
+      "responsive-pro-lab-131",
+      "responsive-pro-lab-176"
+    ],
+    "criterion": "Selected form layout regression is valid in Chromium/Firefox/WebKit.",
+    "evidence": "108 results:96 layout contexts plus6 container checks and6 runtime error records; zero assertion failures.",
+    "limits": "Linux headless browser engines, not physical Safari or native Windows."
+  }
+]

@@ -1,8 +1,9 @@
+import { AccountingPrintReport } from "@/components/forms/accounting-print-report";
 import { useEffect, useMemo } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import * as Tabs from "@radix-ui/react-tabs";
 import {
-  Plus, Copy, ClipboardPaste, SlidersHorizontal, Rows3, History, Download,
+  Printer, Plus, Copy, ClipboardPaste, SlidersHorizontal, Rows3, History, Download,
   CheckCircle2, CircleDot, FileText, Clock3
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -85,6 +86,7 @@ export function FormShellPage() {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <PageTitle>{`${form.title} — ${form.section}`}</PageTitle>
+      <AccountingPrintReport form={form} rows={rows} activeTab={activeTab} />
       {/* workaround: پوستهٔ بیرونی باید فقط ستون باشد، کارت خودش ارتفاع را پر کند */}
 
       {/* --------------------------------------------------- زون تب (tabzone)
@@ -305,6 +307,9 @@ export function FormShellPage() {
                     </Button>
                     <Button variant="secondary" size="sm">
                       <ClipboardPaste className="h-3 w-3" /> ورود گروهی
+                    </Button>
+                    <Button variant="secondary" size="sm" onClick={() => window.print()} title="چاپ نمای جاری؛ داده‌های نمایشی">
+                      <Printer className="h-3 w-3" /> چاپ نما
                     </Button>
                     <Button variant="secondary" size="sm" title="خروجی نمونه">
                       <Download className="h-3 w-3" /> خروجی

@@ -1,0 +1,29 @@
+/* Print is a separate semantic report, not a screenshot of the scroll viewport. */
+.accounting-print-report { display: none; }
+@media print {
+  @page { size: A4 landscape; margin: 12mm; }
+  html:has(.accounting-print-report), body:has(.accounting-print-report),
+  body :has(.accounting-print-report) {
+    display: block !important; position: static !important;
+    inline-size: auto !important; block-size: auto !important;
+    min-block-size: 0 !important; max-block-size: none !important;
+    margin: 0 !important; padding: 0 !important; overflow: visible !important;
+    background: white !important; border: 0 !important; transform: none !important;
+  }
+  body:has(.accounting-print-report) *:not(:has(.accounting-print-report)):not(.accounting-print-report):not(.accounting-print-report *) { display: none !important; }
+  .accounting-print-report { display: block !important; direction: rtl; color: #111 !important; background: white !important; font-size: 10pt; line-height: 1.6; }
+  .accounting-print-report * { color: #111 !important; background: transparent !important; box-shadow: none !important; }
+  .accounting-print-report h1 { font-size: 16pt; margin: 0 0 3mm; }
+  .accounting-print-report h2 { font-size: 12pt; margin: 4mm 0 2mm; break-after: avoid; }
+  .accounting-print-report .print-notice { border: 1px solid #555; padding: 2mm; }
+  .accounting-print-report dl { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm 6mm; }
+  .accounting-print-report dl > div { break-inside: avoid; }
+  .accounting-print-report dt { font-weight: bold; }
+  .accounting-print-report dd { margin: 0; overflow-wrap: anywhere; }
+  .accounting-print-report table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .accounting-print-report caption { text-align: start; font-weight: bold; }
+  .accounting-print-report thead { display: table-header-group; }
+  .accounting-print-report tr { break-inside: avoid; }
+  .accounting-print-report th, .accounting-print-report td { border: 1px solid #777; padding: 1.5mm; text-align: start; white-space: normal; overflow-wrap: anywhere; }
+  .accounting-print-report footer { margin-top: 4mm; border-top: 1px solid #777; font-size: 9pt; }
+}

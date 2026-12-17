@@ -1,0 +1,18 @@
+[
+  {
+    "stack": "react",
+    "fixtureRows": 120,
+    "pdfPages": 8,
+    "allRowMarkersPresent": true,
+    "repeatedHeaders": true,
+    "endMarkerPresent": true
+  },
+  {
+    "stack": "blazor",
+    "fixtureRows": 120,
+    "pdfPages": 8,
+    "allRowMarkersPresent": true,
+    "repeatedHeaders": true,
+    "endMarkerPresent": true
+  }
+]
