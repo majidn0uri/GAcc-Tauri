@@ -172,7 +172,7 @@ export function AdminSite({ data }: { data: ShopData }) {
                 onChange={(e) => setPassword(e.target.value)}
               />
             </label>
-            {error && <p className="adm-error">{error}</p>}
+            {error && <p className="adm-error" role="alert">{error}</p>}
             <button className="btn-primary" type="submit">
               ورود
             </button>
@@ -198,7 +198,7 @@ export function AdminSite({ data }: { data: ShopData }) {
           </div>
 
           {saved && (
-            <p className="adm-ok">
+            <p className="adm-ok" role="status">
               ذخیره شد — برای دیدن تغییر، صفحهٔ اصلی را باز کنید.
               {savedTheme.palette !== data.site.theme.palette ? " (پیش‌نمایش قبلاً اعمال شد)" : ""}
             </p>
@@ -211,6 +211,7 @@ export function AdminSite({ data }: { data: ShopData }) {
                 key={key}
                 type="button"
                 role="radio"
+                tabIndex={key === theme.palette ? 0 : -1}
                 aria-checked={key === theme.palette}
                 className={"adm-pal" + (key === theme.palette ? " on" : "")}
                 onClick={() => pickPalette(key)}
@@ -298,7 +299,7 @@ export function AdminSite({ data }: { data: ShopData }) {
             <button type="button" className="btn-primary" onClick={save} disabled={saving}>
               {saving ? "در حال ذخیره…" : "ذخیره تنظیمات"}
             </button>
-            {saveError && <p className="adm-error">{saveError}</p>}
+            {saveError && <p className="adm-error" role="alert">{saveError}</p>}
           </div>
         </section>
       )}

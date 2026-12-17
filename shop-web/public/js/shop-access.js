@@ -17,3 +17,26 @@ window.shopAccess = (() => {
  return { init, toggleColor, watchMotion(id, ref) { refs.set(id, ref); return motion.matches; }, unwatchMotion(id) { refs.delete(id); } };
 })();
 addEventListener('DOMContentLoaded', () => window.shopAccess.init());
+
+// Roving tabindex and RTL keyboard operation for the palette radio group.
+document.addEventListener('keydown', event => {
+ const current = event.target.closest?.('.adm-pal[role="radio"]');
+ if (!current || !['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key)) return;
+ const items = [...current.closest('[role="radiogroup"]').querySelectorAll('[role="radio"]')];
+ const rtl = getComputedStyle(current).direction === 'rtl';
+ let index = items.indexOf(current);
+ if (event.key === 'Home') index = 0;
+ else if (event.key === 'End') index = items.length - 1;
+ else index += event.key === 'ArrowDown' || event.key === (rtl ? 'ArrowLeft' : 'ArrowRight') ? 1 : -1;
+ event.preventDefault();
+ const next = items[(index + items.length) % items.length]; next.focus(); next.click();
+});
+
+// Prevent router hash navigation from stealing the skip-link focus.
+document.addEventListener('click', event => {
+ if (!event.target.closest?.('.skip-link[href="#shop-main"]')) return;
+ const main = document.getElementById('shop-main');
+ if (!main) return;
+ event.preventDefault(); event.stopPropagation();
+ main.focus({preventScroll: true}); main.scrollIntoView({block: 'start', behavior: 'instant'});
+}, true);

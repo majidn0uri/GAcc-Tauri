@@ -21,7 +21,7 @@ jobs:
       - name: Start storefront
         run: npm run dev --prefix shop-web -- --host 0.0.0.0 > /tmp/shop.log 2>&1 &
       - run: npm ci --prefix shop-web/quality
-      - run: npx --prefix shop-web/quality playwright install --with-deps chromium firefox
+      - run: npx --prefix shop-web/quality playwright install --with-deps chromium firefox webkit
       - name: Wait for storefront
         run: |
           for i in $(seq 1 60); do
@@ -33,8 +33,13 @@ jobs:
       - run: npm test --prefix shop-web/quality
         env:
           SHOP_URL: http://127.0.0.1:5174
+      - run: npm run test:flows --prefix shop-web/quality
+        env:
+          SHOP_URL: http://127.0.0.1:5174
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: storefront-quality
-          path: artifacts/
+          path: |
+            shop-web/quality/artifacts/
+            shop/quality/artifacts/

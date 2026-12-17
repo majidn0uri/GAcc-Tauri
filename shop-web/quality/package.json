@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node check.mjs"
+    "test": "node guard.mjs && node check.mjs",
+    "test:flows": "node flows.mjs",
+    "test:palettes": "node palettes.mjs"
   },
   "devDependencies": {
     "playwright": "1.66.0",

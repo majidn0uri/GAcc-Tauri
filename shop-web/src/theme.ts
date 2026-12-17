@@ -22,6 +22,21 @@ const PALETTES: Record<string, Record<string, string>> = {
 /** همان فهرست پالت‌ها — برای انتخابگر پنل مدیریت. */
 export const PALETTE_KEYS = Object.keys(PALETTES);
 
+
+// Prefer the brand text; fall back only when the actual accent pair is below 4.5:1.
+function onAccent(background: string, preferred: string, fallback: string): string {
+  const luminance = (hex: string) => {
+    const rgb = hex.replace('#', '').match(/../g)!.map(v => parseInt(v, 16) / 255)
+      .map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+    return .2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2];
+  };
+  const contrast = (text: string) => {
+    const a = luminance(background), b = luminance(text);
+    return (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+  };
+  return contrast(preferred) >= 4.5 ? preferred : contrast(fallback) >= 4.5 ? fallback : contrast('#000000') >= 4.5 ? '#000000' : '#ffffff';
+}
+
 /** اعمال تم روی متغیرهای CSS ریشه. */
 export function applyTheme(cfg: ThemeConfig | undefined): void {
   if (!cfg) return;
@@ -32,6 +47,7 @@ export function applyTheme(cfg: ThemeConfig | undefined): void {
   root.style.setProperty("--cream", pal.cream);
   root.style.setProperty("--sand", pal.sand);
   root.style.setProperty("--lime", pal.lime);
+  root.style.setProperty("--on-accent", onAccent(pal.lime, pal.deep, pal.ink));
   root.style.setProperty("--forest", pal.forest);
   root.style.setProperty("--forest-deep", pal.deep);
   root.style.setProperty("--ink", pal.ink);

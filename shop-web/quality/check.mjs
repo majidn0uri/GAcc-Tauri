@@ -1,11 +1,11 @@
-import { chromium, firefox } from 'playwright';
+import { chromium, firefox, webkit } from 'playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
 const base=process.env.SHOP_URL || 'http://127.0.0.1:5174';
 const results=[];fs.mkdirSync('artifacts',{recursive:true});
-for(const [engine,type] of Object.entries({chromium,firefox})){
+for(const [engine,type] of Object.entries({chromium,firefox,webkit}).filter(([name]) => !process.env.SHOP_ENGINES || process.env.SHOP_ENGINES.split(",").includes(name))){
  const browser=await type.launch();
  const p=await browser.newPage({reducedMotion:'reduce'});
  for(const width of [320,699,700,1049,1050,1440]){
