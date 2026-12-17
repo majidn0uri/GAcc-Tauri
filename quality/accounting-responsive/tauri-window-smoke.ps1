@@ -3,6 +3,7 @@ $ErrorActionPreference = 'Stop'
 Add-Type @'
 using System;
 using System.Runtime.InteropServices;
+using System.Text;
 public static class NativeWindowSample {
     [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
     [StructLayout(LayoutKind.Sequential)] public struct MONITORINFO { public int Size; public RECT Monitor; public RECT Work; public uint Flags; }
@@ -13,6 +14,10 @@ public static class NativeWindowSample {
     [DllImport("user32.dll", CharSet=CharSet.Auto)] static extern bool GetMonitorInfo(IntPtr monitor, ref MONITORINFO info);
     [DllImport("user32.dll")] static extern uint GetDpiForWindow(IntPtr hwnd);
     [DllImport("user32.dll")] static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
+    [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr hwnd, StringBuilder text, int count);
+    [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetClassName(IntPtr hwnd, StringBuilder text, int count);
+    public static string Title(IntPtr hwnd) { var s = new StringBuilder(1024); GetWindowText(hwnd,s,s.Capacity); return s.ToString(); }
+    public static string ClassName(IntPtr hwnd) { var s = new StringBuilder(256); GetClassName(hwnd,s,s.Capacity); return s.ToString(); }
     public static Sample Capture(IntPtr hwnd) {
         IntPtr previous = SetThreadDpiAwarenessContext(new IntPtr(-4));
         if (previous == IntPtr.Zero) throw new Exception("Cannot enter per-monitor coordinate query context");
@@ -43,6 +48,21 @@ try {
     $s = [NativeWindowSample]::Capture($process.MainWindowHandle)
     $inside = $s.Window.Left -ge ($s.Work.Left - 2) -and $s.Window.Top -ge ($s.Work.Top - 2) -and $s.Window.Right -le ($s.Work.Right + 2) -and $s.Window.Bottom -le ($s.Work.Bottom + 2)
     $positive = $s.Client.Right -gt $s.Client.Left -and $s.Client.Bottom -gt $s.Client.Top
+    $title = [NativeWindowSample]::Title($process.MainWindowHandle)
+    $className = [NativeWindowSample]::ClassName($process.MainWindowHandle)
+    # Capture the sampled HWND's on-screen rectangle, not a browser reconstruction.
+    $captureError = $null
+    try {
+        Add-Type -AssemblyName System.Drawing
+        $width = $s.Window.Right - $s.Window.Left
+        $height = $s.Window.Bottom - $s.Window.Top
+        $bitmap = New-Object System.Drawing.Bitmap($width, $height)
+        $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+        try {
+            $graphics.CopyFromScreen($s.Window.Left, $s.Window.Top, 0, 0, $bitmap.Size)
+            $bitmap.Save((Join-Path (Get-Location) 'tauri-window.png'))
+        } finally { $graphics.Dispose(); $bitmap.Dispose() }
+    } catch { $captureError = $_.Exception.Message }
     $result = [ordered]@{
         passed = ($inside -and $positive)
         runtime = 'Windows Tauri native process and HWND'
@@ -50,6 +70,10 @@ try {
         windowWithinCurrentWorkArea = $inside
         positiveClientArea = $positive
         sampledDpi = $s.Dpi
+        windowTitle = $title
+        windowClass = $className
+        processId = $process.Id
+        captureError = $captureError
         window = $s.Window
         workArea = $s.Work
         frontendContentAndInteraction = 'not-verified'
