@@ -1,3 +1,4 @@
+import { useSidebarState } from "@/stores/sidebar-state";
 import { useCompactLayout } from "@/hooks/use-layout-mode";
 import { useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
@@ -44,10 +45,13 @@ export function Sidebar({ section, expanded = false }: { section?: string; expan
   const groups = getForm(forms[0]?.code).groups;
 
   const [unitMenuOpen, setUnitMenuOpen] = useState(false);
-  const [search, setSearch] = useState("");
-  const [openGroups, setOpenGroups] = useState<string[]>(
-    groups.filter((g) => g.expanded).map((g) => g.title)
-  );
+  const savedState = useSidebarState((state) => state.sections[currentUnit.sectionKey]);
+  const updateState = useSidebarState((state) => state.update);
+  const initialState = { search: "", openGroups: groups.filter((g) => g.expanded).map((g) => g.title) };
+  const { search, openGroups } = savedState ?? initialState;
+  const setSearch = (value: string) => updateState(currentUnit.sectionKey, initialState, { search: value });
+  const setOpenGroups = (value: string[] | ((previous: string[]) => string[])) =>
+    updateState(currentUnit.sectionKey, initialState, { openGroups: typeof value === "function" ? value(openGroups) : value });
 
   const allOpen = groups.every((g) => openGroups.includes(g.title));
 

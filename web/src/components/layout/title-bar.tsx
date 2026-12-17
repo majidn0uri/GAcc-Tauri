@@ -24,9 +24,11 @@ export function TitleBar({
   status,
   kpis,
   children,
-  onToggleSidebar
+  onToggleSidebar,
+  sidebarOpen
 }: {
   onToggleSidebar?: () => void;
+  sidebarOpen?: boolean;
   title: string;
   subtitle?: string;
   status?: string;
@@ -63,6 +65,7 @@ export function TitleBar({
 
   return (
     <header
+      tabIndex={-1}
       className="accounting-title flex h-[46px] items-center gap-2 border border-line bg-cream px-2 shadow-rest"
       style={{ margin: "10px 10px 0", borderRadius: 12 }}
       data-tauri-drag-region
@@ -71,6 +74,10 @@ export function TitleBar({
       <IconTip label={railCollapsed ? "بازکردن سایدبار" : "جمع‌کردن سایدبار"}>
         <button
           type="button"
+          id="accounting-sidebar-trigger"
+          aria-controls={onToggleSidebar ? "accounting-drawer" : undefined}
+          aria-expanded={onToggleSidebar ? sidebarOpen : !railCollapsed}
+          aria-haspopup={onToggleSidebar ? "dialog" : undefined}
           onClick={onToggleSidebar ?? toggleRail}
           disabled={compactLayout && !onToggleSidebar}
           aria-label={railCollapsed ? "بازکردن سایدبار" : "جمع‌کردن سایدبار"}

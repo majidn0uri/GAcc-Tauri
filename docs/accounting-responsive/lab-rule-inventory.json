@@ -499,11 +499,14 @@
     "source": "native-adaptive-lab.html",
     "section": "desktop",
     "heading": "کیبورد و فوکوس در پنجرهٔ باریک",
-    "status": "pending-individual-review",
-    "react": "pending",
-    "blazor": "pending",
+    "status": "partially-covered-phase3",
+    "react": "implemented subset; see phase3-criteria.json",
+    "blazor": "implemented subset; see phase3-criteria.json",
     "tauri-native": "pending",
-    "wpf": "pending"
+    "wpf": "pending",
+    "criteria": [
+      "AC-DRAWER-01"
+    ]
   },
   {
     "id": "native-adaptive-lab-047",
@@ -906,13 +909,14 @@
     "source": "native-adaptive-lab.html",
     "section": "mobile",
     "heading": "المان‌های چسبان در ارتفاع‌های کم و کیبوردِ باز",
-    "status": "partially-covered-phase2",
-    "react": "implemented subset; Chromium evidence in phase2-criteria.json",
-    "blazor": "implemented subset; Chromium evidence in phase2-criteria.json",
+    "status": "partially-covered-phase3",
+    "react": "implemented subset; see phase3-criteria.json",
+    "blazor": "implemented subset; see phase3-criteria.json",
     "tauri-native": "shared web implementation; native runtime pending",
     "wpf": "see phase2-criteria.json; native runtime pending",
     "criteria": [
-      "AC-GRID-02"
+      "AC-GRID-02",
+      "AC-ZOOM-01"
     ]
   },
   {
@@ -3270,11 +3274,14 @@
     "source": "responsive-pro-lab.html",
     "section": "a11y",
     "heading": "ناوبریِ پاسخ‌گو، کیبورد و هدرِ چسبان",
-    "status": "pending-individual-review",
-    "react": "pending",
-    "blazor": "pending",
+    "status": "partially-covered-phase3",
+    "react": "implemented subset; see phase3-criteria.json",
+    "blazor": "implemented subset; see phase3-criteria.json",
     "tauri-native": "pending",
-    "wpf": "pending"
+    "wpf": "pending",
+    "criteria": [
+      "AC-DRAWER-01"
+    ]
   },
   {
     "id": "responsive-pro-lab-163",
@@ -3472,11 +3479,15 @@
     "source": "responsive-pro-lab.html",
     "section": "testing",
     "heading": "تستِ پویایی: چرخش، کیبورد و لبهٔ breakpoint",
-    "status": "pending-individual-review",
-    "react": "pending",
-    "blazor": "pending",
+    "status": "partially-covered-phase3",
+    "react": "implemented subset; see phase3-criteria.json",
+    "blazor": "implemented subset; see phase3-criteria.json",
     "tauri-native": "pending",
-    "wpf": "pending"
+    "wpf": "pending",
+    "criteria": [
+      "AC-STATE-01",
+      "AC-ZOOM-01"
+    ]
   },
   {
     "id": "responsive-pro-lab-181",

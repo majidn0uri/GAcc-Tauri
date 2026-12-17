@@ -28,9 +28,9 @@ export function AppShell() {
   const location = useLocation();
   const mobileLayout = useMobileLayout();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  useEffect(() => setDrawerOpen(false), [mobileLayout, location.pathname]);
   const preferredRail = useUI((s) => s.railCollapsed);
   const compactLayout = useCompactLayout();
+  useEffect(() => setDrawerOpen(false), [mobileLayout, compactLayout, location.pathname]);
   const railCollapsed = compactLayout || preferredRail;
 
   // مهمان باید از هر ناوبری جان سالم به‌در ببرد: سایدبار و تب‌ها با
@@ -76,22 +76,32 @@ export function AppShell() {
         gridTemplateAreas: '"side tbar" "side tabzone" "side sbar"'
       }}
     >
-      {mobileLayout ? (
+      {compactLayout ? (
+        <>
+        {!mobileLayout && <Sidebar section={form?.section} />}
         <Dialog.Root open={drawerOpen} onOpenChange={setDrawerOpen}>
           <Dialog.Portal>
             <Dialog.Overlay className="accounting-drawer-overlay" />
-            <Dialog.Content className="accounting-drawer" aria-describedby={undefined}>
+            <Dialog.Content id="accounting-drawer" className="accounting-drawer" aria-describedby={undefined}
+              onCloseAutoFocus={(event) => {
+                event.preventDefault();
+                const trigger = document.getElementById("accounting-sidebar-trigger") as HTMLButtonElement | null;
+                if (trigger && !trigger.disabled) trigger.focus();
+                else (document.querySelector(".accounting-title") as HTMLElement | null)?.focus();
+              }}>
               <Dialog.Title className="sr-only">فهرست فرم‌ها</Dialog.Title>
               <Dialog.Close className="accounting-drawer-close" aria-label="بستن فهرست">×</Dialog.Close>
               <Sidebar section={form?.section} expanded />
             </Dialog.Content>
           </Dialog.Portal>
         </Dialog.Root>
+        </>
       ) : <Sidebar section={form?.section} />}
 
       <div style={{ gridArea: "tbar" }}>
         <TitleBar
-          onToggleSidebar={mobileLayout ? () => setDrawerOpen(true) : undefined}
+          onToggleSidebar={compactLayout ? () => setDrawerOpen(true) : undefined}
+          sidebarOpen={drawerOpen}
           title={form ? form.title : "داشبورد مدیریتی"}
           subtitle={
             form
