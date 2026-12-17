@@ -118,3 +118,25 @@ html.is-tauri .gacc-viewport {
     height: 300px;
   }
 }
+
+/* Adaptive foundation: CSS pixels, not screen pixels. Native geometry stays unscaled. */
+.gacc-viewport { height: 100dvh; padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
+.accounting-shell > * { min-inline-size: 0; }
+.accounting-title { container-type: inline-size; }
+.accounting-title > .min-w-0 { flex: 1 1 0%; }
+:where(button, a, input, select, textarea):focus-visible { outline: 2px solid hsl(var(--forest)); outline-offset: 2px; }
+@media (width < 700px) {
+  .gacc-viewport { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  .accounting-title { flex-wrap: wrap; height: auto; min-height: 46px; gap: 4px; }
+  .accounting-title > .min-w-0 { min-inline-size: 80px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+}
+@media (pointer: coarse) { .accounting-title button { min-inline-size: 44px; min-block-size: 44px; } }
+
+.accounting-shell[data-mobile] { grid-template-columns: minmax(0, 1fr) !important; grid-template-areas: "tbar" "tabzone" "sbar" !important; }
+.accounting-drawer-overlay { position: fixed; inset: 0; background: #152a2380; z-index: 50; }
+.accounting-drawer { position: fixed; inset-block: env(safe-area-inset-top) env(safe-area-inset-bottom); inset-inline-start: 0; inline-size: min(284px, calc(100vw - 24px)); z-index: 51; background: hsl(var(--paper)); display: flex; flex-direction: column; }
+.accounting-drawer .f-side { width: auto !important; flex: 1; margin: 8px !important; }
+.accounting-drawer-close { align-self: end; min-width: 44px; min-height: 44px; font-size: 24px; }

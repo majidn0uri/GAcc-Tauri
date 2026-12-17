@@ -1,3 +1,4 @@
+import { useCompactLayout } from "@/hooks/use-layout-mode";
 import { useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
@@ -29,8 +30,10 @@ const GROUP_ICONS: Record<string, typeof Wallet> = {
  * سایدبار ۲۰۴↔۵۴px — همان ساختار پوستهٔ اصلی:
  * انتخاب‌گر واحد در سرِ سایدبار، درخت گروه/فرم، جست‌وجو و پاصفحه.
  */
-export function Sidebar({ section }: { section?: string }) {
-  const railCollapsed = useUI((s) => s.railCollapsed);
+export function Sidebar({ section, expanded = false }: { section?: string; expanded?: boolean }) {
+  const preferredRail = useUI((s) => s.railCollapsed);
+  const compactLayout = useCompactLayout();
+  const railCollapsed = !expanded && (compactLayout || preferredRail);
   const navigate = useNavigate();
   const location = useLocation();
   const user = useSession((s) => s.user);
