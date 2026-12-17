@@ -32,6 +32,9 @@ public static class NativeWindowSample {
 }
 '@
 $process = $null
+$previousDomPath = $env:GACC_LAYOUT_DOM_REPORT
+$env:GACC_LAYOUT_DOM_REPORT = Join-Path (Get-Location) 'tauri-dom-ready.json'
+Remove-Item $env:GACC_LAYOUT_DOM_REPORT -ErrorAction SilentlyContinue
 $previousDiagnosticPath = $env:GACC_LAYOUT_DIAGNOSTICS
 $env:GACC_LAYOUT_DIAGNOSTICS = Join-Path (Get-Location) 'tauri-layout-diagnostics.log'
 Remove-Item $env:GACC_LAYOUT_DIAGNOSTICS -ErrorAction SilentlyContinue
@@ -45,7 +48,16 @@ try {
     } while ($process.MainWindowHandle -eq [IntPtr]::Zero -and [DateTime]::UtcNow -lt $deadline)
     if ($process.MainWindowHandle -eq [IntPtr]::Zero) { throw "No native application window within 90 seconds" }
     # Allow the one-time frontend work-area fit and native startup focus timer to settle.
-    Start-Sleep -Seconds 5
+    $readyDeadline = [DateTime]::UtcNow.AddSeconds(30)
+    while (!(Test-Path $env:GACC_LAYOUT_DOM_REPORT) -and [DateTime]::UtcNow -lt $readyDeadline) {
+        Start-Sleep -Milliseconds 250
+        $process.Refresh()
+        if ($process.HasExited) { throw 'Native process exited while waiting for DOM handshake' }
+    }
+    $dom = $null
+    if (Test-Path $env:GACC_LAYOUT_DOM_REPORT) { $dom = Get-Content $env:GACC_LAYOUT_DOM_REPORT -Raw | ConvertFrom-Json }
+    $domReady = $null -ne $dom -and $dom.rootChildren -gt 0 -and $dom.visibleElements -gt 0 -and $dom.viewportWidth -gt 0 -and $dom.viewportHeight -gt 0
+    Start-Sleep -Seconds 2
     $process.Refresh()
     if ($process.HasExited) { throw 'Native application exited during startup' }
     $s = [NativeWindowSample]::Capture($process.MainWindowHandle)
@@ -67,7 +79,7 @@ try {
         } finally { $graphics.Dispose(); $bitmap.Dispose() }
     } catch { $captureError = $_.Exception.Message }
     $result = [ordered]@{
-        passed = ($inside -and $positive)
+        passed = ($inside -and $positive -and $domReady)
         runtime = 'Windows Tauri native process and HWND'
         processAliveAfterStartup = $true
         windowWithinCurrentWorkArea = $inside
@@ -79,15 +91,18 @@ try {
         captureError = $captureError
         window = $s.Window
         workArea = $s.Work
-        frontendContentAndInteraction = 'not-verified'
+        frontendDomReady = $domReady
+        domGeometry = $dom
+        frontendContentAndInteraction = 'DOM handshake only; visual completeness and interaction not verified'
         dpiTransitions = 'not-tested'
         multiMonitorMove = 'not-tested'
         physicalPrinter = 'not-tested'
     }
     $result | ConvertTo-Json -Depth 6 | Set-Content -Encoding UTF8 $Report
     $result | ConvertTo-Json -Depth 6 | Write-Output
-    if (!$result.passed) { throw 'Native startup window outside work area or empty client area' }
+    if (!$result.passed) { throw 'Native startup containment, client geometry or DOM handshake failed' }
 } finally {
+    $env:GACC_LAYOUT_DOM_REPORT = $previousDomPath
     $env:GACC_LAYOUT_DIAGNOSTICS = $previousDiagnosticPath
     if ($process -and !$process.HasExited) {
         $null = $process.CloseMainWindow()

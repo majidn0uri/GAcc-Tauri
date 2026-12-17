@@ -48,12 +48,14 @@ jobs:
         run: |
           npm run dev --workspace web -- --host 127.0.0.1 --port 5175 --strictPort > accounting-vite.log 2>&1 &
           node quality/accounting-responsive/phase8-ipc-fallback-tests.cjs
+          node quality/accounting-responsive/phase9-dom-handshake-tests.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: accounting-ipc-fallback
           path: |
             phase8-ipc-fallback-results.json
+            phase9-dom-handshake-results.json
             accounting-vite.log
   tauri-windows-build:
     runs-on: windows-latest
@@ -77,3 +79,4 @@ jobs:
             tauri-window-result.json
             tauri-window.png
             tauri-layout-diagnostics.log
+            tauri-dom-ready.json

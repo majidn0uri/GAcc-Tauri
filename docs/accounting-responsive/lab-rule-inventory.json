@@ -135,7 +135,8 @@
     "wpf": "policy passed;264-context panel harness cross-built, runtime pending",
     "criteria": [
       "AC-NATIVE-START-01",
-      "AC-IPC-FALLBACK-01"
+      "AC-IPC-FALLBACK-01",
+      "AC-DOM-READY-01"
     ]
   },
   {
@@ -276,7 +277,8 @@
     "criteria": [
       "AC-NATIVE-POLICY-01",
       "AC-WINDOW-01",
-      "AC-TAURI-OUTER-01"
+      "AC-TAURI-OUTER-01",
+      "AC-DOM-READY-01"
     ]
   },
   {

@@ -14,6 +14,30 @@ use serde::Serialize;
 use std::sync::Mutex;
 use tauri::State;
 
+/// Opt-in test handshake: numeric DOM geometry only, never content or account data.
+#[derive(serde::Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct AdaptiveDomReport {
+    root_children: u32,
+    visible_elements: u32,
+    viewport_width: u32,
+    viewport_height: u32,
+    document_width: u32,
+}
+
+#[tauri::command]
+fn adaptive_dom_ready(report: AdaptiveDomReport) -> Result<(), String> {
+    if let Some(path) = std::env::var_os("GACC_LAYOUT_DOM_REPORT") {
+        let payload = serde_json::to_vec(&report).map_err(|e| e.to_string())?;
+        // Atomic publication so the probe cannot read a half-written JSON payload.
+        let path = std::path::PathBuf::from(path);
+        let temp = path.with_extension("tmp");
+        std::fs::write(&temp, payload).map_err(|e| e.to_string())?;
+        std::fs::rename(temp, path).map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
 /// وضعیت مشترک اپ — اتصال SQLite پشت Mutex.
 pub struct AppState {
     pub db: Mutex<rusqlite::Connection>,
@@ -203,6 +227,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            adaptive_dom_ready,
             app_info,
             sidecar_ping,
             open_form,

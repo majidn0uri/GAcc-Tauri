@@ -1,0 +1,15 @@
+[
+  {
+    "id": "AC-DOM-READY-01",
+    "sources": [
+      "native-adaptive-lab-012",
+      "native-adaptive-lab-024"
+    ],
+    "criterion": "Native startup smoke requires a renderer-to-Rust DOM geometry handshake, in addition to HWND containment and positive client area.",
+    "implementation": "Tauri only. Optional report path is inherited from the CI process environment; IPC takes numeric geometry, never a renderer-supplied file path or financial content.",
+    "browserContract": "3 scenarios passed locally: non-native skip, native mocked report, rejected invoke resolves without stopping application.",
+    "nativeStatus": "Pending Windows CI for this strengthened criterion. Earlier HWND-only successes would not satisfy it.",
+    "evidence": "evidence/phase9-dom-handshake-contract.json",
+    "limits": "DOM self-report, not proof of visual completeness, unoccluded paint, form interaction, accessibility or populated-data usability."
+  }
+]

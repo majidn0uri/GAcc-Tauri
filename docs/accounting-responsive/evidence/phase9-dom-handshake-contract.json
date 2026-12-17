@@ -1,0 +1,20 @@
+{
+  "nativeRuntime": false,
+  "scenarios": [
+    {
+      "scenario": "browser",
+      "passed": true,
+      "nativeRuntime": false
+    },
+    {
+      "scenario": "native-contract",
+      "passed": true,
+      "nativeRuntime": false
+    },
+    {
+      "scenario": "native-denied",
+      "passed": true,
+      "nativeRuntime": false
+    }
+  ]
+}
