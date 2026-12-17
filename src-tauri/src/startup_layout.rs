@@ -2,14 +2,27 @@
 //! Physical rectangles remain physical, including negative desktop origins.
 use tauri::{LogicalSize, PhysicalPosition, PhysicalSize, WebviewWindow};
 
+// Test-only opt-in diagnostics. No database paths, payloads or credentials.
+pub fn diagnostic(message: &str) {
+    use std::io::Write;
+    if let Some(path) = std::env::var_os("GACC_LAYOUT_DIAGNOSTICS") {
+        if let Ok(mut file) = std::fs::OpenOptions::new().create(true).append(true).open(path) {
+            let _ = writeln!(file, "{message}");
+        }
+    }
+}
+
 pub fn fit(window: &WebviewWindow) -> tauri::Result<()> {
+    diagnostic("fit-enter");
     let Some(monitor) = window.current_monitor()? else { return Ok(()) };
+    diagnostic("monitor-query-complete");
     let scale = monitor.scale_factor();
     if !scale.is_finite() || scale <= 0.0 { return Ok(()) }
     let area = monitor.work_area();
     if area.size.width == 0 || area.size.height == 0 { return Ok(()) }
     let outer = window.outer_size()?;
     let inner = window.inner_size()?;
+    diagnostic(&format!("before inner={inner:?} outer={outer:?} work={area:?}"));
     // set_size targets CLIENT size; work_area must contain the OUTER rectangle.
     let frame_w = outer.width.saturating_sub(inner.width);
     let frame_h = outer.height.saturating_sub(inner.height);
@@ -22,9 +35,11 @@ pub fn fit(window: &WebviewWindow) -> tauri::Result<()> {
         1024.0_f64.min(client_w as f64 / scale),
         640.0_f64.min(client_h as f64 / scale),
     )))?;
+    diagnostic("min-size-set");
     if outer.width > available_w || outer.height > available_h {
         window.set_size(PhysicalSize::new(inner.width.min(client_w), inner.height.min(client_h)))?;
     }
+    diagnostic("resize-dispatched");
     let actual = window.outer_size()?;
     let position = window.outer_position()?;
     let right = area.position.x as i64 + area.size.width as i64;
@@ -39,5 +54,6 @@ pub fn fit(window: &WebviewWindow) -> tauri::Result<()> {
             area.position.y + (area.size.height.saturating_sub(actual.height) / 2) as i32,
         ))?;
     }
+    diagnostic("fit-complete");
     Ok(())
 }

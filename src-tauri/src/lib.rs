@@ -168,11 +168,15 @@ pub fn run() {
                 db: Mutex::new(conn),
             });
 
-            // Apply work-area constraints natively before depending on frontend startup.
+            // Geometry queries may synchronously wait for the Windows event loop.
+            // Never block setup before that loop can process native messages.
             if let Some(window) = app.get_webview_window("main") {
-                if let Err(error) = startup_layout::fit(&window) {
-                    eprintln!("[layout] native initial work-area fit failed: {error}");
-                }
+                std::thread::spawn(move || {
+                    if let Err(error) = startup_layout::fit(&window) {
+                        startup_layout::diagnostic(&format!("fit-error: {error}"));
+                        eprintln!("[layout] native initial work-area fit failed: {error}");
+                    }
+                });
             }
 
             // پنجره در conf با visible:true می‌آید (هیچ‌وقت پنجرهٔ نامرئی نداریم).

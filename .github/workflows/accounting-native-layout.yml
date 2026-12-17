@@ -76,3 +76,4 @@ jobs:
           path: |
             tauri-window-result.json
             tauri-window.png
+            tauri-layout-diagnostics.log

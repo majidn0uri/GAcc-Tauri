@@ -32,6 +32,9 @@ public static class NativeWindowSample {
 }
 '@
 $process = $null
+$previousDiagnosticPath = $env:GACC_LAYOUT_DIAGNOSTICS
+$env:GACC_LAYOUT_DIAGNOSTICS = Join-Path (Get-Location) 'tauri-layout-diagnostics.log'
+Remove-Item $env:GACC_LAYOUT_DIAGNOSTICS -ErrorAction SilentlyContinue
 try {
     $process = Start-Process -FilePath (Resolve-Path $Executable) -PassThru
     $deadline = [DateTime]::UtcNow.AddSeconds(90)
@@ -85,6 +88,7 @@ try {
     $result | ConvertTo-Json -Depth 6 | Write-Output
     if (!$result.passed) { throw 'Native startup window outside work area or empty client area' }
 } finally {
+    $env:GACC_LAYOUT_DIAGNOSTICS = $previousDiagnosticPath
     if ($process -and !$process.HasExited) {
         $null = $process.CloseMainWindow()
         if (!$process.WaitForExit(5000)) { $process.Kill() }
