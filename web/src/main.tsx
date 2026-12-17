@@ -1,3 +1,4 @@
+import { fitNativeWindow } from "@/lib/fit-native-window";
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { RouterProvider } from "react-router-dom";
@@ -94,4 +95,4 @@ root.render(
 );
 
 // دو rAF یعنی مرورگر دست‌کم یک فریم واقعی کشیده است.
-requestAnimationFrame(() => requestAnimationFrame(() => void focusWindow()));
+requestAnimationFrame(() => requestAnimationFrame(() => { void fitNativeWindow().then(focusWindow); }));

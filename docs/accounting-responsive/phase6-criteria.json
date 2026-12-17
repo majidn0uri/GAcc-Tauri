@@ -1,0 +1,33 @@
+[
+  {
+    "id": "AC-NATIVE-POLICY-01",
+    "sources": [
+      "native-adaptive-lab-007",
+      "native-adaptive-lab-024",
+      "responsive-pro-lab-042"
+    ],
+    "criterion": "Logical-unit capacity and initial fit obey the same C#/TS boundary and work-area fixtures; nonfinite, negative and empty work areas are rejected.",
+    "evidence": "14 width vectors;40 work-area vectors with scale1..4;586 width sweep cases per implementation; results passed locally.",
+    "limits": "Pure arithmetic tests, not real DPI/monitor behavior or proof of usable controls below supported effective viewport."
+  },
+  {
+    "id": "AC-NATIVE-START-01",
+    "sources": [
+      "native-adaptive-lab-012",
+      "native-adaptive-lab-035"
+    ],
+    "criterion": "Tauri startup fits current monitor work area; sizes use logical units, global origins stay physical; no continuous resize/move snapping.",
+    "evidence": "4 mocked IPC scenarios verify size/min-size/position calls and physical centering including negative origins.",
+    "limits": "Actual native IPC permission enforcement and Windows DPI transitions untested."
+  },
+  {
+    "id": "AC-WPF-PANEL-01",
+    "sources": [
+      "native-adaptive-lab-107",
+      "native-adaptive-lab-111"
+    ],
+    "criterion": "WPF panel layout harness checks no overlap and bounded children across widths, text sizes, child counts and LTR/RTL.",
+    "evidence": "264-context harness written and cross-built successfully; Windows workflow added.",
+    "limits": "Harness has NOT been executed on Windows in this session; no runtime pass recorded."
+  }
+]

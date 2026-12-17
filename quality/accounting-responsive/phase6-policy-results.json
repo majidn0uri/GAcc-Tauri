@@ -1,0 +1,9 @@
+{
+  "implementation": "typescript",
+  "widthVectors": 14,
+  "workAreaVectors": 40,
+  "sweepCases": 586,
+  "invalidInputChecks": true,
+  "nativeRuntime": "not-run",
+  "passed": true
+}

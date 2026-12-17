@@ -1,0 +1,238 @@
+[
+  {
+    "sample": {
+      "scale": 1,
+      "x": 0,
+      "y": 0,
+      "pw": 800,
+      "ph": 600
+    },
+    "calls": [
+      {
+        "command": "plugin:window|current_monitor",
+        "args": {}
+      },
+      {
+        "command": "plugin:window|inner_size",
+        "args": {
+          "label": "main"
+        }
+      },
+      {
+        "command": "plugin:window|scale_factor",
+        "args": {
+          "label": "main"
+        }
+      },
+      {
+        "command": "plugin:window|set_min_size",
+        "args": {
+          "label": "main",
+          "value": {
+            "Logical": {
+              "width": 776,
+              "height": 552
+            }
+          }
+        }
+      },
+      {
+        "command": "plugin:window|set_size",
+        "args": {
+          "label": "main",
+          "value": {
+            "Logical": {
+              "width": 776,
+              "height": 552
+            }
+          }
+        }
+      },
+      {
+        "command": "plugin:window|set_position",
+        "args": {
+          "label": "main",
+          "value": {
+            "Physical": {
+              "x": 12,
+              "y": 24
+            }
+          }
+        }
+      }
+    ],
+    "nativeRuntime": false,
+    "passed": true
+  },
+  {
+    "sample": {
+      "scale": 1.25,
+      "x": -1920,
+      "y": 0,
+      "pw": 1366,
+      "ph": 768
+    },
+    "calls": [
+      {
+        "command": "plugin:window|current_monitor",
+        "args": {}
+      },
+      {
+        "command": "plugin:window|inner_size",
+        "args": {
+          "label": "main"
+        }
+      },
+      {
+        "command": "plugin:window|scale_factor",
+        "args": {
+          "label": "main"
+        }
+      },
+      {
+        "command": "plugin:window|set_min_size",
+        "args": {
+          "label": "main",
+          "value": {
+            "Logical": {
+              "width": 1024,
+              "height": 566
+            }
+          }
+        }
+      },
+      {
+        "command": "plugin:window|set_size",
+        "args": {
+          "label": "main",
+          "value": {
+            "Logical": {
+              "width": 1068,
+              "height": 566
+            }
+          }
+        }
+      },
+      {
+        "command": "plugin:window|set_position",
+        "args": {
+          "label": "main",
+          "value": {
+            "Physical": {
+              "x": -1904,
+              "y": 30
+            }
+          }
+        }
+      }
+    ],
+    "nativeRuntime": false,
+    "passed": true
+  },
+  {
+    "sample": {
+      "scale": 2,
+      "x": 1920,
+      "y": -1000,
+      "pw": 1920,
+      "ph": 1080
+    },
+    "calls": [
+      {
+        "command": "plugin:window|current_monitor",
+        "args": {}
+      },
+      {
+        "command": "plugin:window|inner_size",
+        "args": {
+          "label": "main"
+        }
+      },
+      {
+        "command": "plugin:window|scale_factor",
+        "args": {
+          "label": "main"
+        }
+      },
+      {
+        "command": "plugin:window|set_min_size",
+        "args": {
+          "label": "main",
+          "value": {
+            "Logical": {
+              "width": 936,
+              "height": 492
+            }
+          }
+        }
+      },
+      {
+        "command": "plugin:window|set_size",
+        "args": {
+          "label": "main",
+          "value": {
+            "Logical": {
+              "width": 936,
+              "height": 492
+            }
+          }
+        }
+      },
+      {
+        "command": "plugin:window|set_position",
+        "args": {
+          "label": "main",
+          "value": {
+            "Physical": {
+              "x": 1944,
+              "y": -952
+            }
+          }
+        }
+      }
+    ],
+    "nativeRuntime": false,
+    "passed": true
+  },
+  {
+    "sample": {
+      "scale": 1,
+      "x": 0,
+      "y": 0,
+      "pw": 1920,
+      "ph": 1080
+    },
+    "calls": [
+      {
+        "command": "plugin:window|current_monitor",
+        "args": {}
+      },
+      {
+        "command": "plugin:window|inner_size",
+        "args": {
+          "label": "main"
+        }
+      },
+      {
+        "command": "plugin:window|scale_factor",
+        "args": {
+          "label": "main"
+        }
+      },
+      {
+        "command": "plugin:window|set_min_size",
+        "args": {
+          "label": "main",
+          "value": {
+            "Logical": {
+              "width": 1024,
+              "height": 640
+            }
+          }
+        }
+      }
+    ],
+    "nativeRuntime": false,
+    "passed": true
+  }
+]

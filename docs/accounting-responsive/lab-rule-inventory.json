@@ -70,11 +70,14 @@
     "source": "native-adaptive-lab.html",
     "section": "basics",
     "heading": "دو سطح از عدد: منطقی در برابر فیزیکی",
-    "status": "pending-individual-review",
+    "status": "partially-covered-phase6",
     "react": "pending",
     "blazor": "pending",
-    "tauri-native": "pending",
-    "wpf": "pending"
+    "tauri-native": "pure policy and mocked IPC passed; native runtime pending",
+    "wpf": "policy passed;264-context panel harness cross-built, runtime pending",
+    "criteria": [
+      "AC-NATIVE-POLICY-01"
+    ]
   },
   {
     "id": "native-adaptive-lab-008",
@@ -125,11 +128,14 @@
     "source": "native-adaptive-lab.html",
     "section": "basics",
     "heading": "پیکسلِ منطقی در جریانِ واقعیِ پنجره",
-    "status": "pending-individual-review",
+    "status": "partially-covered-phase6",
     "react": "pending",
     "blazor": "pending",
-    "tauri-native": "pending",
-    "wpf": "pending"
+    "tauri-native": "pure policy and mocked IPC passed; native runtime pending",
+    "wpf": "policy passed;264-context panel harness cross-built, runtime pending",
+    "criteria": [
+      "AC-NATIVE-START-01"
+    ]
   },
   {
     "id": "native-adaptive-lab-013",
@@ -257,11 +263,14 @@
     "source": "native-adaptive-lab.html",
     "section": "desktop",
     "heading": "کوچک‌ترین پنجرهٔ ممکن: چه چیزی اول می‌شکند",
-    "status": "pending-individual-review",
+    "status": "partially-covered-phase6",
     "react": "pending",
     "blazor": "pending",
-    "tauri-native": "pending",
-    "wpf": "pending"
+    "tauri-native": "pure policy and mocked IPC passed; native runtime pending",
+    "wpf": "policy passed;264-context panel harness cross-built, runtime pending",
+    "criteria": [
+      "AC-NATIVE-POLICY-01"
+    ]
   },
   {
     "id": "native-adaptive-lab-025",
@@ -378,11 +387,14 @@
     "source": "native-adaptive-lab.html",
     "section": "desktop",
     "heading": "چندمانیتور: زمانی که پنجره جابه‌جا می‌شود",
-    "status": "pending-individual-review",
+    "status": "partially-covered-phase6",
     "react": "pending",
     "blazor": "pending",
-    "tauri-native": "pending",
-    "wpf": "pending"
+    "tauri-native": "pure policy and mocked IPC passed; native runtime pending",
+    "wpf": "policy passed;264-context panel harness cross-built, runtime pending",
+    "criteria": [
+      "AC-NATIVE-START-01"
+    ]
   },
   {
     "id": "native-adaptive-lab-036",
@@ -1178,14 +1190,15 @@
     "source": "native-adaptive-lab.html",
     "section": "patterns",
     "heading": "فرم‌ها: از ستونِ واحد تا چندستونه",
-    "status": "partially-covered-phase4",
+    "status": "partially-covered-phase6",
     "react": "subset implemented; phase4-criteria.json",
     "blazor": "subset implemented; phase4-criteria.json",
-    "tauri-native": "shared web implementation; native runtime pending",
-    "wpf": "see phase2-criteria.json; native runtime pending",
+    "tauri-native": "pure policy and mocked IPC passed; native runtime pending",
+    "wpf": "policy passed;264-context panel harness cross-built, runtime pending",
     "criteria": [
       "AC-FORM-01",
-      "AC-TEXT-01"
+      "AC-TEXT-01",
+      "AC-WPF-PANEL-01"
     ]
   },
   {
@@ -1229,11 +1242,14 @@
     "source": "native-adaptive-lab.html",
     "section": "testing",
     "heading": "ماتریسِ چهارمحوره: اندازه × مقیاس × متن × جهت",
-    "status": "pending-individual-review",
+    "status": "partially-covered-phase6",
     "react": "pending",
     "blazor": "pending",
-    "tauri-native": "pending",
-    "wpf": "pending"
+    "tauri-native": "pure policy and mocked IPC passed; native runtime pending",
+    "wpf": "policy passed;264-context panel harness cross-built, runtime pending",
+    "criteria": [
+      "AC-WPF-PANEL-01"
+    ]
   },
   {
     "id": "native-adaptive-lab-112",
@@ -1944,13 +1960,14 @@
     "source": "responsive-pro-lab.html",
     "section": "fluid",
     "heading": "سیالِ پنجره در برابر سیالِ ظرفیت",
-    "status": "partially-covered-phase2",
+    "status": "partially-covered-phase6",
     "react": "implemented subset; Chromium evidence in phase2-criteria.json",
     "blazor": "implemented subset; Chromium evidence in phase2-criteria.json",
-    "tauri-native": "shared web implementation; native runtime pending",
-    "wpf": "see phase2-criteria.json; native runtime pending",
+    "tauri-native": "pure policy and mocked IPC passed; native runtime pending",
+    "wpf": "policy passed;264-context panel harness cross-built, runtime pending",
     "criteria": [
-      "AC-FORM-01"
+      "AC-FORM-01",
+      "AC-NATIVE-POLICY-01"
     ]
   },
   {

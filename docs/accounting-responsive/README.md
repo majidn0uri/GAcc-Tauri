@@ -85,3 +85,16 @@ main، تگ checkpoint و فایل‌های فروشگاه تغییر نکرده
 - بیلدReact production و Blazor موفق. چاپ واقعیTauri/WPF، چاپگر فیزیکی، تمام تم‌ها/فرم‌ها و ممیزی انسانی همچنان بازند.
 
 آزمون‌ها و نتایج در quality/accounting-responsive/phase5-* هستند؛ Playwright با مرورگرهای سازگار و برای بررسیPDF کتابخانهPyMuPDF لازم است. اجرای سه موتور باید ترتیبی باشد تا حافظهٔ محیط محدود اشباع نشود.
+
+
+## مرحلهٔ ششم — سیاست هندسی دسکتاپ و دروازه‌های Windows
+- سیاست محض هندسه در C# و TypeScript و بردارهای ورودی یکسان اضافه شد: مرز700/1050، ستون‌های192DIPتا6ستون و fit اولیهٔ window/minimum در work area. اعداد نامعتبر و work area خالی رد می‌شوند.
+- آزمون هر پیاده‌سازی:14بردار عرض،40بردار work-area با تبدیل مقیاس1تا4، پیمایش586عرض و کنترل ورودی نامعتبر؛ همه محلی موفق. این‌ها تست arithmetic هستند، نه تایید DPI واقعی.
+- WPF اکنون پنل و fit اولیه از سیاست آزموده‌شده استفاده می‌کنند؛ انتخاب work area همچنان SystemParameters.WorkArea است و محدودیت چندمانیتوری حل‌شده ادعا نمی‌شود.
+- Tauri در startup اندازه/minimum را با work area مانیتور جاری تطبیق می‌دهد؛ origin فیزیکی مانیتور تقسیم برDPIنمی‌شود. روی drag/resize زنده snapping جدید اضافه نشده. مجوزهای جدید فقط query/size/position پنجرهٔ main هستند.
+- چهارسناریوی mock IPC با APIواقعی JavaScript Tauri اجرا شد: scale1/1.25/2، origin منفی، پنجره بزرگ و پنجره‌ای که قبلاً جا می‌شود. ترتیب فراخوانی‌های هندسه و مرکز فیزیکی درست بود؛ permission enforcement یا Rust/Windows اجرا نشده است.
+- ابزار تست WPF264ترکیبی (11عرض×4تعدادفرزند×3اندازه متن×2جهت) نوشته و cross-build شد، اما در Linux اجرا نمی‌شود. workflowهای Windows/PR و manual افزوده شدند: پنل WPF و build بومی Tauri، جدا از تست محض policy. **هنوز هیچ نتیجهٔ اجرای remote workflow ثبت نشده است**.
+- بیلد Blazor، cross-build WPF و harness موفق؛ TypeScript و Vite production نیز موفق شدند. یک اجرای اولیهReact به‌خاطر فشار حافظه از مهلت ابزار گذشت؛ بعد از توقف compiler/build-serverهای بدون استفاده، typecheck و Vite جداگانه دوباره موفق شدند. سرویس‌های فروشگاه تغییر نکردند.
+- رگرسیون مرورگری: تست فوکوس دووب و36نتیجهٔ هندسه/ظرفیت/runtime برای فرم01درChromium دوباره موفق. چاپ سه‌موتوره در این مرحله دوباره اجرا نشده است (شواهد مرحله5محفوظ).
+
+معیارها در phase6-criteria.json، خروجی‌های تست درquality/accounting-responsive و ماتریس اجباری واقعی در WINDOWS-ACCEPTANCE.md است. تعریف workflow و mock موفق هرگز جای شاهد واقعی Windows/DPI/AT را نمی‌گیرد.
