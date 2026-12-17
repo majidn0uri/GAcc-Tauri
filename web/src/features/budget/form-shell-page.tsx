@@ -242,12 +242,12 @@ export function FormShellPage() {
             <div className="zshell min-h-0 flex-1 overflow-y-auto bg-paper p-3">
               {/* ---------------------------------------------------- مشخصات */}
               <Tabs.Content value="fields" className="animate-fade-in flex flex-col focus:outline-none">
-                <section className="zone-card" style={{ borderRadius: 12 }}>
+                <section className="zone-card accounting-form-zone" style={{ borderRadius: 12 }}>
                   <div className="zone-head">
                     <span className="zone-code">Z1</span>
                     <b className="text-xs">کنترل‌های فرم</b>
                     <span className="text-2xs text-muted">
-                      {toPersianDigits(form.fields.length + 1)} فیلد · ۶ ستون
+                      {toPersianDigits(form.fields.length + 1)} فیلد · چیدمان تطبیقی
                     </span>
                     <span className="flex-1" />
                     <Button variant="secondary" size="sm" title="نمایشی در نسخهٔ ۲">
@@ -255,10 +255,10 @@ export function FormShellPage() {
                     </Button>
                   </div>
                   <div
-                    className="grid"
+                    className="accounting-fields"
                     style={{
                       // `.fields-6` نسخهٔ اصلی: ۶ ستون مساوی، gap 8px 10px
-                      gridTemplateColumns: "repeat(6, minmax(0,1fr))",
+
                       gap: "8px 10px",
                       padding: "8px 10px"
                     }}
@@ -277,7 +277,7 @@ export function FormShellPage() {
                     `@media (max-width:860px)` اعمال می‌شود. پیش‌تر ثابت بود و
                     نتیجه‌اش ردیف ششمِ نیمه‌بریده و ۵۰۰px فضای خالی بود. */}
                 <section
-                  className="zone-card f-grid-zone flex min-h-[150px] flex-col overflow-hidden"
+                  className="zone-card accounting-form-zone f-grid-zone flex min-h-[150px] flex-col overflow-hidden"
                   style={{ borderRadius: "var(--radius-card, 14px)" }}
                 >
                   <div className="zone-head">
@@ -293,7 +293,7 @@ export function FormShellPage() {
                     </Button>
                   </div>
 
-                  <div className="flex flex-wrap items-center" style={{ gap: 6, marginBottom: 8, padding: "8px 10px 0" }}>
+                  <div className="accounting-grid-tools flex flex-wrap items-center" style={{ gap: 6, marginBottom: 8, padding: "8px 10px 0" }}>
                     <div className="flex min-w-[180px] flex-1 items-center gap-1.5 border border-line bg-paper px-2 text-muted" style={{ height: 28, borderRadius: "var(--radius-field, 8px)", fontSize: "var(--fs-cell, 12px)" }}>
                       ⌕ جست‌وجو در ردیف‌ها
                     </div>
@@ -311,7 +311,7 @@ export function FormShellPage() {
                     </Button>
                   </div>
 
-                  <div className="flex min-h-0 flex-1 flex-col" style={{ padding: "8px 10px" }}>
+                  <div className="accounting-grid-body flex min-h-0 flex-1 flex-col" style={{ padding: "8px 10px" }}>
                     <GridTable form={form} rows={rows} />
                     <div
                       className="flex flex-none flex-wrap items-center border-t border-line text-muted"
@@ -328,7 +328,7 @@ export function FormShellPage() {
 
               {/* ---------------------------------------------------- مستندات */}
               <Tabs.Content value="docs" className="focus:outline-none">
-                <section className="zone-card" style={{ borderRadius: 12 }}>
+                <section className="zone-card accounting-form-zone" style={{ borderRadius: 12 }}>
                   <div className="zone-head">
                     <span className="zone-code">Z6</span>
                     <b className="text-xs">مستندات</b>
@@ -353,7 +353,7 @@ export function FormShellPage() {
 
               {/* ---------------------------------------------------- گردش */}
               <Tabs.Content value="flow" className="focus:outline-none">
-                <section className="zone-card" style={{ borderRadius: 12 }}>
+                <section className="zone-card accounting-form-zone" style={{ borderRadius: 12 }}>
                   <div className="zone-head">
                     <span className="zone-code">Z7</span>
                     <b className="text-xs">گردش و تاریخچه</b>
@@ -391,7 +391,7 @@ export function FormShellPage() {
 
               {/* ---------------------------------------------------- فیلدهای تکمیلی */}
               <Tabs.Content value="extra" className="focus:outline-none">
-                <section className="zone-card" style={{ borderRadius: 12 }}>
+                <section className="zone-card accounting-form-zone" style={{ borderRadius: 12 }}>
                   <div className="zone-head">
                     <span className="zone-code">Z8</span>
                     <b className="text-xs">فیلدهای تکمیلی</b>

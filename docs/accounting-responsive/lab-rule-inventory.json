@@ -906,11 +906,14 @@
     "source": "native-adaptive-lab.html",
     "section": "mobile",
     "heading": "المان‌های چسبان در ارتفاع‌های کم و کیبوردِ باز",
-    "status": "pending-individual-review",
-    "react": "pending",
-    "blazor": "pending",
-    "tauri-native": "pending",
-    "wpf": "pending"
+    "status": "partially-covered-phase2",
+    "react": "implemented subset; Chromium evidence in phase2-criteria.json",
+    "blazor": "implemented subset; Chromium evidence in phase2-criteria.json",
+    "tauri-native": "shared web implementation; native runtime pending",
+    "wpf": "see phase2-criteria.json; native runtime pending",
+    "criteria": [
+      "AC-GRID-02"
+    ]
   },
   {
     "id": "native-adaptive-lab-084",
@@ -1170,22 +1173,28 @@
     "source": "native-adaptive-lab.html",
     "section": "patterns",
     "heading": "فرم‌ها: از ستونِ واحد تا چندستونه",
-    "status": "pending-individual-review",
-    "react": "pending",
-    "blazor": "pending",
-    "tauri-native": "pending",
-    "wpf": "pending"
+    "status": "partially-covered-phase2",
+    "react": "implemented subset; Chromium evidence in phase2-criteria.json",
+    "blazor": "implemented subset; Chromium evidence in phase2-criteria.json",
+    "tauri-native": "shared web implementation; native runtime pending",
+    "wpf": "see phase2-criteria.json; native runtime pending",
+    "criteria": [
+      "AC-FORM-01"
+    ]
   },
   {
     "id": "native-adaptive-lab-108",
     "source": "native-adaptive-lab.html",
     "section": "patterns",
     "heading": "چینش و سایزبندیِ آیتم‌ها: سایدبار، منو، تب‌ها، جدولِ داده و فرم",
-    "status": "pending-individual-review",
-    "react": "pending",
-    "blazor": "pending",
-    "tauri-native": "pending",
-    "wpf": "pending"
+    "status": "partially-covered-phase2",
+    "react": "implemented subset; Chromium evidence in phase2-criteria.json",
+    "blazor": "implemented subset; Chromium evidence in phase2-criteria.json",
+    "tauri-native": "shared web implementation; native runtime pending",
+    "wpf": "see phase2-criteria.json; native runtime pending",
+    "criteria": [
+      "AC-GRID-01"
+    ]
   },
   {
     "id": "native-adaptive-lab-109",
@@ -1929,11 +1938,14 @@
     "source": "responsive-pro-lab.html",
     "section": "fluid",
     "heading": "سیالِ پنجره در برابر سیالِ ظرفیت",
-    "status": "pending-individual-review",
-    "react": "pending",
-    "blazor": "pending",
-    "tauri-native": "pending",
-    "wpf": "pending"
+    "status": "partially-covered-phase2",
+    "react": "implemented subset; Chromium evidence in phase2-criteria.json",
+    "blazor": "implemented subset; Chromium evidence in phase2-criteria.json",
+    "tauri-native": "shared web implementation; native runtime pending",
+    "wpf": "see phase2-criteria.json; native runtime pending",
+    "criteria": [
+      "AC-FORM-01"
+    ]
   },
   {
     "id": "responsive-pro-lab-043",
@@ -2050,11 +2062,14 @@
     "source": "responsive-pro-lab.html",
     "section": "layout",
     "heading": "معمای auto-fit در برابر auto-fill",
-    "status": "pending-individual-review",
-    "react": "pending",
-    "blazor": "pending",
-    "tauri-native": "pending",
-    "wpf": "pending"
+    "status": "partially-covered-phase2",
+    "react": "implemented subset; Chromium evidence in phase2-criteria.json",
+    "blazor": "implemented subset; Chromium evidence in phase2-criteria.json",
+    "tauri-native": "shared web implementation; native runtime pending",
+    "wpf": "see phase2-criteria.json; native runtime pending",
+    "criteria": [
+      "AC-FORM-01"
+    ]
   },
   {
     "id": "responsive-pro-lab-054",
@@ -2094,11 +2109,14 @@
     "source": "responsive-pro-lab.html",
     "section": "layout",
     "heading": "minmax(0, 1fr): درسی که تقریباً همه یک‌بار می‌خورند",
-    "status": "pending-individual-review",
-    "react": "pending",
-    "blazor": "pending",
-    "tauri-native": "pending",
-    "wpf": "pending"
+    "status": "partially-covered-phase2",
+    "react": "implemented subset; Chromium evidence in phase2-criteria.json",
+    "blazor": "implemented subset; Chromium evidence in phase2-criteria.json",
+    "tauri-native": "shared web implementation; native runtime pending",
+    "wpf": "see phase2-criteria.json; native runtime pending",
+    "criteria": [
+      "AC-FORM-02"
+    ]
   },
   {
     "id": "responsive-pro-lab-058",
@@ -2721,11 +2739,14 @@
     "source": "responsive-pro-lab.html",
     "section": "components",
     "heading": "جداول داده: ناسازگاری ذاتی با صفحهٔ باریک",
-    "status": "pending-individual-review",
-    "react": "pending",
-    "blazor": "pending",
-    "tauri-native": "pending",
-    "wpf": "pending"
+    "status": "partially-covered-phase2",
+    "react": "implemented subset; Chromium evidence in phase2-criteria.json",
+    "blazor": "implemented subset; Chromium evidence in phase2-criteria.json",
+    "tauri-native": "shared web implementation; native runtime pending",
+    "wpf": "see phase2-criteria.json; native runtime pending",
+    "criteria": [
+      "AC-GRID-01"
+    ]
   },
   {
     "id": "responsive-pro-lab-115",
@@ -3271,11 +3292,15 @@
     "source": "responsive-pro-lab.html",
     "section": "a11y",
     "heading": "فرم‌ها در عرضِ باریک: برچسب، بزرگی و زومِ خودکار",
-    "status": "pending-individual-review",
-    "react": "pending",
-    "blazor": "pending",
-    "tauri-native": "pending",
-    "wpf": "pending"
+    "status": "partially-covered-phase2",
+    "react": "implemented subset; Chromium evidence in phase2-criteria.json",
+    "blazor": "implemented subset; Chromium evidence in phase2-criteria.json",
+    "tauri-native": "shared web implementation; native runtime pending",
+    "wpf": "see phase2-criteria.json; native runtime pending",
+    "criteria": [
+      "AC-FORM-02",
+      "AC-LABEL-01"
+    ]
   },
   {
     "id": "responsive-pro-lab-165",
