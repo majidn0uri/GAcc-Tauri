@@ -1,0 +1,34 @@
+{
+  "repository": "majidn0uri/GAcc-Tauri",
+  "runId": 50162231917,
+  "sourceCommit": "42c91237169d7b478b37218a7680d0ae5f7c511d",
+  "artifactPayloadSha256": "8686d9b85cb7fdda4c3edaa189af7fa0f3381b0b01e19db4c517e7e88d94d4f2",
+  "result": {
+    "passed": false,
+    "runtime": "Windows Tauri native process and HWND",
+    "processAliveAfterStartup": true,
+    "windowWithinCurrentWorkArea": false,
+    "positiveClientArea": true,
+    "sampledDpi": 96,
+    "windowTitle": "سامانهٔ حسابداری سازمانی — GAcc",
+    "windowClass": "Tauri Window",
+    "processId": 6864,
+    "captureError": null,
+    "window": {
+      "Left": 0,
+      "Top": 0,
+      "Right": 1044,
+      "Bottom": 788
+    },
+    "workArea": {
+      "Left": 0,
+      "Top": 0,
+      "Right": 1024,
+      "Bottom": 720
+    },
+    "frontendContentAndInteraction": "not-verified",
+    "dpiTransitions": "not-tested",
+    "multiMonitorMove": "not-tested",
+    "physicalPrinter": "not-tested"
+  }
+}

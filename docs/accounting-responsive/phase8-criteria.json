@@ -11,7 +11,8 @@
     "passed": 8,
     "evidence": "evidence/phase8-ipc-fallback.json",
     "runner": "quality/accounting-responsive/phase8-ipc-fallback-tests.cjs in GAcc-Tauri",
-    "limits": "Mocked browser IPC only. Does not verify OS capability enforcement, native rendering, DPI transitions or frontend usability."
+    "limits": "Mocked browser IPC only. Does not verify OS capability enforcement, native rendering, DPI transitions or frontend usability.",
+    "ci": "8 browser mocked IPC scenarios passed in GitHub Actions run50162231917; still not native permission enforcement"
   },
   {
     "id": "AC-TAURI-OUTER-01",
@@ -22,8 +23,9 @@
     "criterion": "Initial native outer rectangle must be inside current work area without depending on frontend hydration.",
     "before": "Failed actual Windows HWND sample:1044x788 outside1024x720 at96dpi; run50143705408.",
     "fixCommit": "5f429a9269ed5357984da96c4a900f19e355ef59",
-    "status": "native CI verification pending",
+    "status": "Still failed after first native fix; worker-thread fix1f818aa awaiting Windows verification",
     "evidence": "evidence/phase8-tauri-native-before.json",
-    "limits": "No frontend interaction, monitor transitions, AT or physical print claim."
+    "limits": "No frontend interaction, monitor transitions, AT or physical print claim.",
+    "diagnosedEvidence": "evidence/phase8-tauri-native-diagnosed.json"
   }
 ]
