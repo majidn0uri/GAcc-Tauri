@@ -44,3 +44,11 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - run: npm ci
       - run: npm run tauri:build -- --no-bundle
+      - name: Check actual native startup window
+        shell: powershell
+        run: ./quality/accounting-responsive/tauri-window-smoke.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: accounting-tauri-window
+          path: tauri-window-result.json
