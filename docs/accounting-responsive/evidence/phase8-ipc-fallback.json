@@ -1,0 +1,106 @@
+{
+  "target": "Tauri frontend mocked IPC",
+  "nativeRuntime": false,
+  "cases": [
+    {
+      "scenario": "browser",
+      "calls": [],
+      "warnings": [],
+      "resolved": true,
+      "passed": true,
+      "nativeRuntime": false
+    },
+    {
+      "scenario": "no-monitor",
+      "calls": [
+        "plugin:window|current_monitor"
+      ],
+      "warnings": [],
+      "resolved": true,
+      "passed": true,
+      "nativeRuntime": false
+    },
+    {
+      "scenario": "invalid-monitor-scale",
+      "calls": [
+        "plugin:window|current_monitor"
+      ],
+      "warnings": [],
+      "resolved": true,
+      "passed": true,
+      "nativeRuntime": false
+    },
+    {
+      "scenario": "invalid-window-scale",
+      "calls": [
+        "plugin:window|current_monitor",
+        "plugin:window|inner_size",
+        "plugin:window|scale_factor"
+      ],
+      "warnings": [],
+      "resolved": true,
+      "passed": true,
+      "nativeRuntime": false
+    },
+    {
+      "scenario": "monitor-denied",
+      "calls": [
+        "plugin:window|current_monitor"
+      ],
+      "warnings": [
+        "[layout] Initial work-area fit unavailable"
+      ],
+      "resolved": true,
+      "passed": true,
+      "nativeRuntime": false
+    },
+    {
+      "scenario": "min-size-denied",
+      "calls": [
+        "plugin:window|current_monitor",
+        "plugin:window|inner_size",
+        "plugin:window|scale_factor",
+        "plugin:window|set_min_size"
+      ],
+      "warnings": [
+        "[layout] Initial work-area fit unavailable"
+      ],
+      "resolved": true,
+      "passed": true,
+      "nativeRuntime": false
+    },
+    {
+      "scenario": "resize-denied",
+      "calls": [
+        "plugin:window|current_monitor",
+        "plugin:window|inner_size",
+        "plugin:window|scale_factor",
+        "plugin:window|set_min_size",
+        "plugin:window|set_size"
+      ],
+      "warnings": [
+        "[layout] Initial work-area fit unavailable"
+      ],
+      "resolved": true,
+      "passed": true,
+      "nativeRuntime": false
+    },
+    {
+      "scenario": "position-denied",
+      "calls": [
+        "plugin:window|current_monitor",
+        "plugin:window|inner_size",
+        "plugin:window|scale_factor",
+        "plugin:window|set_min_size",
+        "plugin:window|set_size",
+        "plugin:window|set_position"
+      ],
+      "warnings": [
+        "[layout] Initial work-area fit unavailable"
+      ],
+      "resolved": true,
+      "passed": true,
+      "nativeRuntime": false
+    }
+  ]
+}

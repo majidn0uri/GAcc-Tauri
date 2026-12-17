@@ -131,10 +131,11 @@
     "status": "partially-covered-phase6",
     "react": "pending",
     "blazor": "pending",
-    "tauri-native": "pure policy and mocked IPC passed; native runtime pending",
+    "tauri-native": "Windows release build passed; 8 mocked IPC fallback scenarios passed; HWND smoke pending",
     "wpf": "policy passed;264-context panel harness cross-built, runtime pending",
     "criteria": [
-      "AC-NATIVE-START-01"
+      "AC-NATIVE-START-01",
+      "AC-IPC-FALLBACK-01"
     ]
   },
   {
@@ -233,10 +234,11 @@
     "status": "partially-covered-phase7",
     "react": "pending",
     "blazor": "pending",
-    "tauri-native": "Windows release build passed; startup smoke result pending",
+    "tauri-native": "Windows release build passed; 8 mocked IPC fallback scenarios passed; HWND smoke pending",
     "wpf": "Windows panel264 and full-window30 passed for scoped criteria; physicalDPI/AT pending",
     "criteria": [
-      "AC-TAURI-BUILD-01"
+      "AC-TAURI-BUILD-01",
+      "AC-IPC-FALLBACK-01"
     ]
   },
   {

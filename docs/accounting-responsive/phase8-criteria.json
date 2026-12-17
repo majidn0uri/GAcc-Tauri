@@ -1,0 +1,16 @@
+[
+  {
+    "id": "AC-IPC-FALLBACK-01",
+    "sources": [
+      "native-adaptive-lab-012",
+      "native-adaptive-lab-021"
+    ],
+    "target": "tauri-native frontend bridge",
+    "criterion": "Startup fit resolves without unhandled rejection on absent monitor, invalid scales and denied IPC; stops subsequent writes after a denied operation.",
+    "scenarios": 8,
+    "passed": 8,
+    "evidence": "evidence/phase8-ipc-fallback.json",
+    "runner": "quality/accounting-responsive/phase8-ipc-fallback-tests.cjs in GAcc-Tauri",
+    "limits": "Mocked browser IPC only. Does not verify OS capability enforcement, native rendering, DPI transitions or frontend usability."
+  }
+]
