@@ -67,14 +67,15 @@ def main() -> int:
 import {{ chromium }} from "file://{entry}";
 const b = await chromium.launch();
 const p = await b.newPage({{ viewport: {{ width: 1440, height: 900 }} }});
-await p.goto("http://127.0.0.1:{PORT}/forms/{FORM}?guest=1", {{ waitUntil: "networkidle" }});
-await p.waitForTimeout(900);
+await p.goto("http://127.0.0.1:{PORT}/forms/{FORM}?guest=1&tab=rows", {{ waitUntil: "networkidle" }});
+await p.locator(".gwrap").waitFor({{ state: "visible" }});
 const r = await p.evaluate(() => {{
   const g = document.querySelector(".gwrap");
   const win = document.querySelector(".gacc-window");
   if (!g) return {{ error: "grid not found" }};
   if (!win) return {{ error: "window frame (.gacc-window) not found" }};
-  const ths = [...document.querySelectorAll("table thead th")];
+  if (g.getBoundingClientRect().width <= 0 || g.getBoundingClientRect().height <= 0) return {{ error: "grid is hidden or collapsed" }};
+  const ths = [...g.querySelectorAll("table thead th")];
   const wr = win.getBoundingClientRect();
   const wcs = getComputedStyle(win);
   return {{

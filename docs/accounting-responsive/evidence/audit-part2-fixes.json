@@ -1,0 +1,24 @@
+{
+  "fontPreference": {
+    "contexts": 96,
+    "failedContexts": 0,
+    "ratioFailures": 0,
+    "clips": []
+  },
+  "resizeMeasurements": 56,
+  "resizeFailures": 0,
+  "realPageZoomCases": 12,
+  "zoomFailures": 0,
+  "builds": {
+    "react": "passed",
+    "dotnet": "passed:0warnings0errors",
+    "lint": "0errors3existingWarnings"
+  },
+  "nativeRuntime": "not run locally; Windows workflow evidence required",
+  "open": [
+    "Windows Text Size integration",
+    "Physical fractional DPI and monitor transitions",
+    "Narrator/Contrast Theme",
+    "Full keyboard workflow and all popup edge placements"
+  ]
+}

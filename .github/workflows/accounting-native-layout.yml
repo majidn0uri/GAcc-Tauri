@@ -24,6 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python quality/accounting-responsive/check-traceability.py
+      - run: python quality/accounting-responsive/audit2-contract-check.py
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

@@ -7,8 +7,8 @@
 // منطق دامنه در crate مستقل `gacc-core` است تا تست‌ها بدون Tauri اجرا شوند.
 mod startup_layout;
 
-use gacc_core::{catalog, db};
 pub use gacc_core::AuditEntry;
+use gacc_core::{catalog, db};
 
 use serde::Serialize;
 use std::sync::Mutex;
@@ -121,7 +121,10 @@ fn save_grid_rows(
 
 /// خواندن ردیف‌های ذخیره‌شدهٔ یک فرم.
 #[tauri::command]
-fn load_grid_rows(state: State<'_, AppState>, code: String) -> Result<Vec<serde_json::Value>, String> {
+fn load_grid_rows(
+    state: State<'_, AppState>,
+    code: String,
+) -> Result<Vec<serde_json::Value>, String> {
     let conn = state.db.lock().map_err(|_| "lock poisoned".to_string())?;
     db::load_rows(&conn, &code).map_err(|e| e.to_string())
 }
@@ -132,7 +135,6 @@ fn audit_log(state: State<'_, AppState>, limit: Option<u32>) -> Result<Vec<Audit
     let conn = state.db.lock().map_err(|_| "lock poisoned".to_string())?;
     db::recent_audit(&conn, limit.unwrap_or(20).min(200)).map_err(|e| e.to_string())
 }
-
 
 /// باز کردن پایگاه‌دادهٔ محلی در مسیر دادهٔ اپ (با گزارش خطای دقیق).
 fn open_database(app: &tauri::App) -> Result<rusqlite::Connection, String> {
@@ -203,27 +205,7 @@ pub fn run() {
                 });
             }
 
-            // پنجره در conf با visible:true می‌آید (هیچ‌وقت پنجرهٔ نامرئی نداریم).
-            // این تایمر لایهٔ دفاعی است: اگر سیستم پنجره را پشت بقیه باز کند یا
-            // hide() از جایی صدا زده شود، بعد از ۲ ثانیه حتما show+focus می‌شود.
-
-            // شفافیت پنجره: `transparent:true` در tauri.conf.json است. روی
-            // ویندوز این یعنی DWM پنجره را مات نمی‌کند و پیکسل‌های بیرونِ
-            // منحنی ۱۴px قاب CSS واقعاً شفاف می‌مانند — همان رفتاری که WPF با
-            // AllowsTransparency="True" داشت. اگر کسی روزی این را false کند،
-            // CSS هرچقدر هم border-radius بدهد، گوشه‌ها تیز دیده می‌شوند.
-            let handle = app.handle().clone();
-            std::thread::spawn(move || {
-                std::thread::sleep(std::time::Duration::from_secs(2));
-                if let Some(win) = handle.get_webview_window("main") {
-                    let visible = win.is_visible().unwrap_or(false);
-                    if !visible {
-                        eprintln!("[gacc] window still hidden after 2s - forcing show()");
-                        let _ = win.show();
-                    }
-                    let _ = win.set_focus();
-                }
-            });
+            // Never refocus after startup: the user may have switched applications.
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
