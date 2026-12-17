@@ -12,17 +12,26 @@ const INTERVAL_MS = 7000;
 
 export function HeroCarousel({ slides, headingLevel = 1 }: { slides: HeroSlide[]; headingLevel?: 1 | 2 }) {
   const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [reduced, setReduced] = useState(true);
+  const [hovered, setHovered] = useState(false);
+  useEffect(() => {
+    const mq = matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setReduced(mq.matches);
+    update(); mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
   const timer = useRef<number | null>(null);
 
   const count = slides.length;
 
   const arm = useCallback(() => {
     if (timer.current != null) window.clearInterval(timer.current);
-    if (count <= 1) return;
+    if (count <= 1 || paused || reduced || hovered) return;
     timer.current = window.setInterval(() => {
       setIndex((i) => (i + 1) % count);
     }, INTERVAL_MS);
-  }, [count]);
+  }, [count, paused, reduced, hovered]);
 
   const goTo = useCallback(
     (i: number) => {
@@ -45,6 +54,8 @@ export function HeroCarousel({ slides, headingLevel = 1 }: { slides: HeroSlide[]
   return (
     <section
       className="hero hero-slider"
+      onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
+      onFocusCapture={e => { if (!(e.target as HTMLElement).classList.contains("hero-pause")) setPaused(true); }}
       aria-roledescription="carousel"
       aria-label="پیشنهادهای ویژهٔ بازارگاه"
     >
@@ -92,20 +103,24 @@ export function HeroCarousel({ slides, headingLevel = 1 }: { slides: HeroSlide[]
         <Glyph name="chevron" strokeWidth={2.2} />
       </button>
 
-      <div className="hero-dots" role="tablist" aria-label="انتخاب اسلاید">
+      <div className="hero-dots" role="group" aria-label="انتخاب اسلاید">
         {slides.map((slide, i) => (
           <button
             type="button"
             className={`hero-dot ${i === index ? "on" : ""}`}
             key={slide.title}
-            role="tab"
-            aria-selected={i === index ? "true" : "false"}
+
+            aria-pressed={i === index}
             aria-label={`اسلاید ${faNum(i + 1)}`}
             onClick={() => goTo(i)}
           ></button>
         ))}
       </div>
 
+      <button type="button" className="hero-pause" aria-pressed={paused || reduced}
+        disabled={reduced} onClick={() => setPaused(v => !v)}>
+        {paused || reduced ? "ادامهٔ پخش" : "توقف پخش"}
+      </button>
       <span className="hero-count num">
         {faNum(index + 1)} / {faNum(count)}
       </span>

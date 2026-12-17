@@ -39,7 +39,7 @@ export function CompareProducts({ data }: { data: ShopData }) {
           <Link className="btn-primary" to="/products">دیدن کالاها</Link>
         </div>
       ) : (
-        <div className="cmp-wrap">
+        <div className="cmp-wrap" tabIndex={0} role="region" aria-label="جدول مقایسه؛ برای دیدن ستون‌ها افقی حرکت کنید">
           <table className="cmp">
             <thead>
               <tr>

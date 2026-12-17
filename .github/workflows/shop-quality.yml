@@ -1,0 +1,40 @@
+name: Storefront quality
+on:
+  push:
+    paths: ['shop-web/**', '.github/workflows/shop-quality.yml']
+  pull_request:
+    paths: ['shop-web/**', '.github/workflows/shop-quality.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  storefront:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci --prefix shop-web --workspaces=false
+      - run: npm run build --prefix shop-web
+      - name: Start storefront
+        run: npm run dev --prefix shop-web -- --host 0.0.0.0 > /tmp/shop.log 2>&1 &
+      - run: npm ci --prefix shop-web/quality
+      - run: npx --prefix shop-web/quality playwright install --with-deps chromium firefox
+      - name: Wait for storefront
+        run: |
+          for i in $(seq 1 60); do
+            curl -fsS http://127.0.0.1:5174/ >/dev/null && exit 0
+            sleep 1
+          done
+          cat /tmp/shop.log
+          exit 1
+      - run: npm test --prefix shop-web/quality
+        env:
+          SHOP_URL: http://127.0.0.1:5174
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: storefront-quality
+          path: artifacts/

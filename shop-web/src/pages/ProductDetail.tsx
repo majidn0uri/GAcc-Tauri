@@ -64,7 +64,7 @@ export function ProductDetail({ data }: { data: ShopData }) {
           </div>
           <h1 className="d-title">{product.name}</h1>
           <div className="d-rate">
-            <span className="d-stars" aria-label={`${faOneDecimal(product.rating)} از ۵`}>
+            <span className="d-stars" role="img" aria-label={`${faOneDecimal(product.rating)} از ۵`}>
               {[1, 2, 3, 4, 5].map((i) => (
                 <Glyph
                   key={i}

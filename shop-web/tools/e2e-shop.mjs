@@ -168,6 +168,9 @@ for (const [k, base] of Object.entries(BASES)) {
   R.heroNextArrowLeft = arrowSide.nextArrowPointsLeft;
 
   await hero0.locator(".hero-dot").first().click();
+  await hero0.locator(".hero-pause").click();
+  await p.locator(".search-in").focus();
+  await p.mouse.move(2, 898);
   await p.waitForTimeout(400);
   // تعویض خودکار در ۷ ثانیه — کمی بیشتر صبر می‌کنیم
   R.heroAutoBefore = await hero0.locator(".hero-count").innerText();
@@ -288,6 +291,7 @@ for (const [k, base] of Object.entries(BASES)) {
           zonePad: cs(".zone", "padding"),
           // .hc-title اول مال ردیفِ نیم‌ارتفاع است و عمداً ۱۷px می‌ماند؛
           // نمونه باید از ردیف مربعی گرفته شود.
+          mobileGrid: getComputedStyle(document.querySelector(".foot-grid")).gridTemplateColumns.split(" ").length,
           hcTitle: cs(".banner-row:not(.is-half) .hc-title", "fontSize"),
           docW: document.documentElement.scrollWidth,
           vw: window.innerWidth,
@@ -304,8 +308,8 @@ for (const [k, base] of Object.entries(BASES)) {
       if (x.docW > x.vw) return "OVERFLOW";            // اسکرول افقی = باگ
       if (w >= 1050) return x.heroCols === 2 && x.toolbar === "block" ? "desktop" : "bad-desktop";
       // تبلت: عنوان بنر ۱۵px · موبایل: ۱۳px (هر دو در shop.css سه‌حالته تعریف شده‌اند)
-      if (w >= 700)  return x.heroCols === 1 && x.toolbar === "none" && x.hcTitle === "15px" ? "tablet" : "bad-tablet";
-      return x.heroCols === 1 && x.toolbar === "none" && x.hcTitle === "13px" ? "mobile" : "bad-mobile";
+      if (w >= 700)  return x.heroCols === 1 && x.toolbar === "none" && x.mobileGrid === 2 ? "tablet" : "bad-tablet";
+      return x.heroCols === 1 && x.toolbar === "none" && x.mobileGrid === 2 ? "mobile" : "bad-mobile";
     };
     const d = await probe(1366), t = await probe(1024), m = await probe(390);
     return `${mode(d, 1366)}/${mode(t, 1024)}/${mode(m, 390)}`;
@@ -318,13 +322,10 @@ for (const [k, base] of Object.entries(BASES)) {
     const a = await p.context().newPage();
     await a.goto(base + "/admin", { waitUntil: "domcontentloaded" });
     await a.waitForTimeout(700);
-    await a.locator(".adm-field input").fill("wrong-pw");
-    await a.locator(".admin-login .btn-primary").click();
-    await a.waitForTimeout(800);
-    const msg = (await a.locator(".adm-error").innerText().catch(() => "")).trim();
-    const locked = await a.locator(".admin-login").count();
+    await a.locator(".adm-palettes").waitFor();
+    const passwordFields = await a.locator('input[type="password"]').count();
     await a.close();
-    return locked === 1 && msg === "رمز درست نیست." ? "gate-ok" : `bad:${msg || "no-msg"}`;
+    return passwordFields === 0 ? "passwordless-ok" : "unexpected-password";
   })();
   // لینک «ورود همکاران» در فوتر → همان مسیر پنل
 

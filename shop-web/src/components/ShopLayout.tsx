@@ -1,7 +1,7 @@
 // راهنمای فایل: پوستهٔ مشترک فروشگاه — آینهٔ Components/Layout/ShopLayout.razor.
 // هدر با لوگو، جست‌وجو، علاقه‌مندی، مقایسه، حساب و سبد؛ نوار منوی اصلی؛ فوتر.
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Glyph } from "./Glyph";
 import { cart, useCartVersion } from "../cart";
@@ -9,6 +9,7 @@ import { compareList, wishlist, useList } from "../lists";
 import { faNum, type ShopData } from "../data";
 
 export function ShopLayout({ data }: { data: ShopData }) {
+  useEffect(() => { (window as unknown as {shopAccess: {init: () => void}}).shopAccess.init(); }, []);
   useCartVersion();
   useList(wishlist);
   useList(compareList);
@@ -36,6 +37,7 @@ export function ShopLayout({ data }: { data: ShopData }) {
 
   return (
     <div className="shop">
+      <a className="skip-link" href="#shop-main">پرش به محتوا</a>
       <header className="sh-head">
         <div className="sh-bar">
           <Link className="brand" to="/">
@@ -57,17 +59,17 @@ export function ShopLayout({ data }: { data: ShopData }) {
           </form>
 
           <div className="head-tools">
-            <Link className={`tool ${on("/wishlist") ? "on" : ""}`} to="/wishlist" title="علاقه‌مندی‌ها">
+            <Link className={`tool ${on("/wishlist") ? "on" : ""}`} to="/wishlist" title="علاقه‌مندی‌ها" aria-label="علاقه‌مندی‌ها">
               <Glyph name="heart" strokeWidth={1.7} />
               {wishCount > 0 && <span className="tool-num num">{faNum(wishCount)}</span>}
               <span className="tool-label">علاقه‌مندی</span>
             </Link>
-            <Link className={`tool ${on("/compare") ? "on" : ""}`} to="/compare" title="مقایسهٔ محصولات">
+            <Link className={`tool ${on("/compare") ? "on" : ""}`} to="/compare" title="مقایسهٔ محصولات" aria-label="مقایسهٔ محصولات">
               <Glyph name="compare" strokeWidth={1.7} />
               {cmpCount > 0 && <span className="tool-num num">{faNum(cmpCount)}</span>}
               <span className="tool-label">مقایسه</span>
             </Link>
-            <Link className={`tool ${on("/account") ? "on" : ""}`} to="/account" title="پنل کاربری">
+            <Link className={`tool ${on("/account") ? "on" : ""}`} to="/account" title="پنل کاربری" aria-label="پنل کاربری">
               <Glyph name="user" strokeWidth={1.7} />
               <span className="tool-label">حساب من</span>
             </Link>
@@ -98,7 +100,7 @@ export function ShopLayout({ data }: { data: ShopData }) {
         </nav>
       </header>
 
-      <main className="sh-main">
+      <main className="sh-main" id="shop-main" tabIndex={-1}>
         <Outlet />
       </main>
 
@@ -135,6 +137,7 @@ export function ShopLayout({ data }: { data: ShopData }) {
         <div className="foot-end">
           <span>© ۱۴۰۵ {data.store.name} — همهٔ حقوق محفوظ است.</span>
           <span className="num">{data.store.address}</span>
+          <button className="color-toggle" type="button" onClick={() => (window as unknown as {shopAccess: {toggleColor: () => void}}).shopAccess.toggleColor()}>تغییر حالت روشن/تاریک</button>
           <Link className="foot-staff" to="/admin" aria-label="ورود همکاران — پنل مدیریت سایت">
             <Glyph name="user" strokeWidth={1.8} />ورود همکاران
           </Link>
