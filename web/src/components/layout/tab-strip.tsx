@@ -776,8 +776,8 @@ export function TabStrip({ tabs, activeCode, section, onSelect, onClose, onHeigh
             }}
             style={{ display: "block", width: "max-content", whiteSpace: "pre" }}
           >
-            <span style={{ fontSize: 11.5, fontWeight: 400 }}>{t.label}</span>
-            <span style={{ fontSize: 11.5, fontWeight: 700 }}>{t.label}</span>
+            <span style={{ fontSize: "0.71875rem", fontWeight: 400 }}>{t.label}</span>
+            <span style={{ fontSize: "0.71875rem", fontWeight: 700 }}>{t.label}</span>
           </span>
         ))}
       </div>
@@ -883,7 +883,7 @@ export function TabStrip({ tabs, activeCode, section, onSelect, onClose, onHeigh
               // با gap:5 سه فاصله (۱۵px) می‌شد و ۵px اضافه از متن می‌خورد؛
               // اندازه‌گیری: متن ۲۹.۶px در ۲۶px جا نمی‌شد → «فر…».
               gap: 0,
-              fontSize: 11.5,
+              fontSize: "0.71875rem",
               lineHeight: 1,
               fontWeight: active ? 700 : 400,
               cursor: "pointer",
@@ -972,7 +972,7 @@ export function TabStrip({ tabs, activeCode, section, onSelect, onClose, onHeigh
                 // Background=Forest با Opacity .08 روی صورت
                 background: "hsl(var(--forest) / 0.08)",
                 color: "hsl(var(--muted))",
-                fontSize: 11,
+                fontSize: "0.6875rem",
                 lineHeight: 1
               }}
               onMouseEnter={(e) => {
@@ -1012,7 +1012,7 @@ export function TabStrip({ tabs, activeCode, section, onSelect, onClose, onHeigh
             position: "absolute",
             right: M.viewportInset,
             top: M.tabRowTop,
-            fontSize: 10,
+            fontSize: "0.625rem",
             color: "hsl(var(--muted))"
           }}
         >

@@ -16,7 +16,7 @@ export function FieldControl({ field, span = 4 }: { field: FormField; span?: num
   const controlId = useId();
   return (
     <div style={{ gridColumn: `span ${span} / span ${span}` }} className="accounting-field flex min-w-0 flex-col gap-[3px]">
-      <label htmlFor={controlId} className="text-muted" style={{ fontSize: "var(--fs-hint, 10px)" }}>
+      <label htmlFor={controlId} className="text-muted" style={{ fontSize: "var(--fs-hint, 0.625rem)" }}>
         {field.label}
         {field.required && <span className="req">*</span>}
       </label>
@@ -25,7 +25,7 @@ export function FieldControl({ field, span = 4 }: { field: FormField; span?: num
           id={controlId}
           type="button"
           className="flex w-full items-center gap-2 border border-line bg-paper px-2 text-start text-sage transition-colors hover:border-line-strong"
-          style={{ height: 28, borderRadius: "var(--radius-field, 8px)", fontSize: "var(--fs-cell, 12px)" }}
+          style={{ height: 28, borderRadius: "var(--radius-field, 8px)", fontSize: "var(--fs-cell, 0.75rem)" }}
         >
           <Icon className="h-3.5 w-3.5 flex-none text-sage" />
           <span className="flex-1 truncate">{field.placeholder}</span>
@@ -36,7 +36,7 @@ export function FieldControl({ field, span = 4 }: { field: FormField; span?: num
           id={controlId}
           type="button"
           className="flex w-full items-center justify-center gap-2 border border-dashed border-line-strong/60 bg-mint/40 text-forest transition-colors hover:bg-mint"
-          style={{ height: 28, borderRadius: "var(--radius-field, 8px)", fontSize: "var(--fs-cell, 12px)" }}
+          style={{ height: 28, borderRadius: "var(--radius-field, 8px)", fontSize: "var(--fs-cell, 0.75rem)" }}
         >
           <Paperclip className="h-3.5 w-3.5" />
           {field.placeholder}
@@ -52,7 +52,7 @@ export function FieldControl({ field, span = 4 }: { field: FormField; span?: num
               "h-7 border-line bg-paper px-2 py-0 shadow-none focus-visible:ring-1",
               field.kind === "number" && "text-left num"
             )}
-            style={{ borderRadius: "var(--radius-field, 8px)", fontSize: "var(--fs-cell, 12px)" }}
+            style={{ borderRadius: "var(--radius-field, 8px)", fontSize: "var(--fs-cell, 0.75rem)" }}
             placeholder={field.placeholder === "—" ? "" : field.placeholder}
             inputMode={field.kind === "number" ? "decimal" : undefined}
             readOnly
@@ -98,7 +98,7 @@ export function GridTable({ form, rows }: { form: FormShellModel; rows: GridRow[
     >
       <table
         className="accounting-data-table w-full border-collapse"
-        style={{ fontSize: "var(--fs-cell, 12px)" }}
+        style={{ fontSize: "var(--fs-cell, 0.75rem)" }}
       >
         <thead>
           <tr>
@@ -129,7 +129,7 @@ export function GridTable({ form, rows }: { form: FormShellModel; rows: GridRow[
             return (
               <tr
                 key={row.rowNumber}
-                style={{ height: 22, lineHeight: "22px" }}
+                style={{ height: 22, lineHeight: 1.6 }}
                 className={cn(
                   "transition-colors",
                   isSel
@@ -158,7 +158,7 @@ export function GridTable({ form, rows }: { form: FormShellModel; rows: GridRow[
                         style={{
                           padding: "0 7px",
                           height: 22,
-                          lineHeight: "22px",
+                          lineHeight: 1.6,
                           textAlign: "start",
                           whiteSpace: "nowrap"
                         }}
@@ -175,7 +175,7 @@ export function GridTable({ form, rows }: { form: FormShellModel; rows: GridRow[
                         style={{
                           padding: "0 7px",
                           height: 22,
-                          lineHeight: "22px",
+                          lineHeight: 1.6,
                           borderBottom:
                             "1px solid color-mix(in srgb, hsl(var(--line)) 60%, transparent)"
                         }}
@@ -260,7 +260,7 @@ export function StatusBadge({ status }: { status: GridRow["status"] }) {
   const tone = status === "approved" ? "good" : status === "closed" ? "neutral" : status === "draft" ? "warn" : "forest";
   // پیل وضعیت داخل سلول — فشرده تا ارتفاع ردیف ۲۲px بماند (مثل اصلی)
   return (
-    <Badge tone={tone} className="!py-0 leading-[16px]" style={{ fontSize: 10 }}>
+    <Badge tone={tone} className="!py-0 leading-[1.6]" style={{ fontSize: "0.625rem" }}>
       {statusLabel(status)}
     </Badge>
   );

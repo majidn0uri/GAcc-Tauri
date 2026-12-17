@@ -135,7 +135,7 @@ export function Sidebar({ section, expanded = false }: { section?: string; expan
                   width: 26,
                   height: 26,
                   borderRadius: 9,
-                  fontSize: 13,
+                  fontSize: "0.8125rem",
                   // SideBadgeGradient: StartPoint 0.15,0 → EndPoint 0.85,1
                   backgroundImage:
                     "linear-gradient(135deg, hsl(var(--side-badge-0)) 0%, hsl(var(--side-badge-1)) 100%)"
@@ -146,11 +146,11 @@ export function Sidebar({ section, expanded = false }: { section?: string; expan
               <span className="min-w-0 flex-1 leading-[1.35]">
                 <span
                   className="block truncate font-medium text-sidebar-ink"
-                  style={{ fontSize: 12.5 }}
+                  style={{ fontSize: "0.78125rem" }}
                 >
                   {currentUnit.title}
                 </span>
-                <span className="block truncate text-sidebar-muted" style={{ fontSize: 10 }}>
+                <span className="block truncate text-sidebar-muted" style={{ fontSize: "0.625rem" }}>
                   {toPersianDigits(currentUnit.count)} فرم · {toPersianDigits(groups.length)} زیربخش
                 </span>
               </span>
@@ -232,7 +232,7 @@ export function Sidebar({ section, expanded = false }: { section?: string; expan
                   <button
                     onClick={() => toggleGroup(group.title)}
                     aria-expanded={open}
-                    className="flex w-full items-center rounded-[9px] text-[12.5px] text-sidebar-ink-soft transition-colors hover:bg-sidebar-hover"
+                    className="flex w-full items-center rounded-[9px] text-[0.78125rem] text-sidebar-ink-soft transition-colors hover:bg-sidebar-hover"
                     style={{ gap: 8, padding: "5px 10px" }}
                   >
                     <ChevronDown
@@ -249,7 +249,7 @@ export function Sidebar({ section, expanded = false }: { section?: string; expan
                         height: 22,
                         borderRadius: 8,
                         border: "1px solid rgba(220,244,127,0.4)",
-                        fontSize: 12,
+                        fontSize: "0.75rem",
                         // .f-grp .gi { background: lime-soft; color: forest }
                         // .f-grp.open .gi { background: linear-gradient(160deg, forest, forest-deep); color: lime }
                         // HSL محاسبه‌شده از Palette.Olive.xaml (نه توکن سراسری،
@@ -307,7 +307,7 @@ export function Sidebar({ section, expanded = false }: { section?: string; expan
                               style={({ isActive }) => ({
                                 borderRadius: 9,
                                 padding: "5px 8px",
-                                fontSize: 12.5,
+                                fontSize: "0.78125rem",
                                 marginInlineEnd: 4,
                                 ...(isActive
                                   ? {

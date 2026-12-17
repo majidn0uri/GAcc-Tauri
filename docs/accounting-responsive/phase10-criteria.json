@@ -1,0 +1,24 @@
+[
+  {
+    "id": "AC-AUDIT1-FONT-01",
+    "sources": [
+      "responsive-pro-lab-099",
+      "responsive-pro-lab-101",
+      "responsive-pro-lab-103",
+      "native-adaptive-lab-016"
+    ],
+    "criterion": "Accounting DOM typography follows actual Chromium default-font preference16\u219232 with proportional line heights and no observed vertical control clipping in scoped96contexts.",
+    "evidence": "evidence/audit-part1-fixes.json",
+    "limits": "Not OS Text Size, native WPF font handling, AT, all forms or all chart/canvas text."
+  },
+  {
+    "id": "AC-AUDIT1-GRID-01",
+    "sources": [
+      "native-adaptive-lab-015",
+      "responsive-pro-lab-107"
+    ],
+    "criterion": "Text growth must not collapse the rows grid; scoped default-font tests and real page zoom regression preserve positive usable/reachable grid.",
+    "evidence": "evidence/audit-part1-fixes.json",
+    "limits": "No physical mobile keyboard, native monitor transitions or full data usability certification."
+  }
+]

@@ -89,7 +89,7 @@ export function TitleBar({
 
       {/* شناسهٔ فرم */}
       <div className="min-w-0 leading-tight">
-        <div className="truncate text-[13px] font-bold text-ink">{title}</div>
+        <div className="truncate text-[0.8125rem] font-bold text-ink">{title}</div>
         {subtitle && <div className="truncate text-2xs text-muted">{subtitle}</div>}
       </div>
 
