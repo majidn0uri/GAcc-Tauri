@@ -1,0 +1,30 @@
+{
+  "repository": "majidn0uri/GAcc-Tauri",
+  "runId": 50143705408,
+  "sourceCommit": "61e42698efb2f8df9fc8ee74abc54b11b33dd53e",
+  "artifactPayloadSha256": "477d89d905d7a911df810181c6cc3d8c80c2d48baae6603d8adba4734b5fb10d",
+  "result": {
+    "passed": false,
+    "runtime": "Windows Tauri native process and HWND",
+    "processAliveAfterStartup": true,
+    "windowWithinCurrentWorkArea": false,
+    "positiveClientArea": true,
+    "sampledDpi": 96,
+    "window": {
+      "Left": 0,
+      "Top": 0,
+      "Right": 1044,
+      "Bottom": 788
+    },
+    "workArea": {
+      "Left": 0,
+      "Top": 0,
+      "Right": 1024,
+      "Bottom": 720
+    },
+    "frontendContentAndInteraction": "not-verified",
+    "dpiTransitions": "not-tested",
+    "multiMonitorMove": "not-tested",
+    "physicalPrinter": "not-tested"
+  }
+}

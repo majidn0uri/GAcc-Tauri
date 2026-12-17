@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useId } from "react";
 import {
   ArrowLeftRight, CalendarDays, ChevronDown, Paperclip, Upload, Hash, Type, ListFilter
 } from "lucide-react";
@@ -13,14 +13,16 @@ const KIND_ICON = { number: Hash, text: Type, select: ListFilter, date: Calendar
 
 export function FieldControl({ field, span = 4 }: { field: FormField; span?: number }) {
   const Icon = KIND_ICON[field.kind];
+  const controlId = useId();
   return (
-    <div style={{ gridColumn: `span ${span} / span ${span}` }} className="flex min-w-0 flex-col gap-[3px]">
-      <label className="text-muted" style={{ fontSize: "var(--fs-hint, 10px)" }}>
+    <div style={{ gridColumn: `span ${span} / span ${span}` }} className="accounting-field flex min-w-0 flex-col gap-[3px]">
+      <label htmlFor={controlId} className="text-muted" style={{ fontSize: "var(--fs-hint, 10px)" }}>
         {field.label}
         {field.required && <span className="req">*</span>}
       </label>
       {field.kind === "select" ? (
         <button
+          id={controlId}
           type="button"
           className="flex w-full items-center gap-2 border border-line bg-paper px-2 text-start text-sage transition-colors hover:border-line-strong"
           style={{ height: 28, borderRadius: "var(--radius-field, 8px)", fontSize: "var(--fs-cell, 12px)" }}
@@ -31,6 +33,7 @@ export function FieldControl({ field, span = 4 }: { field: FormField; span?: num
         </button>
       ) : field.kind === "upload" ? (
         <button
+          id={controlId}
           type="button"
           className="flex w-full items-center justify-center gap-2 border border-dashed border-line-strong/60 bg-mint/40 text-forest transition-colors hover:bg-mint"
           style={{ height: 28, borderRadius: "var(--radius-field, 8px)", fontSize: "var(--fs-cell, 12px)" }}
@@ -41,6 +44,8 @@ export function FieldControl({ field, span = 4 }: { field: FormField; span?: num
       ) : (
         <div className="relative">
           <Input
+            id={controlId}
+            aria-required={field.required || undefined}
             dir={field.kind === "number" || field.kind === "date" ? "ltr" : "rtl"}
             className={cn(
               // `.fld .inp` نسخهٔ اصلی: ارتفاع ۲۸px · شعاع radius-field · پس‌زمینهٔ paper
@@ -83,19 +88,23 @@ export function GridTable({ form, rows }: { form: FormShellModel; rows: GridRow[
       // `.gwrap { overflow:auto; min-height:0 }` + پرکردن فضای آزاد زون گرید؛
       // بدون `flex-1` جدول فقط ارتفاع محتوا را می‌گرفت و پایین زون خالی می‌ماند.
       className="gwrap min-h-0 flex-1 overflow-auto"
+      role="region"
+      aria-label="جدول ردیف‌های فرم؛ پیمایش افقی و عمودی"
+      tabIndex={0}
       // `direction:rtl` صریح: ترتیب ستون‌ها باید از **راست به چپ** باشد مثل نسخهٔ
       // .NET. ریشهٔ برنامه و <html> هر دو rtl هستند، ولی این تضمین می‌کند اگر
       // یک Provider/قاب بالادست جهت را عوض کند، گرید همچنان راست‌به‌چپ بماند.
       style={{ overscrollBehavior: "contain", direction: "rtl" }}
     >
       <table
-        className="w-full border-collapse"
+        className="accounting-data-table w-full border-collapse"
         style={{ fontSize: "var(--fs-cell, 12px)" }}
       >
         <thead>
           <tr>
             {form.gridColumns.map((col, i, arr) => (
               <th
+                scope="col"
                 key={col.key}
                 className={cn(
                   "sticky top-0 z-[1] whitespace-nowrap border-b border-line bg-sand text-start font-medium text-muted",

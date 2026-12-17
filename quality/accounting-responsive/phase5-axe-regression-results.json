@@ -1,0 +1,41 @@
+[
+  {
+    "stack": "react",
+    "width": 1440,
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "count": 3
+      }
+    ]
+  },
+  {
+    "stack": "react",
+    "width": 390,
+    "violations": [],
+    "incomplete": []
+  },
+  {
+    "stack": "blazor",
+    "width": 1440,
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "count": 7
+      }
+    ]
+  },
+  {
+    "stack": "blazor",
+    "width": 390,
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "count": 6
+      }
+    ]
+  }
+]

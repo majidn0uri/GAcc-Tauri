@@ -1,0 +1,122 @@
+[
+  {
+    "stack": "react",
+    "tab": "fields",
+    "width": 1440,
+    "documentWidth": 1440,
+    "viewport": 1440,
+    "controlCount": 12,
+    "clips": [],
+    "columns": "216px 216px 216px 216px 216px"
+  },
+  {
+    "stack": "react",
+    "tab": "fields",
+    "width": 390,
+    "documentWidth": 390,
+    "viewport": 390,
+    "controlCount": 12,
+    "clips": [],
+    "columns": "304px"
+  },
+  {
+    "stack": "react",
+    "tab": "fields",
+    "width": 320,
+    "documentWidth": 320,
+    "viewport": 320,
+    "controlCount": 12,
+    "clips": [],
+    "columns": "234px"
+  },
+  {
+    "stack": "react",
+    "tab": "rows",
+    "width": 1440,
+    "documentWidth": 1440,
+    "viewport": 1440,
+    "controlCount": 5,
+    "clips": [],
+    "columns": null
+  },
+  {
+    "stack": "react",
+    "tab": "rows",
+    "width": 390,
+    "documentWidth": 390,
+    "viewport": 390,
+    "controlCount": 5,
+    "clips": [],
+    "columns": null
+  },
+  {
+    "stack": "react",
+    "tab": "rows",
+    "width": 320,
+    "documentWidth": 320,
+    "viewport": 320,
+    "controlCount": 5,
+    "clips": [],
+    "columns": null
+  },
+  {
+    "stack": "blazor",
+    "tab": "fields",
+    "width": 1440,
+    "documentWidth": 1440,
+    "viewport": 1440,
+    "controlCount": 13,
+    "clips": [],
+    "columns": "220.797px 220.797px 220.797px 220.797px 220.812px"
+  },
+  {
+    "stack": "blazor",
+    "tab": "fields",
+    "width": 390,
+    "documentWidth": 390,
+    "viewport": 390,
+    "controlCount": 13,
+    "clips": [],
+    "columns": "312px"
+  },
+  {
+    "stack": "blazor",
+    "tab": "fields",
+    "width": 320,
+    "documentWidth": 320,
+    "viewport": 320,
+    "controlCount": 13,
+    "clips": [],
+    "columns": "242px"
+  },
+  {
+    "stack": "blazor",
+    "tab": "rows",
+    "width": 1440,
+    "documentWidth": 1440,
+    "viewport": 1440,
+    "controlCount": 18,
+    "clips": [],
+    "columns": "220.797px 220.797px 220.797px 220.797px 220.812px"
+  },
+  {
+    "stack": "blazor",
+    "tab": "rows",
+    "width": 390,
+    "documentWidth": 390,
+    "viewport": 390,
+    "controlCount": 18,
+    "clips": [],
+    "columns": "312px"
+  },
+  {
+    "stack": "blazor",
+    "tab": "rows",
+    "width": 320,
+    "documentWidth": 320,
+    "viewport": 320,
+    "controlCount": 18,
+    "clips": [],
+    "columns": "242px"
+  }
+]

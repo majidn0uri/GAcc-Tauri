@@ -1,0 +1,82 @@
+name: Accounting native layout checks
+on:
+  push:
+    branches: [feature/accounting-responsive]
+    paths:
+      - "quality/accounting-responsive/**"
+      - "web/**"
+      - "src-tauri/**"
+      - "pc/**"
+      - "shared/GAcc.Forms/**"
+      - ".github/workflows/accounting-native-layout.yml"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'web/**'
+      - 'src-tauri/**'
+      - 'quality/accounting-responsive/**'
+      - '.github/workflows/accounting-native-layout.yml'
+permissions:
+  contents: read
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python quality/accounting-responsive/check-traceability.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: node quality/accounting-responsive/native-layout-tests.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: accounting-layout-policy
+          path: quality/accounting-responsive/phase6-policy-results.json
+  ipc-fallback-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Run browser IPC fallback contract (not native)
+        run: |
+          npm run dev --workspace web -- --host 127.0.0.1 --port 5175 --strictPort > accounting-vite.log 2>&1 &
+          node quality/accounting-responsive/phase8-ipc-fallback-tests.cjs
+          node quality/accounting-responsive/phase9-dom-handshake-tests.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: accounting-ipc-fallback
+          path: |
+            phase8-ipc-fallback-results.json
+            phase9-dom-handshake-results.json
+            accounting-vite.log
+  tauri-windows-build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - run: npm ci
+      - run: npm run tauri:build -- --no-bundle
+      - name: Check actual native startup window
+        shell: powershell
+        run: ./quality/accounting-responsive/tauri-window-smoke.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: accounting-tauri-window
+          path: |
+            tauri-window-result.json
+            tauri-window.png
+            tauri-layout-diagnostics.log
+            tauri-dom-ready.json

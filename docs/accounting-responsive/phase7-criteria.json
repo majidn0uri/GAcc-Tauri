@@ -1,0 +1,33 @@
+[
+  {
+    "id": "AC-WINDOW-01",
+    "sources": [
+      "native-adaptive-lab-024",
+      "native-adaptive-lab-107",
+      "native-adaptive-lab-118"
+    ],
+    "criterion": "Displayed WPF full-window fields/rows remain reachable at1280x800,1050x760,1049x760,900x560,1280x560 for3forms.",
+    "before": "6 of30 contexts failed; rows grid height0 in both560-height cases for each form.",
+    "after": "30/30 passed on Windows runner after scroll-host/minimum-grid fix;900x560 example grid218.4DIP.",
+    "sourceCommit": "8248afd391c7208d971bd1cab3245a40c07daba7",
+    "limits": "Runner DPI sampled at startup; no monitor transition, physical device, AT, real populated financial data or all-form certification."
+  },
+  {
+    "id": "AC-WPF-PANEL-02",
+    "sources": [
+      "native-adaptive-lab-111"
+    ],
+    "criterion": "Run panel264-case harness in real Windows WPF runtime rather than only cross-build.",
+    "status": "passed Windows runner; original artifact preserved with sourceSHA.",
+    "limits": "Panel measure/arrange, not full application input or OS text/DPI settings."
+  },
+  {
+    "id": "AC-TAURI-BUILD-01",
+    "sources": [
+      "native-adaptive-lab-021"
+    ],
+    "criterion": "Native Windows Tauri release executable compiles with frontend and capability configuration.",
+    "status": "passed run50141411992 at a32c9c3; release gacc.exe built without installer bundling.",
+    "limits": "Build only. Startup HWND smoke added at61e4269; final result must be fetched separately."
+  }
+]

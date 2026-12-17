@@ -1,4 +1,6 @@
-import { useEffect, useRef } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { useCompactLayout, useMobileLayout } from "@/hooks/use-layout-mode";
+import { useEffect, useRef, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useUI } from "@/stores/ui-store";
 import { Sidebar } from "@/components/layout/sidebar";
@@ -24,7 +26,12 @@ export function AppShell() {
   const user = useSession((s) => s.user);
   const navigate = useNavigate();
   const location = useLocation();
-  const railCollapsed = useUI((s) => s.railCollapsed);
+  const mobileLayout = useMobileLayout();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const preferredRail = useUI((s) => s.railCollapsed);
+  const compactLayout = useCompactLayout();
+  useEffect(() => setDrawerOpen(false), [mobileLayout, compactLayout, location.pathname]);
+  const railCollapsed = compactLayout || preferredRail;
 
   // مهمان باید از هر ناوبری جان سالم به‌در ببرد: سایدبار و تب‌ها با
   // `?guest=1` ساخته نمی‌شوند، پس پرچم را یک بار می‌بینیم و نگه می‌داریم.
@@ -61,17 +68,40 @@ export function AppShell() {
       }}
     >
     <div
-      className="grid h-full overflow-hidden bg-paper"
+      data-mobile={mobileLayout || undefined}
+      className="accounting-shell grid h-full overflow-hidden bg-paper"
       style={{
-        gridTemplateColumns: `calc(${railCollapsed ? "54px" : "204px"} + 10px) 1fr`,
+        gridTemplateColumns: `calc(${railCollapsed ? "54px" : "204px"} + 10px) minmax(0, 1fr)`,
         gridTemplateRows: "auto minmax(0, 1fr) auto",
         gridTemplateAreas: '"side tbar" "side tabzone" "side sbar"'
       }}
     >
-      <Sidebar section={form?.section} />
+      {compactLayout ? (
+        <>
+        {!mobileLayout && <Sidebar section={form?.section} />}
+        <Dialog.Root open={drawerOpen} onOpenChange={setDrawerOpen}>
+          <Dialog.Portal>
+            <Dialog.Overlay className="accounting-drawer-overlay" />
+            <Dialog.Content id="accounting-drawer" className="accounting-drawer" aria-describedby={undefined}
+              onCloseAutoFocus={(event) => {
+                event.preventDefault();
+                const trigger = document.getElementById("accounting-sidebar-trigger") as HTMLButtonElement | null;
+                if (trigger && !trigger.disabled) trigger.focus();
+                else (document.querySelector(".accounting-title") as HTMLElement | null)?.focus();
+              }}>
+              <Dialog.Title className="sr-only">فهرست فرم‌ها</Dialog.Title>
+              <Dialog.Close className="accounting-drawer-close" aria-label="بستن فهرست">×</Dialog.Close>
+              <Sidebar section={form?.section} expanded />
+            </Dialog.Content>
+          </Dialog.Portal>
+        </Dialog.Root>
+        </>
+      ) : <Sidebar section={form?.section} />}
 
       <div style={{ gridArea: "tbar" }}>
         <TitleBar
+          onToggleSidebar={compactLayout ? () => setDrawerOpen(true) : undefined}
+          sidebarOpen={drawerOpen}
           title={form ? form.title : "داشبورد مدیریتی"}
           subtitle={
             form

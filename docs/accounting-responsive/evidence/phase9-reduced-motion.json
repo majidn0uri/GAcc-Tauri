@@ -1,0 +1,278 @@
+[
+  {
+    "stack": "react",
+    "code": "BGT-AGR-01",
+    "width": 390,
+    "before": {
+      "animation": 3,
+      "transition": 2,
+      "iterations": "infinite",
+      "scroll": "smooth",
+      "excessive": 46,
+      "formPresent": true
+    },
+    "reduced": {
+      "animation": 0.00001,
+      "transition": 0.00001,
+      "iterations": "1",
+      "scroll": "auto",
+      "excessive": 0,
+      "formPresent": true
+    },
+    "passed": true,
+    "nativeRuntime": false
+  },
+  {
+    "stack": "react",
+    "code": "BGT-AGR-01",
+    "width": 1280,
+    "before": {
+      "animation": 3,
+      "transition": 2,
+      "iterations": "infinite",
+      "scroll": "smooth",
+      "excessive": 77,
+      "formPresent": true
+    },
+    "reduced": {
+      "animation": 0.00001,
+      "transition": 0.00001,
+      "iterations": "1",
+      "scroll": "auto",
+      "excessive": 0,
+      "formPresent": true
+    },
+    "passed": true,
+    "nativeRuntime": false
+  },
+  {
+    "stack": "react",
+    "code": "BGT-AGR-03",
+    "width": 390,
+    "before": {
+      "animation": 3,
+      "transition": 2,
+      "iterations": "infinite",
+      "scroll": "smooth",
+      "excessive": 46,
+      "formPresent": true
+    },
+    "reduced": {
+      "animation": 0.00001,
+      "transition": 0.00001,
+      "iterations": "1",
+      "scroll": "auto",
+      "excessive": 0,
+      "formPresent": true
+    },
+    "passed": true,
+    "nativeRuntime": false
+  },
+  {
+    "stack": "react",
+    "code": "BGT-AGR-03",
+    "width": 1280,
+    "before": {
+      "animation": 3,
+      "transition": 2,
+      "iterations": "infinite",
+      "scroll": "smooth",
+      "excessive": 77,
+      "formPresent": true
+    },
+    "reduced": {
+      "animation": 0.00001,
+      "transition": 0.00001,
+      "iterations": "1",
+      "scroll": "auto",
+      "excessive": 0,
+      "formPresent": true
+    },
+    "passed": true,
+    "nativeRuntime": false
+  },
+  {
+    "stack": "react",
+    "code": "BGT-AGR-19",
+    "width": 390,
+    "before": {
+      "animation": 3,
+      "transition": 2,
+      "iterations": "infinite",
+      "scroll": "smooth",
+      "excessive": 46,
+      "formPresent": true
+    },
+    "reduced": {
+      "animation": 0.00001,
+      "transition": 0.00001,
+      "iterations": "1",
+      "scroll": "auto",
+      "excessive": 0,
+      "formPresent": true
+    },
+    "passed": true,
+    "nativeRuntime": false
+  },
+  {
+    "stack": "react",
+    "code": "BGT-AGR-19",
+    "width": 1280,
+    "before": {
+      "animation": 3,
+      "transition": 2,
+      "iterations": "infinite",
+      "scroll": "smooth",
+      "excessive": 77,
+      "formPresent": true
+    },
+    "reduced": {
+      "animation": 0.00001,
+      "transition": 0.00001,
+      "iterations": "1",
+      "scroll": "auto",
+      "excessive": 0,
+      "formPresent": true
+    },
+    "passed": true,
+    "nativeRuntime": false
+  },
+  {
+    "stack": "blazor",
+    "code": "BGT-AGR-01",
+    "width": 390,
+    "before": {
+      "animation": 3,
+      "transition": 2,
+      "iterations": "infinite",
+      "scroll": "smooth",
+      "excessive": 38,
+      "formPresent": true
+    },
+    "reduced": {
+      "animation": 0.00001,
+      "transition": 0.00001,
+      "iterations": "1",
+      "scroll": "auto",
+      "excessive": 0,
+      "formPresent": true
+    },
+    "passed": true,
+    "nativeRuntime": false
+  },
+  {
+    "stack": "blazor",
+    "code": "BGT-AGR-01",
+    "width": 1280,
+    "before": {
+      "animation": 3,
+      "transition": 2,
+      "iterations": "infinite",
+      "scroll": "smooth",
+      "excessive": 38,
+      "formPresent": true
+    },
+    "reduced": {
+      "animation": 0.00001,
+      "transition": 0.00001,
+      "iterations": "1",
+      "scroll": "auto",
+      "excessive": 0,
+      "formPresent": true
+    },
+    "passed": true,
+    "nativeRuntime": false
+  },
+  {
+    "stack": "blazor",
+    "code": "BGT-AGR-03",
+    "width": 390,
+    "before": {
+      "animation": 3,
+      "transition": 2,
+      "iterations": "infinite",
+      "scroll": "smooth",
+      "excessive": 38,
+      "formPresent": true
+    },
+    "reduced": {
+      "animation": 0.00001,
+      "transition": 0.00001,
+      "iterations": "1",
+      "scroll": "auto",
+      "excessive": 0,
+      "formPresent": true
+    },
+    "passed": true,
+    "nativeRuntime": false
+  },
+  {
+    "stack": "blazor",
+    "code": "BGT-AGR-03",
+    "width": 1280,
+    "before": {
+      "animation": 3,
+      "transition": 2,
+      "iterations": "infinite",
+      "scroll": "smooth",
+      "excessive": 38,
+      "formPresent": true
+    },
+    "reduced": {
+      "animation": 0.00001,
+      "transition": 0.00001,
+      "iterations": "1",
+      "scroll": "auto",
+      "excessive": 0,
+      "formPresent": true
+    },
+    "passed": true,
+    "nativeRuntime": false
+  },
+  {
+    "stack": "blazor",
+    "code": "BGT-AGR-19",
+    "width": 390,
+    "before": {
+      "animation": 3,
+      "transition": 2,
+      "iterations": "infinite",
+      "scroll": "smooth",
+      "excessive": 38,
+      "formPresent": true
+    },
+    "reduced": {
+      "animation": 0.00001,
+      "transition": 0.00001,
+      "iterations": "1",
+      "scroll": "auto",
+      "excessive": 0,
+      "formPresent": true
+    },
+    "passed": true,
+    "nativeRuntime": false
+  },
+  {
+    "stack": "blazor",
+    "code": "BGT-AGR-19",
+    "width": 1280,
+    "before": {
+      "animation": 3,
+      "transition": 2,
+      "iterations": "infinite",
+      "scroll": "smooth",
+      "excessive": 38,
+      "formPresent": true
+    },
+    "reduced": {
+      "animation": 0.00001,
+      "transition": 0.00001,
+      "iterations": "1",
+      "scroll": "auto",
+      "excessive": 0,
+      "formPresent": true
+    },
+    "passed": true,
+    "nativeRuntime": false
+  }
+]

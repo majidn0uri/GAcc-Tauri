@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "inventoryItems": 332,
+  "acceptanceCriteria": 23,
+  "mappedItems": 23,
+  "statuses": {
+    "pending-individual-review": 309,
+    "partially-covered-phase6": 4,
+    "partially-covered-phase7": 4,
+    "partially-covered-phase8": 2,
+    "partially-covered-phase4": 3,
+    "partially-covered-phase3": 2,
+    "partially-covered-phase2": 4,
+    "partially-covered-phase5": 3,
+    "partially-covered-phase9": 1
+  },
+  "errors": [],
+  "meaning": "Reference integrity only. Mapped, partial or pending is NOT accepted or implemented."
+}

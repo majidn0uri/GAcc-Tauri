@@ -1,0 +1,15 @@
+{
+  "repository": "majidn0uri/GAcc-DotNet",
+  "runId": 50141422016,
+  "sourceCommit": "5c32447a8c99458d403e954beeca5317d9ac497a",
+  "url": "https://github.com/majidn0uri/GAcc-DotNet/actions/runs/50141422016",
+  "artifactPayloadSha256": "d127c1e6422d34cf4f97e7c1a1b4602e38fa5e15d86b20c41f5c9824485c9b81",
+  "result": {
+    "passed": true,
+    "panelContexts": 264,
+    "runtime": "Windows WPF",
+    "osDpiChanges": "not-tested",
+    "multiMonitor": "not-tested",
+    "physicalDevices": "not-tested"
+  }
+}

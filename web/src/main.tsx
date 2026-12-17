@@ -1,3 +1,5 @@
+import { reportNativeDomReady } from "@/lib/report-native-dom-ready";
+import { fitNativeWindow } from "@/lib/fit-native-window";
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { RouterProvider } from "react-router-dom";
@@ -94,4 +96,7 @@ root.render(
 );
 
 // دو rAF یعنی مرورگر دست‌کم یک فریم واقعی کشیده است.
-requestAnimationFrame(() => requestAnimationFrame(() => void focusWindow()));
+requestAnimationFrame(() => requestAnimationFrame(() => { void fitNativeWindow().then(focusWindow); }));
+
+// Independent diagnostic: never wait for native geometry IPC to report a mounted DOM.
+requestAnimationFrame(() => requestAnimationFrame(() => { void reportNativeDomReady(); }));

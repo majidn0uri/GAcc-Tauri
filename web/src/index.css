@@ -1,4 +1,5 @@
 @import "./themes/themes.css";
+@import "./accounting-print.css";
 
 @tailwind base;
 @tailwind components;
@@ -118,3 +119,63 @@ html.is-tauri .gacc-viewport {
     height: 300px;
   }
 }
+
+/* Adaptive foundation: CSS pixels, not screen pixels. Native geometry stays unscaled. */
+.gacc-viewport { height: 100dvh; padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
+.accounting-shell > * { min-inline-size: 0; }
+.accounting-title { container-type: inline-size; }
+.accounting-title > .min-w-0 { flex: 1 1 0%; }
+:where(button, a, input, select, textarea):focus-visible { outline: 2px solid hsl(var(--forest)); outline-offset: 2px; }
+@media (width < 700px) {
+  .gacc-viewport { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  .accounting-title { flex-wrap: wrap; height: auto; min-height: 46px; gap: 4px; }
+  .accounting-title > .min-w-0 { min-inline-size: 80px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+}
+@media (pointer: coarse) { .accounting-title button { min-inline-size: 44px; min-block-size: 44px; } }
+
+.accounting-shell[data-mobile] { grid-template-columns: minmax(0, 1fr) !important; grid-template-areas: "tbar" "tabzone" "sbar" !important; }
+.accounting-drawer-overlay { position: fixed; inset: 0; background: #152a2380; z-index: 50; }
+.accounting-drawer { position: fixed; inset-block: env(safe-area-inset-top) env(safe-area-inset-bottom); inset-inline-start: 0; inline-size: min(284px, calc(100vw - 24px)); z-index: 51; background: hsl(var(--paper)); display: flex; flex-direction: column; }
+.accounting-drawer .f-side { width: auto !important; flex: 1; margin: 8px !important; }
+.accounting-drawer-close { align-self: end; min-width: 44px; min-height: 44px; font-size: 24px; }
+
+/* Phase 2: intrinsic sizing depends on the zone, not the screen class. */
+.accounting-form-zone { container: accounting-form / inline-size; min-inline-size: 0; }
+.accounting-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 8px 10px; }
+.accounting-fields > .accounting-field { grid-column: auto !important; min-inline-size: 0; }
+.accounting-form-zone > .zone-head { flex-wrap: wrap; height: auto; min-block-size: 32px; }
+@container accounting-form (width < 30rem) {
+  .zone-head > .text-2xs { display: none; }
+}
+
+.accounting-data-table { inline-size: max-content; min-inline-size: 100%; }
+.accounting-data-table th:not(:first-child), .accounting-data-table td:not(:first-child) { min-inline-size: 7rem; }
+.accounting-grid-tools > :first-child { min-inline-size: min(100%, 180px); }
+.accounting-grid-body { overflow: hidden; }
+@media (height < 600px) {
+  .f-grid-zone { flex: 0 0 auto; min-height: 320px; height: 320px; }
+}
+@media (pointer: coarse) {
+  .accounting-field input, .accounting-field button, .accounting-grid-tools button { min-block-size: 44px; height: auto; }
+}
+
+/* Text resilience: minimums grow with control text, without scaling the shell canvas. */
+.accounting-form-zone :is(.zone-head button, .accounting-field input, .accounting-field button),
+.accounting-grid-tools button {
+  min-block-size: max(28px, 2.25em);
+  block-size: auto !important;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  flex-shrink: 0;
+}
+.accounting-form-zone .zone-head button { max-inline-size: 100%; }
+.accounting-field :is(input, button) { min-inline-size: 0; }
+.accounting-grid-tools { min-inline-size: 0; }
+.accounting-grid-tools > :first-child { block-size: auto !important; min-block-size: max(28px, 2.25em); line-height: 1.5; }
+.accounting-data-table tr, .accounting-data-table td { height: auto !important; line-height: 1.6 !important; }
+
+.accounting-field > button { color: hsl(var(--ink-soft)); }

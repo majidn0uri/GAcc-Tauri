@@ -1,0 +1,24 @@
+[
+  {
+    "stack": "react",
+    "hiddenDrawerExcluded": true,
+    "initialFocus": true,
+    "forwardTrap": true,
+    "backwardTrap": true,
+    "escape": true,
+    "focusRestored": true,
+    "searchPreservedAcrossCloseAndResize": true,
+    "errors": []
+  },
+  {
+    "stack": "blazor",
+    "hiddenDrawerExcluded": true,
+    "initialFocus": true,
+    "forwardTrap": true,
+    "backwardTrap": true,
+    "escape": true,
+    "focusRestored": true,
+    "searchPreservedAcrossCloseAndResize": true,
+    "errors": []
+  }
+]

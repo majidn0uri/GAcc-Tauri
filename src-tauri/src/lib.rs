@@ -5,12 +5,38 @@
 //! - این crate               : فرمان‌های `invoke` بین React و Rust + راه‌اندازی پنجره
 
 // منطق دامنه در crate مستقل `gacc-core` است تا تست‌ها بدون Tauri اجرا شوند.
+mod startup_layout;
+
 use gacc_core::{catalog, db};
 pub use gacc_core::AuditEntry;
 
 use serde::Serialize;
 use std::sync::Mutex;
 use tauri::State;
+
+/// Opt-in test handshake: numeric DOM geometry only, never content or account data.
+#[derive(serde::Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct AdaptiveDomReport {
+    root_children: u32,
+    visible_elements: u32,
+    viewport_width: u32,
+    viewport_height: u32,
+    document_width: u32,
+}
+
+#[tauri::command]
+fn adaptive_dom_ready(report: AdaptiveDomReport) -> Result<(), String> {
+    if let Some(path) = std::env::var_os("GACC_LAYOUT_DOM_REPORT") {
+        let payload = serde_json::to_vec(&report).map_err(|e| e.to_string())?;
+        // Atomic publication so the probe cannot read a half-written JSON payload.
+        let path = std::path::PathBuf::from(path);
+        let temp = path.with_extension("tmp");
+        std::fs::write(&temp, payload).map_err(|e| e.to_string())?;
+        std::fs::rename(temp, path).map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
 
 /// وضعیت مشترک اپ — اتصال SQLite پشت Mutex.
 pub struct AppState {
@@ -166,6 +192,17 @@ pub fn run() {
                 db: Mutex::new(conn),
             });
 
+            // Geometry queries may synchronously wait for the Windows event loop.
+            // Never block setup before that loop can process native messages.
+            if let Some(window) = app.get_webview_window("main") {
+                std::thread::spawn(move || {
+                    if let Err(error) = startup_layout::fit(&window) {
+                        startup_layout::diagnostic(&format!("fit-error: {error}"));
+                        eprintln!("[layout] native initial work-area fit failed: {error}");
+                    }
+                });
+            }
+
             // پنجره در conf با visible:true می‌آید (هیچ‌وقت پنجرهٔ نامرئی نداریم).
             // این تایمر لایهٔ دفاعی است: اگر سیستم پنجره را پشت بقیه باز کند یا
             // hide() از جایی صدا زده شود، بعد از ۲ ثانیه حتما show+focus می‌شود.
@@ -190,6 +227,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            adaptive_dom_ready,
             app_info,
             sidecar_ping,
             open_form,

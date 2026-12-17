@@ -1,0 +1,14 @@
+[
+  {
+    "stack": "react",
+    "twoForms": true,
+    "nativeButtonKeyboardActivation": true,
+    "siblingCloseWithoutActivation": true
+  },
+  {
+    "stack": "blazor",
+    "twoForms": true,
+    "nativeButtonKeyboardActivation": true,
+    "siblingCloseWithoutActivation": true
+  }
+]

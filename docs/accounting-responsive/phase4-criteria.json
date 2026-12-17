@@ -1,0 +1,22 @@
+[
+  {
+    "id": "AC-TEXT-01",
+    "sources": [
+      "responsive-pro-lab-164",
+      "native-adaptive-lab-107"
+    ],
+    "criterion": "Computed font sizes in selected form zones doubled independently of viewport; selected controls show no vertical scrollHeight clipping and document width remains constrained.",
+    "status": "12 component-stress contexts passed",
+    "limits": "Not browser text-only zoom or OS font-scale certification; shell typography and all content not covered."
+  },
+  {
+    "id": "AC-A11Y-01",
+    "sources": [
+      "responsive-pro-lab-162",
+      "native-adaptive-lab-046"
+    ],
+    "criterion": "Form route activation and close use sibling native buttons rather than nested interactive/tab roles; Enter activates route and close removes only intended route.",
+    "status": "passed both web stacks; 4 axe contexts have zero automated violations",
+    "limits": "axe reports unresolved contrast incomplete entries; all themes/routes/AT pending."
+  }
+]

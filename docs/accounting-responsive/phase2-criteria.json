@@ -1,0 +1,51 @@
+[
+  {
+    "id": "AC-FORM-01",
+    "sources": [
+      "native-adaptive-lab-107",
+      "responsive-pro-lab-053",
+      "responsive-pro-lab-042"
+    ],
+    "criterion": "Fields use their own available inline size; a 300px zone at a 1440px viewport has one column.",
+    "web": "passed Chromium for 3 forms on both stacks",
+    "wpf": "adaptive DIP panel cross-build passed; runtime pending"
+  },
+  {
+    "id": "AC-FORM-02",
+    "sources": [
+      "responsive-pro-lab-057",
+      "responsive-pro-lab-164"
+    ],
+    "criterion": "Tested field width never falls below 140 CSS px at viewport >=320; no document overflow.",
+    "web": "passed 48 fields-layout contexts",
+    "wpf": "pending runtime; panel targets 192 DIP"
+  },
+  {
+    "id": "AC-GRID-01",
+    "sources": [
+      "responsive-pro-lab-114",
+      "native-adaptive-lab-108"
+    ],
+    "criterion": "Wide tables scroll in a named focusable region, not by widening the document; explicit column header scope.",
+    "web": "passed in rows layouts; programmatic RTL scroll verified when overflow exists",
+    "wpf": "explicit Auto scrollbar policy and minimum column width; runtime pending"
+  },
+  {
+    "id": "AC-GRID-02",
+    "sources": [
+      "native-adaptive-lab-083"
+    ],
+    "criterion": "At 844x390 the table remains reachable by scrolling its containing form, with height >=60px.",
+    "web": "passed for 3 forms on both stacks",
+    "wpf": "pending short-height native runtime; not solved by build"
+  },
+  {
+    "id": "AC-LABEL-01",
+    "sources": [
+      "responsive-pro-lab-164"
+    ],
+    "criterion": "React readonly field controls have label associations; Blazor display-only values do not use unassociated label elements.",
+    "web": "implemented; full accessibility audit pending",
+    "wpf": "unchanged display-only fields; AT testing pending"
+  }
+]

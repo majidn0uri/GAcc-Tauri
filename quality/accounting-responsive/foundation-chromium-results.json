@@ -1,0 +1,98 @@
+[
+  {
+    "stack": "react",
+    "width": 1440,
+    "documentWidth": 1440,
+    "viewport": 1440,
+    "shell": 1420,
+    "side": 204,
+    "columns": "214px 1206px",
+    "documentOverflow": false
+  },
+  {
+    "stack": "react",
+    "width": 1050,
+    "documentWidth": 1050,
+    "viewport": 1050,
+    "shell": 1030,
+    "side": 204,
+    "columns": "214px 816px",
+    "documentOverflow": false
+  },
+  {
+    "stack": "react",
+    "width": 1049,
+    "documentWidth": 1049,
+    "viewport": 1049,
+    "shell": 1029,
+    "side": 54,
+    "columns": "64px 965px",
+    "documentOverflow": false
+  },
+  {
+    "stack": "react",
+    "width": 700,
+    "documentWidth": 700,
+    "viewport": 700,
+    "shell": 680,
+    "side": 54,
+    "columns": "64px 616px",
+    "documentOverflow": false
+  },
+  {
+    "stack": "react",
+    "width": 699,
+    "documentWidth": 699,
+    "viewport": 699,
+    "shell": 699,
+    "side": 0,
+    "columns": "699px",
+    "documentOverflow": false
+  },
+  {
+    "stack": "react",
+    "width": 390,
+    "documentWidth": 390,
+    "viewport": 390,
+    "shell": 390,
+    "side": 0,
+    "columns": "390px",
+    "documentOverflow": false
+  },
+  {
+    "stack": "react",
+    "width": 320,
+    "documentWidth": 320,
+    "viewport": 320,
+    "shell": 320,
+    "side": 0,
+    "columns": "320px",
+    "documentOverflow": false
+  },
+  {
+    "stack": "react",
+    "width": 1049,
+    "documentWidth": 1049,
+    "viewport": 1049,
+    "shell": 1029,
+    "side": 54,
+    "columns": "64px 965px",
+    "documentOverflow": false
+  },
+  {
+    "stack": "react",
+    "width": 1440,
+    "documentWidth": 1440,
+    "viewport": 1440,
+    "shell": 1420,
+    "side": 204,
+    "columns": "214px 1206px",
+    "documentOverflow": false
+  },
+  {
+    "stack": "react",
+    "errors": [],
+    "drawerOpened": true,
+    "escapeClosed": true
+  }
+]

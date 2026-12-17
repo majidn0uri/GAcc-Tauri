@@ -1,3 +1,4 @@
+import { useCompactLayout } from "@/hooks/use-layout-mode";
 import { Minus, Square, X, PanelRightClose, PanelRightOpen, ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { IconTip, Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -22,8 +23,12 @@ export function TitleBar({
   subtitle,
   status,
   kpis,
-  children
+  children,
+  onToggleSidebar,
+  sidebarOpen
 }: {
+  onToggleSidebar?: () => void;
+  sidebarOpen?: boolean;
   title: string;
   subtitle?: string;
   status?: string;
@@ -31,7 +36,9 @@ export function TitleBar({
   children?: ReactNode;
 }) {
   const navigate = useNavigate();
-  const railCollapsed = useUI((s) => s.railCollapsed);
+  const preferredRail = useUI((s) => s.railCollapsed);
+  const compactLayout = useCompactLayout();
+  const railCollapsed = compactLayout || preferredRail;
   const toggleRail = useUI((s) => s.toggleRail);
   /**
    * سه آیکن کنترل پنجره — عیناً `FormWindow.xaml.cs`:
@@ -58,7 +65,8 @@ export function TitleBar({
 
   return (
     <header
-      className="flex h-[46px] items-center gap-2 border border-line bg-cream px-2 shadow-rest"
+      tabIndex={-1}
+      className="accounting-title flex h-[46px] items-center gap-2 border border-line bg-cream px-2 shadow-rest"
       style={{ margin: "10px 10px 0", borderRadius: 12 }}
       data-tauri-drag-region
     >
@@ -66,7 +74,12 @@ export function TitleBar({
       <IconTip label={railCollapsed ? "بازکردن سایدبار" : "جمع‌کردن سایدبار"}>
         <button
           type="button"
-          onClick={toggleRail}
+          id="accounting-sidebar-trigger"
+          aria-controls={onToggleSidebar && sidebarOpen ? "accounting-drawer" : undefined}
+          aria-expanded={onToggleSidebar ? sidebarOpen : !railCollapsed}
+          aria-haspopup={onToggleSidebar ? "dialog" : undefined}
+          onClick={onToggleSidebar ?? toggleRail}
+          disabled={compactLayout && !onToggleSidebar}
           aria-label={railCollapsed ? "بازکردن سایدبار" : "جمع‌کردن سایدبار"}
           className="grid h-[30px] w-[30px] flex-none place-items-center rounded-[10px] text-muted transition-colors hover:bg-mint hover:text-forest"
         >
