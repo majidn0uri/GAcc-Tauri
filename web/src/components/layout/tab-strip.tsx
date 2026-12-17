@@ -747,8 +747,8 @@ export function TabStrip({ tabs, activeCode, section, onSelect, onClose, onHeigh
       }}
     >
       <style>{`
-        #form-tab-strip [role="tab"]:focus-visible .tab-focus-ring { opacity: 1; }
-        #form-tab-strip [role="tab"]:focus:not(:focus-visible) .tab-focus-ring { opacity: 0; }
+        #form-tab-strip [role="group"]:has(.tab-activate:focus-visible) .tab-focus-ring { opacity: 1; }
+        #form-tab-strip [role="group"]:not(:has(.tab-activate:focus-visible)) .tab-focus-ring { opacity: 0; }
       `}</style>
       {/* probeهای عرض — معادل دقیق:
             MeasuredWidth = ceil(max(Measure(Normal), Measure(Bold))) + 66
@@ -861,19 +861,10 @@ export function TabStrip({ tabs, activeCode, section, onSelect, onClose, onHeigh
         return (
           <div
             key={t.code}
-            role="tab"
-            aria-selected={active}
-            tabIndex={0}
+            role="group"
             title={`${t.label} · ${t.code}`}
             onMouseEnter={() => setHover(t.code)}
             onMouseLeave={() => setHover((h) => (h === t.code ? null : h))}
-            onClick={() => selectTab(t.code)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                selectTab(t.code);
-              }
-            }}
             style={{
               ...styleOf(p),
               // والدِ ناحیهٔ دید pointerEvents:none است؛ خودِ تب آن را
@@ -918,6 +909,14 @@ export function TabStrip({ tabs, activeCode, section, onSelect, onClose, onHeigh
               marginBottom: 0
             }}
           >
+            <button
+              type="button"
+              className="tab-activate"
+              aria-label={`نمایش ${t.label}`}
+              aria-current={active ? "page" : undefined}
+              onClick={() => selectTab(t.code)}
+              style={{ position: "absolute", inset: 0, zIndex: 1, border: 0, padding: 0, background: "transparent", borderRadius: "inherit", cursor: "pointer" }}
+            />
             {/* TabKeyboardFocus: Rectangle Margin="5,4,5,3" Radius 3
                 Stroke=ForestDeep StrokeDashArray="2,2" — فقط روی فوکوس کیبورد */}
             <span
@@ -951,6 +950,7 @@ export function TabStrip({ tabs, activeCode, section, onSelect, onClose, onHeigh
             {/* بستن — خواهرِ تب، نه فرزندِ دکمهٔ فعال‌ساز */}
             <button
               type="button"
+              className="tab-close"
               title={`بستن ${t.label}`}
               aria-label={`بستن ${t.label}`}
               onClick={(e) => {
@@ -958,6 +958,8 @@ export function TabStrip({ tabs, activeCode, section, onSelect, onClose, onHeigh
                 onClose(t.code);
               }}
               style={{
+                position: "relative",
+                zIndex: 2,
                 width: 15,
                 height: 15,
                 flex: "none",

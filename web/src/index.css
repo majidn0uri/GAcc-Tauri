@@ -160,3 +160,21 @@ html.is-tauri .gacc-viewport {
 @media (pointer: coarse) {
   .accounting-field input, .accounting-field button, .accounting-grid-tools button { min-block-size: 44px; height: auto; }
 }
+
+/* Text resilience: minimums grow with control text, without scaling the shell canvas. */
+.accounting-form-zone :is(.zone-head button, .accounting-field input, .accounting-field button),
+.accounting-grid-tools button {
+  min-block-size: max(28px, 2.25em);
+  block-size: auto !important;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  flex-shrink: 0;
+}
+.accounting-form-zone .zone-head button { max-inline-size: 100%; }
+.accounting-field :is(input, button) { min-inline-size: 0; }
+.accounting-grid-tools { min-inline-size: 0; }
+.accounting-grid-tools > :first-child { block-size: auto !important; min-block-size: max(28px, 2.25em); line-height: 1.5; }
+.accounting-data-table tr, .accounting-data-table td { height: auto !important; line-height: 1.6 !important; }
+
+.accounting-field > button { color: hsl(var(--ink-soft)); }

@@ -75,7 +75,7 @@ export function TitleBar({
         <button
           type="button"
           id="accounting-sidebar-trigger"
-          aria-controls={onToggleSidebar ? "accounting-drawer" : undefined}
+          aria-controls={onToggleSidebar && sidebarOpen ? "accounting-drawer" : undefined}
           aria-expanded={onToggleSidebar ? sidebarOpen : !railCollapsed}
           aria-haspopup={onToggleSidebar ? "dialog" : undefined}
           onClick={onToggleSidebar ?? toggleRail}

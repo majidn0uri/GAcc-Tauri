@@ -499,13 +499,14 @@
     "source": "native-adaptive-lab.html",
     "section": "desktop",
     "heading": "کیبورد و فوکوس در پنجرهٔ باریک",
-    "status": "partially-covered-phase3",
-    "react": "implemented subset; see phase3-criteria.json",
-    "blazor": "implemented subset; see phase3-criteria.json",
+    "status": "partially-covered-phase4",
+    "react": "subset implemented; phase4-criteria.json",
+    "blazor": "subset implemented; phase4-criteria.json",
     "tauri-native": "pending",
     "wpf": "pending",
     "criteria": [
-      "AC-DRAWER-01"
+      "AC-DRAWER-01",
+      "AC-A11Y-01"
     ]
   },
   {
@@ -1177,13 +1178,14 @@
     "source": "native-adaptive-lab.html",
     "section": "patterns",
     "heading": "فرم‌ها: از ستونِ واحد تا چندستونه",
-    "status": "partially-covered-phase2",
-    "react": "implemented subset; Chromium evidence in phase2-criteria.json",
-    "blazor": "implemented subset; Chromium evidence in phase2-criteria.json",
+    "status": "partially-covered-phase4",
+    "react": "subset implemented; phase4-criteria.json",
+    "blazor": "subset implemented; phase4-criteria.json",
     "tauri-native": "shared web implementation; native runtime pending",
     "wpf": "see phase2-criteria.json; native runtime pending",
     "criteria": [
-      "AC-FORM-01"
+      "AC-FORM-01",
+      "AC-TEXT-01"
     ]
   },
   {
@@ -3274,13 +3276,14 @@
     "source": "responsive-pro-lab.html",
     "section": "a11y",
     "heading": "ناوبریِ پاسخ‌گو، کیبورد و هدرِ چسبان",
-    "status": "partially-covered-phase3",
-    "react": "implemented subset; see phase3-criteria.json",
-    "blazor": "implemented subset; see phase3-criteria.json",
+    "status": "partially-covered-phase4",
+    "react": "subset implemented; phase4-criteria.json",
+    "blazor": "subset implemented; phase4-criteria.json",
     "tauri-native": "pending",
     "wpf": "pending",
     "criteria": [
-      "AC-DRAWER-01"
+      "AC-DRAWER-01",
+      "AC-A11Y-01"
     ]
   },
   {
@@ -3299,14 +3302,15 @@
     "source": "responsive-pro-lab.html",
     "section": "a11y",
     "heading": "فرم‌ها در عرضِ باریک: برچسب، بزرگی و زومِ خودکار",
-    "status": "partially-covered-phase2",
-    "react": "implemented subset; Chromium evidence in phase2-criteria.json",
-    "blazor": "implemented subset; Chromium evidence in phase2-criteria.json",
+    "status": "partially-covered-phase4",
+    "react": "subset implemented; phase4-criteria.json",
+    "blazor": "subset implemented; phase4-criteria.json",
     "tauri-native": "shared web implementation; native runtime pending",
     "wpf": "see phase2-criteria.json; native runtime pending",
     "criteria": [
       "AC-FORM-02",
-      "AC-LABEL-01"
+      "AC-LABEL-01",
+      "AC-TEXT-01"
     ]
   },
   {
