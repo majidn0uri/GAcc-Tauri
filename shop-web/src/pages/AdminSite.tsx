@@ -3,7 +3,7 @@
 // ذخیره از مسیر /api/site/settings عبور می‌کند (پروکسی ویت → سایت .NET)، چون
 // نوشتن فایل فقط کارِ سرور است و مرورگر به فایل دسترسی ندارد.
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Glyph } from "../components/Glyph";
 import { PALETTE_KEYS, applyTheme } from "../theme";
@@ -50,6 +50,16 @@ const fa = (n: number | string) =>
 
 export function AdminSite({ data }: { data: ShopData }) {
   const [authed, setAuthed] = useState(false);
+  useEffect(() => {
+    let active = true;
+    fetch("/api/admin/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Requested-With": "shop-admin" },
+      body: JSON.stringify({ password: "" }),
+    }).then(res => { if (active && res.ok) setAuthed(true); }).catch(() => {});
+    return () => { active = false; };
+  }, []);
+
   const [password, setPassword] = useState("");
   // رمز فقط در حافظهٔ همین صفحه می‌ماند (برای ارسال به سرور هنگام ذخیره).
   const passwordRef = useRef("");
