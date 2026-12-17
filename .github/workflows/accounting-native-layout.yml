@@ -33,6 +33,27 @@ jobs:
         with:
           name: accounting-layout-policy
           path: quality/accounting-responsive/phase6-policy-results.json
+  ipc-fallback-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Run browser IPC fallback contract (not native)
+        run: |
+          npm run dev -- --host 127.0.0.1 --port 5175 > accounting-vite.log 2>&1 &
+          node quality/accounting-responsive/phase8-ipc-fallback-tests.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: accounting-ipc-fallback
+          path: |
+            phase8-ipc-fallback-results.json
+            accounting-vite.log
   tauri-windows-build:
     runs-on: windows-latest
     steps:

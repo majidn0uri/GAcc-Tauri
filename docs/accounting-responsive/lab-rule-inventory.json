@@ -131,7 +131,7 @@
     "status": "partially-covered-phase6",
     "react": "pending",
     "blazor": "pending",
-    "tauri-native": "Windows release build passed; 8 mocked IPC fallback scenarios passed; HWND smoke pending",
+    "tauri-native": "Windows release build passed; HWND containment failed run50143705408; native fix awaiting CI",
     "wpf": "policy passed;264-context panel harness cross-built, runtime pending",
     "criteria": [
       "AC-NATIVE-START-01",
@@ -234,7 +234,7 @@
     "status": "partially-covered-phase7",
     "react": "pending",
     "blazor": "pending",
-    "tauri-native": "Windows release build passed; 8 mocked IPC fallback scenarios passed; HWND smoke pending",
+    "tauri-native": "Windows release build passed; HWND containment failed run50143705408; native fix awaiting CI",
     "wpf": "Windows panel264 and full-window30 passed for scoped criteria; physicalDPI/AT pending",
     "criteria": [
       "AC-TAURI-BUILD-01",
@@ -268,14 +268,15 @@
     "source": "native-adaptive-lab.html",
     "section": "desktop",
     "heading": "کوچک‌ترین پنجرهٔ ممکن: چه چیزی اول می‌شکند",
-    "status": "partially-covered-phase7",
+    "status": "partially-covered-phase8",
     "react": "pending",
     "blazor": "pending",
-    "tauri-native": "Windows release build passed; startup smoke result pending",
+    "tauri-native": "Actual HWND startup containment failed; native Rust fix5f429a9 awaiting Windows CI",
     "wpf": "Windows panel264 and full-window30 passed for scoped criteria; physicalDPI/AT pending",
     "criteria": [
       "AC-NATIVE-POLICY-01",
-      "AC-WINDOW-01"
+      "AC-WINDOW-01",
+      "AC-TAURI-OUTER-01"
     ]
   },
   {
@@ -349,11 +350,14 @@
     "source": "native-adaptive-lab.html",
     "section": "desktop",
     "heading": "ناحیهٔ غیرمحتوایی",
-    "status": "pending-individual-review",
+    "status": "partially-covered-phase8",
     "react": "pending",
     "blazor": "pending",
-    "tauri-native": "pending",
-    "wpf": "pending"
+    "tauri-native": "Actual HWND startup containment failed; native Rust fix5f429a9 awaiting Windows CI",
+    "wpf": "pending",
+    "criteria": [
+      "AC-TAURI-OUTER-01"
+    ]
   },
   {
     "id": "native-adaptive-lab-032",
@@ -1199,7 +1203,7 @@
     "status": "partially-covered-phase7",
     "react": "subset implemented; phase4-criteria.json",
     "blazor": "subset implemented; phase4-criteria.json",
-    "tauri-native": "Windows release build passed; startup smoke result pending",
+    "tauri-native": "Windows release build passed; HWND containment failed run50143705408; native fix awaiting CI",
     "wpf": "Windows panel264 and full-window30 passed for scoped criteria; physicalDPI/AT pending",
     "criteria": [
       "AC-FORM-01",
@@ -1252,7 +1256,7 @@
     "status": "partially-covered-phase7",
     "react": "pending",
     "blazor": "pending",
-    "tauri-native": "Windows release build passed; startup smoke result pending",
+    "tauri-native": "Windows release build passed; HWND containment failed run50143705408; native fix awaiting CI",
     "wpf": "Windows panel264 and full-window30 passed for scoped criteria; physicalDPI/AT pending",
     "criteria": [
       "AC-WPF-PANEL-01",
@@ -1333,7 +1337,7 @@
     "status": "partially-covered-phase7",
     "react": "pending",
     "blazor": "pending",
-    "tauri-native": "Windows release build passed; startup smoke result pending",
+    "tauri-native": "Windows release build passed; HWND containment failed run50143705408; native fix awaiting CI",
     "wpf": "Windows panel264 and full-window30 passed for scoped criteria; physicalDPI/AT pending",
     "criteria": [
       "AC-WINDOW-01"

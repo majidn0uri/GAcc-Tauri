@@ -6,7 +6,12 @@ const fs=require('node:fs');
  const browser=await chromium.launch();const results=[];
  try {
   const page=await browser.newPage();
-  await page.goto(process.env.ACCOUNTING_URL||'http://127.0.0.1:5175/forms/BGT-AGR-01?guest=1');
+  const url=process.env.ACCOUNTING_URL||'http://127.0.0.1:5175/forms/BGT-AGR-01?guest=1';
+  // CI dev server may still be binding its port. Fail after a bounded startup wait.
+  for(let attempt=0;;attempt++){
+   try{await page.goto(url);break;}
+   catch(error){if(attempt>=29)throw error;await page.waitForTimeout(1000);}
+  }
   await page.locator('.accounting-fields,.gwrap').first().waitFor();
   for(const scenario of ['browser','no-monitor','invalid-monitor-scale','invalid-window-scale','monitor-denied','min-size-denied','resize-denied','position-denied']){
    const result=await page.evaluate(async scenario=>{
