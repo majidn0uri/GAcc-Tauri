@@ -3247,11 +3247,14 @@
     "source": "responsive-pro-lab.html",
     "section": "a11y",
     "heading": "کاهش حرکت یک نیاز پزشکی است",
-    "status": "pending-individual-review",
-    "react": "pending",
-    "blazor": "pending",
+    "status": "partially-covered-phase9",
+    "react": "CSS preference switched at runtime;6contexts passed",
+    "blazor": "CSS preference switched at runtime;6contexts passed",
     "tauri-native": "pending",
-    "wpf": "pending"
+    "wpf": "pending",
+    "criteria": [
+      "AC-MOTION-01"
+    ]
   },
   {
     "id": "responsive-pro-lab-157",

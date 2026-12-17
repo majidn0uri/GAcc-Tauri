@@ -11,5 +11,16 @@
     "nativeStatus": "Pending Windows CI for this strengthened criterion. Earlier HWND-only successes would not satisfy it.",
     "evidence": "evidence/phase9-dom-handshake-contract.json",
     "limits": "DOM self-report, not proof of visual completeness, unoccluded paint, form interaction, accessibility or populated-data usability."
+  },
+  {
+    "id": "AC-MOTION-01",
+    "sources": [
+      "responsive-pro-lab-156"
+    ],
+    "criterion": "CSS honors reduced-motion: transitions/animations <=1ms, iteration1, scroll-behavior auto; existing form content remains mounted.",
+    "status": "12 Chromium contexts passed locally: React/Blazor, forms01/03/19, widths390/1280.",
+    "method": "Switch emulated prefers-reduced-motion at runtime; audit computed CSS of all body descendants and a synthetic3s animation/2s transition/smooth-scroll sentinel.",
+    "evidence": "evidence/phase9-reduced-motion.json",
+    "limits": "Sentinel proves CSS override, not that production had this animation. No JS animation, OS-native preference, perceived-motion or medical accessibility certification."
   }
 ]
