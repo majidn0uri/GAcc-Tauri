@@ -203,27 +203,7 @@ pub fn run() {
                 });
             }
 
-            // پنجره در conf با visible:true می‌آید (هیچ‌وقت پنجرهٔ نامرئی نداریم).
-            // این تایمر لایهٔ دفاعی است: اگر سیستم پنجره را پشت بقیه باز کند یا
-            // hide() از جایی صدا زده شود، بعد از ۲ ثانیه حتما show+focus می‌شود.
-
-            // شفافیت پنجره: `transparent:true` در tauri.conf.json است. روی
-            // ویندوز این یعنی DWM پنجره را مات نمی‌کند و پیکسل‌های بیرونِ
-            // منحنی ۱۴px قاب CSS واقعاً شفاف می‌مانند — همان رفتاری که WPF با
-            // AllowsTransparency="True" داشت. اگر کسی روزی این را false کند،
-            // CSS هرچقدر هم border-radius بدهد، گوشه‌ها تیز دیده می‌شوند.
-            let handle = app.handle().clone();
-            std::thread::spawn(move || {
-                std::thread::sleep(std::time::Duration::from_secs(2));
-                if let Some(win) = handle.get_webview_window("main") {
-                    let visible = win.is_visible().unwrap_or(false);
-                    if !visible {
-                        eprintln!("[gacc] window still hidden after 2s - forcing show()");
-                        let _ = win.show();
-                    }
-                    let _ = win.set_focus();
-                }
-            });
+            // Never refocus after startup: the user may have switched applications.
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![

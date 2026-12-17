@@ -32,8 +32,8 @@ pub fn fit(window: &WebviewWindow) -> tauri::Result<()> {
     let client_h = available_h.saturating_sub(frame_h).max(1);
     // Lower static config minima BEFORE resizing; never relax live user moves later.
     window.set_min_size(Some(LogicalSize::new(
-        1024.0_f64.min(client_w as f64 / scale),
-        640.0_f64.min(client_h as f64 / scale),
+        640.0_f64.min(client_w as f64 / scale),
+        560.0_f64.min(client_h as f64 / scale),
     )))?;
     diagnostic("min-size-set");
     if outer.width > available_w || outer.height > available_h {

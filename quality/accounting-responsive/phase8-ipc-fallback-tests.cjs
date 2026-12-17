@@ -36,14 +36,12 @@ const fs=require('node:fs');
     finally{delete window.__TAURI_INTERNALS__;console.warn=original;}
    },scenario);
    assert(result.resolved);
-   const writes=result.calls.filter(c=>c.includes('|set_'));
-   if(['browser','no-monitor','invalid-monitor-scale','invalid-window-scale','monitor-denied'].includes(scenario))assert.equal(writes.length,0);
-   const denial=scenario.endsWith('denied');assert.equal(result.warnings.length,denial?1:0);
-   if(scenario==='min-size-denied')assert.equal(writes.length,1);
-   if(scenario==='resize-denied')assert.equal(writes.length,2);
-   if(scenario==='position-denied')assert.equal(writes.length,3);
+   // Retired frontend fitter must not issue ANY native query or write, even
+   // when capabilities deny it. Native Rust is the sole placement authority.
+   assert.deepEqual(result.calls,[]);
+   assert.deepEqual(result.warnings,[]);
    results.push({...result,passed:true,nativeRuntime:false});
   }
  }finally{await browser.close();fs.writeFileSync(process.env.REPORT||'phase8-ipc-fallback-results.json',JSON.stringify(results,null,2));}
- console.log('Passed '+results.length+' IPC fallback contract scenarios (mocked, not native).');
+ console.log('Passed '+results.length+' retired frontend placement contract scenarios (mocked, not native).');
 })().catch(e=>{console.error(e);process.exitCode=1;});

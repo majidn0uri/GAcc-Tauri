@@ -47,7 +47,7 @@ try {
         if ($process.HasExited) { throw "Native application exited before a visible window was sampled" }
     } while ($process.MainWindowHandle -eq [IntPtr]::Zero -and [DateTime]::UtcNow -lt $deadline)
     if ($process.MainWindowHandle -eq [IntPtr]::Zero) { throw "No native application window within 90 seconds" }
-    # Allow the one-time frontend work-area fit and native startup focus timer to settle.
+    # Wait for DOM hydration independently of the Rust-only geometry owner.
     $readyDeadline = [DateTime]::UtcNow.AddSeconds(30)
     while (!(Test-Path $env:GACC_LAYOUT_DOM_REPORT) -and [DateTime]::UtcNow -lt $readyDeadline) {
         Start-Sleep -Milliseconds 250

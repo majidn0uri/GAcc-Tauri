@@ -1,0 +1,14 @@
+{
+  "minimumWidth": 640,
+  "minimumHeight": 560,
+  "preferredWidth": 1280,
+  "preferredHeight": 800,
+  "maximumWindow": "unbounded",
+  "units": "Tauri client logical size / WPF Window DIP; physical rectangles for outer fit",
+  "belowMinimum": "Ordinary native resizing stops at640x560. Initial minima lowered on smaller work areas. Web independently supports narrower viewports.",
+  "invariants": [
+    "Reachable primary form and grid via scrolling",
+    "No resize-time fit or forced focus",
+    "Compact sidebar preserves roomy preference"
+  ]
+}

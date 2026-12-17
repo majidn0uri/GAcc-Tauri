@@ -1,5 +1,4 @@
 import { reportNativeDomReady } from "@/lib/report-native-dom-ready";
-import { fitNativeWindow } from "@/lib/fit-native-window";
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { RouterProvider } from "react-router-dom";
@@ -61,20 +60,6 @@ useUI.subscribe((state, prev) => {
 const root = ReactDOM.createRoot(document.getElementById("root")!);
 
 /**
- * در Tauri پنجره از اول visible است (tauri.conf.json) تا هیچ‌وقت پنجرهٔ نامرئی
- * نداشته باشیم؛ ولی اگر سیستم پنجره را پشت بقیه باز کند، اینجا آن را جلو می‌آوریم.
- * شکست این فراخوانی هیچ اثری روی نمایش اپ ندارد و فقط در کنسول لاگ می‌شود.
- */
-async function focusWindow() {
-  if (!isTauri()) return;
-  try {
-    const { getCurrentWindow } = await import("@tauri-apps/api/window");
-    await getCurrentWindow().setFocus();
-  } catch (err) {
-    console.debug("[tauri] setFocus skipped:", err);
-  }
-}
-/**
  * `DirectionProvider` رادیکس **الزامی** است، نه تزئینی.
  * `useDirection()` در `@radix-ui/react-direction` وقتی نه prop محلی و نه
  * Provider باشد به `LTR` برمی‌گردد — به `dir` روی <html> اصلاً نگاه نمی‌کند.
@@ -95,8 +80,7 @@ root.render(
   </React.StrictMode>
 );
 
-// دو rAF یعنی مرورگر دست‌کم یک فریم واقعی کشیده است.
-requestAnimationFrame(() => requestAnimationFrame(() => { void fitNativeWindow().then(focusWindow); }));
+// Native startup_layout.rs is the sole owner of initial placement.
 
 // Independent diagnostic: never wait for native geometry IPC to report a mounted DOM.
 requestAnimationFrame(() => requestAnimationFrame(() => { void reportNativeDomReady(); }));
