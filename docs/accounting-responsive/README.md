@@ -98,3 +98,5 @@ main، تگ checkpoint و فایل‌های فروشگاه تغییر نکرده
 - رگرسیون مرورگری: تست فوکوس دووب و36نتیجهٔ هندسه/ظرفیت/runtime برای فرم01درChromium دوباره موفق. چاپ سه‌موتوره در این مرحله دوباره اجرا نشده است (شواهد مرحله5محفوظ).
 
 معیارها در phase6-criteria.json، خروجی‌های تست درquality/accounting-responsive و ماتریس اجباری واقعی در WINDOWS-ACCEPTANCE.md است. تعریف workflow و mock موفق هرگز جای شاهد واقعی Windows/DPI/AT را نمی‌گیرد.
+
+دروازه‌های native برای push شاخهٔ feature/accounting-responsive نیز فعال‌اند تا بدون تغییرmainیاساختPR قابل اجرا باشند؛ نتیجهٔ واقعی remote باید جداگانه ازGitHubActions ثبت شود و از موفقیت محلی استنتاج نشود.

@@ -1,5 +1,14 @@
 name: Accounting native layout checks
 on:
+  push:
+    branches: [feature/accounting-responsive]
+    paths:
+      - "quality/accounting-responsive/**"
+      - "web/**"
+      - "src-tauri/**"
+      - "pc/**"
+      - "shared/GAcc.Forms/**"
+      - ".github/workflows/accounting-native-layout.yml"
   workflow_dispatch:
   pull_request:
     paths:
