@@ -1,4 +1,5 @@
 @echo off
+setlocal DisableDelayedExpansion
 rem ============================================================================
 rem  GAcc 2 | apply-patches.bat   v2026-12-06.14
 rem
@@ -23,11 +24,13 @@ set "BATVER=2026-12-06.14"
 set "LOG=%~dp0apply-patches.log"
 set "HERE=%~dp0"
 
-setlocal DisableDelayedExpansion
 chcp 65001 >nul
 title GAcc 2 - apply patches
 cd /d "%HERE%"
 
+set "EXITCODE=0"
+set "QUIET="
+for %%A in (%*) do if /i "%%~A"=="--quiet" set "QUIET=1"
 set "CHECKONLY="
 for %%A in (%*) do if /i "%%~A"=="--check" set "CHECKONLY=1"
 
@@ -50,31 +53,33 @@ set "SKIPPED=0"
 rem ---------------------------------------------------------------- patch 1
 echo.
 echo [1/2] neck fixes (invisible gradient, stacking, notch)
-call :apply_one "patches\0001-neck-fixes-code-only.patch"
+call :apply_one "patches\0001-neck-fixes-code-only.patch" "48eebc7c652317cd65a08acb5c6ce49448a63aab"
 if errorlevel 1 set "FAILED=1"
 
 rem ---------------------------------------------------------------- patch 2
 echo.
 echo [2/2] neck hit shield
-call :apply_one "patches\0002-fix-tabs-the-neck-is-a-hit-shield-as-in-.NET-.2.patch"
+call :apply_one "patches\0002-fix-tabs-the-neck-is-a-hit-shield-as-in-.NET-.2.patch" "591baf5084fc9a0af433bad78069f0259194f6b7"
 if errorlevel 1 set "FAILED=1"
 
 echo.
 echo ------------------------------------------------------------
 if "%FAILED%"=="1" goto :e_failed
 if "%SKIPPED%"=="2" goto :already
-echo [OK] Patches applied. Next: verify with the gates, then run-pc.bat
+if defined CHECKONLY echo [OK] Checks passed - no patches were applied.
+if not defined CHECKONLY echo [OK] Patches applied. Next: verify with the gates, then run-pc.bat
 >>"%LOG%" echo ==== apply-patches SUCCESS
 goto :stop
 
 :already
-echo [OK] Both fixes are already present - nothing to do.
+echo [OK] Both patches are already included - nothing to apply.
 >>"%LOG%" echo ==== apply-patches ALREADY
 goto :stop
 
 :e_failed
-echo [X] At least one patch did not apply. Nothing was left half-applied by
-echo     this script, but check the tree:
+set "EXITCODE=1"
+echo [X] At least one patch did not apply. A previous patch may have applied.
+echo     Do not force or reset your changes. Inspect the log and tree:
 echo         git status
 echo         git diff
 echo     Repair the tree first, then run this file again. See apply-patches.log.
@@ -85,7 +90,13 @@ rem ---------------------------------------------------------------- helpers
 :apply_one
 set "P=%~1"
 if not exist "%HERE%%P%" goto :a_missing
-rem already applied? `git apply --reverse --check` succeeds only when present.
+rem A historical patch may have evolved: reverse-check alone gives false failures.
+rem If its original commit is already in HEAD, never reapply that old patch.
+rem This checks inclusion in history, not full UI correctness or absence of reverts.
+git merge-base --is-ancestor "%~2" HEAD >>"%LOG%" 2>&1
+if not errorlevel 1 goto :a_history
+rem For older/shallow histories, retain the content-based fallback.
+rem Content-based fallback for patches applied without the original commit.
 git apply --reverse --check "%P%" >>"%LOG%" 2>&1
 if not errorlevel 1 goto :a_already
 if defined CHECKONLY goto :a_check
@@ -100,6 +111,11 @@ git apply --check "%P%" >>"%LOG%" 2>&1
 if errorlevel 1 goto :a_fail
 echo       would apply cleanly
 >>"%LOG%" echo check ok %P%
+exit /b 0
+:a_history
+set /a SKIPPED+=1
+echo       original commit already included - skipped
+>>"%LOG%" echo history includes %~2 - skipped %P%
 exit /b 0
 :a_already
 set /a SKIPPED+=1
@@ -117,6 +133,7 @@ exit /b 1
 
 rem ---------------------------------------------------------------- errors
 :e_nogit
+set "EXITCODE=1"
 echo.
 echo [X] git is not on PATH.
 echo         winget install --id Git.Git -e
@@ -124,12 +141,14 @@ echo         winget install --id Git.Git -e
 goto :stop
 
 :e_notrepo
+set "EXITCODE=1"
 echo.
 echo [X] Not a git repository - there is no .git folder here.
 >>"%LOG%" echo ERROR not a repository
 goto :stop
 
 :e_nopatches
+set "EXITCODE=1"
 echo.
 echo [X] The patches folder is missing next to this file.
 echo     It should contain 0001-... and 0002-... .patch
@@ -138,7 +157,6 @@ goto :stop
 
 :stop
 echo.
-echo Press any key to close this window . . .
-pause >nul
-endlocal
-exit /b 0
+if not defined QUIET echo Press any key to close this window . . .
+if not defined QUIET pause >nul
+endlocal & exit /b %EXITCODE%
