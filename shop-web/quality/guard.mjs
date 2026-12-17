@@ -6,4 +6,6 @@ assert.equal(/z-index\s*:\s*-?\d/.test(css),false,'Use layer tokens');
 const modes=[...css.matchAll(/@media\s*\([^)]*(?:max|min)-width\s*:\s*([\d.]+)px\s*\)/g)].map(x=>+x[1]);
 assert.deepEqual(modes,[700,1050],'Only the two approved viewport thresholds; capability/container queries are separate');
 assert.match(css,/\.zone-rail \.p-card\s*\{[^}]*height:\s*351px/);
+const outsideRegistry=css.replace(/--color-[a-f0-9]+\s*:\s*#[a-f0-9]+\s*;/gi,'');
+assert.equal(/#[a-f0-9]{3,8}\b/i.test(outsideRegistry),false,'Color literals must have a primitive registry owner');
 console.log('PASS typography, layer tokens, responsive modes, rail height guards');

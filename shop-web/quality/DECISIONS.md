@@ -23,3 +23,5 @@ Status: incremental implementation, not full accessibility certification.
 - `test:zoom` uses an isolated Chromium profile and a local MV3 test extension (`tabs` permission only) to call chrome.tabs.setZoom at 100/200/400%. It verifies real tab zoom via DPR and innerWidth, including a populated cart. This does not cover touch pinch, native mobile keyboard or browser chrome on hardware. No user browser profile is accessed.
 - `test:context` emulates forced colors and contrast, checks focus, and generates four print PDFs. The first home PDF page was visually reviewed; physical paper/assistive technology still needs human testing.
 - Production .NET explicitly marks HTML no-cache and mutable API/catalog no-store; fingerprinted CSS/JS uses the framework immutable cache policy. React deploy/nginx.conf.example is a template, not evidence of a live CDN configuration.
+
+- CSS color literals now have 49 centrally owned primitive entries. Existing brand/surface/text aliases preserve meaning and dynamic admin palette overrides; the guard rejects new literal colors outside the registry. This does not turn the CSS into a Figma/DTCG pipeline.
