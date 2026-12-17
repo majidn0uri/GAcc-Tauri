@@ -5,6 +5,14 @@ import react from "@vitejs/plugin-react";
 // دکمهٔ اجرای جدا» که برای نسخهٔ Blazor هم رعایت شد (آن‌جا 5280).
 export default defineConfig({
   plugins: [react()],
+  // چرا: shop-web یکی از workspaceهای مخزن gacc است و هم‌سایه‌اش (web) به
+  // React 18 نیاز دارد؛ react-router-dom به روت hoist می‌شود و آن‌جا React 18 را
+  // می‌بیند، در حالی که این پروژه React 19 دارد. نتیجه: دو React در یک باندل و
+  // خطای «Cannot read properties of null (reading 'useRef')». dedupe هر دو را
+  // به یک نسخه (همان که از shop-web حل می‌شود) قفل می‌کند.
+  resolve: {
+    dedupe: ["react", "react-dom"],
+  },
   server: {
     port: 5174,
     host: true,

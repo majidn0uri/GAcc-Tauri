@@ -271,7 +271,49 @@ for (const [k, base] of Object.entries(BASES)) {
           ? "banner:" + e.children.length
           : e.className.split(" ")[0],
     ).join(","));
-  // پنل مدیر در هر دو نسخه هست: /admin باز می‌شود، رمز غلط پیام خطا می‌دهد
+  // ۱ه) سه حالت واکنش‌گرا: دسکتاپ ≥۱۰۵۰ · تبلت ۷۰۰–۱۰۴۹ · موبایل <۷۰۰
+  //     تنها مرجع، دو بلوک انتهای shop.css است (نه ۱۵ بلوک پراکنده).
+  R.modes = await (async () => {
+    const probe = async (w) => {
+      const q = await p.context().newPage();
+      await q.setViewportSize({ width: w, height: 900 });
+      await q.goto(base + "/", { waitUntil: "networkidle" });
+      await q.waitForTimeout(600);
+      const m = await q.evaluate(() => {
+        const cs = (sel, prop) => { const e = document.querySelector(sel); return e ? getComputedStyle(e)[prop] : ""; };
+        return {
+          heroCols: cs(".hero-slide", "gridTemplateColumns").split(" ").length,
+          toolbar: cs(".cart-label", "display"),
+          // نشانهٔ اختصاصی هر حالت
+          zonePad: cs(".zone", "padding"),
+          // .hc-title اول مال ردیفِ نیم‌ارتفاع است و عمداً ۱۷px می‌ماند؛
+          // نمونه باید از ردیف مربعی گرفته شود.
+          hcTitle: cs(".banner-row:not(.is-half) .hc-title", "fontSize"),
+          docW: document.documentElement.scrollWidth,
+          vw: window.innerWidth,
+        };
+      });
+      await q.close();
+      return m;
+    };
+    // هر حالت یک امضای یکتا دارد تا «تبلت» با «موبایل» اشتباه گرفته نشود:
+    //   دسکتاپ  هیرو ۲ ستون + برچسب سبد روشن + زون ۲۲px
+    //   تبلت    هیرو ۱ ستون + برچسب خاموش + زون ۱۸/۱۶
+    //   موبایل  هیرو ۱ ستون + برچسب خاموش + دکمه‌های تمام‌عرض (d-add)
+    const mode = (x, w) => {
+      if (x.docW > x.vw) return "OVERFLOW";            // اسکرول افقی = باگ
+      if (w >= 1050) return x.heroCols === 2 && x.toolbar === "block" ? "desktop" : "bad-desktop";
+      // تبلت: عنوان بنر ۱۵px · موبایل: ۱۳px (هر دو در shop.css سه‌حالته تعریف شده‌اند)
+      if (w >= 700)  return x.heroCols === 1 && x.toolbar === "none" && x.hcTitle === "15px" ? "tablet" : "bad-tablet";
+      return x.heroCols === 1 && x.toolbar === "none" && x.hcTitle === "13px" ? "mobile" : "bad-mobile";
+    };
+    const d = await probe(1366), t = await probe(1024), m = await probe(390);
+    return `${mode(d, 1366)}/${mode(t, 1024)}/${mode(m, 390)}`;
+  })();
+  R.staffLink = await p.evaluate(() => {
+    const a = document.querySelector(".foot-staff");
+    return a ? `${a.getAttribute("href")}|${a.innerText.trim()}|${a.querySelectorAll(".glyph").length}` : "missing";
+  });
   R.adminGate = await (async () => {
     const a = await p.context().newPage();
     await a.goto(base + "/admin", { waitUntil: "domcontentloaded" });
@@ -285,10 +327,7 @@ for (const [k, base] of Object.entries(BASES)) {
     return locked === 1 && msg === "رمز درست نیست." ? "gate-ok" : `bad:${msg || "no-msg"}`;
   })();
   // لینک «ورود همکاران» در فوتر → همان مسیر پنل
-  R.staffLink = await p.evaluate(() => {
-    const a = document.querySelector(".foot-staff");
-    return a ? `${a.getAttribute("href")}|${a.innerText.trim()}|${a.querySelectorAll(".glyph").length}` : "missing";
-  });
+
   R.railNextOffAtEnd = await p.locator(".zone").first().locator(".rail-btn.next").isDisabled();
   R.railFadeOffAtEnd = !(await p.locator(".zone").first().evaluate((el) => el.classList.contains("has-more")));
   await p.goto(base + "/", { waitUntil: "networkidle" });
