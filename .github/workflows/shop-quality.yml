@@ -36,6 +36,16 @@ jobs:
       - run: npm run test:flows --prefix shop-web/quality
         env:
           SHOP_URL: http://127.0.0.1:5174
+      - run: npm run test:stress --prefix shop-web/quality
+        env:
+          SHOP_URL: http://127.0.0.1:5174
+      - run: npm run test:budget --prefix shop-web/quality
+      - run: npm run test:zoom --prefix shop-web/quality
+        env:
+          SHOP_URL: http://127.0.0.1:5174
+      - run: npm run test:context --prefix shop-web/quality
+        env:
+          SHOP_URL: http://127.0.0.1:5174
       - uses: actions/upload-artifact@v4
         if: always()
         with:

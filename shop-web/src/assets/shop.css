@@ -1617,18 +1617,10 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible { outline: none; }
 
 
 
-/* ============================================================ واکنش‌گرا — سه حالت */
+/* ============================================================ Responsive: mobile first, exactly three modes.
+   Default <700px; tablet >=700px; desktop >=1050px.
+   Restores retain authored variable expressions, not viewport snapshots. */
 
-/* چرا یک بلوک واحد: قبلاً ۱۵ بلوک @media با ۶ عرض مختلف در سراسر فایل پخش بود
-   (۱۱۰۰، ۱۰۸۰، ۸۶۰، ۷۸۰، ۷۶۰، ۵۶۰). دو بلوک تکراری هم بودند که دومی اولی را
-   خنثی می‌کرد و همین باعث باگ اسکرول افقی موبایل شد. حالا فقط سه حالت داریم:
-     دسکتاپ  ≥ ۱۰۵۰px   (بدون override)
-     تبلت    ۷۰۰ – ۱۰۴۹px
-     موبایل  < ۷۰۰px
-   ترتیب از بزرگ به کوچک است تا آبشاری بودن CSS درست کار کند. */
-
-/* ---------- تبلت: ۷۰۰ تا ۱۰۴۹px ---------- */
-@media (max-width: 1049px) {
   /* هدر: آیکن‌ها زیر جست‌وجو می‌روند، برچسب‌ها پنهان */
   .sh-bar { grid-template-columns: auto minmax(0, 1fr); row-gap: 10px; }
   .head-tools {
@@ -1677,10 +1669,7 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible { outline: none; }
   .cmp { min-width: 520px; }
   .adm-palettes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .adm-slider { grid-template-columns: 1fr; }
-}
 
-/* ---------- موبایل: زیر ۷۰۰px ---------- */
-@media (max-width: 699px) {
   /* هیرو: متن کوچک، دکمه‌ها تمام‌عرض */
   .hero-slide { padding: var(--hero-pad) 1.375rem 4rem; }
   .hero-arrow { top: auto; bottom: .75rem; transform: none; }
@@ -1701,13 +1690,113 @@ h1:focus-visible, h2:focus-visible, h3:focus-visible { outline: none; }
   .co-head { flex-direction: column; align-items: flex-start; }
   .acct-head, .seller-hero { padding: 18px; }
   .cmp tbody th { width: 110px; font-size: 0.71875rem; }
+
+@media (min-width: 700px) {
+  .hero-slide { padding: var(--hero-pad) clamp(3.5rem, 2rem + 2vw, 4rem) 3.75rem; }
+  .hero-arrow { top: 50%; bottom: revert; transform: translateY(-50%); }
+  .hero-stats { gap: 30px; justify-content: revert; }
+  .hero-count { bottom: 14px; }
+  .d-add { width: 260px; }
+  .d-go { width: 260px; }
+  .d-step { width: 260px; }
+  .cat-grid { grid-template-columns: repeat(3, 1fr); }
+  .cat-tiles { grid-template-columns: repeat(2, 1fr); }
+  .seller-row { grid-template-columns: repeat(3, 1fr); }
+  .foot-grid { grid-template-columns: 1fr 1fr; }
+  .banner-row .hc-sub { display: revert; }
+  .banner-row .hc-eyebrow { display: inline-block; }
+  .banner-row .hc-cta { font-size: 0.6875rem; padding: 6px 11px; }
+  .banner-row .hc-art .glyph { width: 84px; height: 84px; }
+  .co-head { flex-direction: revert; align-items: center; }
+  .acct-head { padding: 26px 28px; }
+  .seller-hero { padding: 24px 26px; }
+  .cmp tbody th { width: 160px; font-size: revert; }
+  /* Restore capacity-driven CTA only above the mobile mode. */
+  @container banner (max-width: 240px) {
+    .banner-row .hc-cta { font-size: .625rem; padding: .25rem .375rem; max-width: 100%; }
+  }
+  @container banner (max-width: 120px) {
+    .banner-row .hc-cta { font-size: .5625rem; padding: .125rem .25rem; }
+  }
+}
+
+@media (min-width: 1050px) {
+  .sh-bar { grid-template-columns: auto minmax(0px, 1fr) auto; row-gap: 18px; }
+  .head-tools { grid-column: revert; justify-content: revert; min-width: revert; flex-wrap: revert; }
+  .tool-label { display: revert; }
+  .cart-label { display: revert; }
+  .tool { padding: 8px 11px; }
+  .cart-link { padding: 8px 14px; }
+  .hero { grid-template-columns: minmax(0px, 1fr) minmax(0px, 380px); }
+  .hero-slide { grid-template-columns: minmax(0px, 1fr) minmax(0px, 380px); }
+  .hero-art { display: grid; }
+  .hero-slide .hero-art { display: grid; }
+  .cat-hero-art { display: grid; }
+  .hero { padding: var(--hero-pad) clamp(3.5rem, 2rem + 2vw, 4rem) 3.75rem; }
+  .hero-arrow { width: 38px; height: 38px; }
+  .list-body { grid-template-columns: 224px minmax(0px, 1fr); }
+  .detail { grid-template-columns: minmax(0px, 420px) minmax(0px, 1fr); }
+  .cart-wrap { grid-template-columns: minmax(0px, 1fr) 340px; }
+  .co-grid { grid-template-columns: minmax(0px, 1fr) 350px; }
+  .acct-grid { grid-template-columns: 210px minmax(0px, 1fr); }
+  .addr-grid { grid-template-columns: repeat(2, 1fr); }
+  .cat-hero { grid-template-columns: 1fr auto; }
+  .d-media { aspect-ratio: 1 / 1; height: auto; }
+  .cart-sum { position: sticky; }
+  .filters { position: sticky; }
+  .acct-nav { position: sticky; }
+  .acct-nav { flex-direction: column; overflow-x: revert; }
+  .acct-nav a { white-space: revert; }
+  .cart-row { grid-template-columns: 64px 1fr auto auto auto; row-gap: 14px; }
+  .c-total { grid-column: revert; justify-self: revert; }
+  .hero-compact-inner { min-height: 168px; padding: 20px 22px; gap: 18px; }
+  .banner-row .hero-compact-inner { padding: 20px 22px; gap: 10px; }
+  .banner-row .hc-art .glyph { width: 132px; height: 132px; }
+  .hc-sub { font-size: 0.75rem; margin-bottom: 12px; }
+  .hc-eyebrow { font-size: 0.6875rem; padding: 3px 10px; }
+  .hc-cta { font-size: 0.75rem; padding: 7px 14px; }
+  .hc-art .glyph { width: 96px; height: 96px; }
+  .hc-art { inset-inline-end: -18px; bottom: -16px; }
+  .cat-grid { grid-template-columns: repeat(6, 1fr); }
+  .cat-tiles { grid-template-columns: repeat(3, 1fr); }
+  .seller-row { grid-template-columns: repeat(6, 1fr); }
+  .zone-head { flex-wrap: revert; }
+  .zone-tools .sec-more { display: inline-flex; }
+  .foot-grid { grid-template-columns: 1.6fr repeat(3, 1fr); }
+  .steps { flex-wrap: revert; row-gap: 0px; }
+  .step-sep { display: revert; }
+  .cmp { min-width: 640px; }
+  .adm-palettes { grid-template-columns: repeat(3, minmax(0px, 1fr)); }
+  .adm-slider { grid-template-columns: 170px 1fr 54px; }
+  .hero-slide { padding: var(--hero-pad) clamp(3.5rem, 2rem + 2vw, 4rem) 3.75rem; }
+  .hero-arrow { top: 50%; bottom: revert; transform: translateY(-50%); }
+  .hero-stats { gap: 30px; justify-content: revert; }
+  .hero-count { bottom: 14px; }
+  .d-add { width: 260px; }
+  .d-go { width: 260px; }
+  .d-step { width: 260px; }
+  .banner-row .hc-sub { display: revert; }
+  .banner-row .hc-eyebrow { display: inline-block; }
+  .banner-row .hc-cta { font-size: 0.75rem; padding: 7px 14px; }
+  .co-head { flex-direction: revert; align-items: center; }
+  .acct-head { padding: 26px 28px; }
+  .seller-hero { padding: 24px 26px; }
+  .cmp tbody th { width: 160px; font-size: revert; }
+  .hero-slider { padding: 0; }
+  /* Restore capacity-driven CTA only above the mobile mode. */
+  @container banner (max-width: 240px) {
+    .banner-row .hc-cta { font-size: .625rem; padding: .25rem .375rem; max-width: 100%; }
+  }
+  @container banner (max-width: 120px) {
+    .banner-row .hc-cta { font-size: .5625rem; padding: .125rem .25rem; }
+  }
 }
 
 /* Component capacity rules — not extra device modes. Fixed banner ratios stay intact. */
 @container banner (max-width: 240px) {
   .hero-compact-inner { padding: .5rem; gap: .25rem; }
   .hero-compact-inner { --banner-title: clamp(.75rem, .6rem + 1cqi, .875rem); }
-  .hc-sub, .hc-eyebrow { display: none; }
+  .banner-row .hc-sub, .banner-row .hc-eyebrow { display: none; }
   .hc-cta { font-size: .625rem; padding: .25rem .375rem; max-width: 100%; }
 }
 @container banner (max-width: 120px) {
@@ -1760,20 +1849,7 @@ html { scroll-padding-top: calc(var(--header-height) + 1rem); }
   .hero-dot.on::after { background: Highlight; }
   :focus-visible { outline-color: Highlight; }
 }
-@media print {
-  :root { color-scheme: light; }
-  html, body, .shop, .sh-main { background: #fff !important; color: #000 !important; min-height: 0; width: 100%; max-width: none; padding: 0; }
-  .sh-head, .sh-foot, .skip-link, .hero-arrow, .hero-dots, .hero-pause, .hero-count, .rail-nav, .p-foot, .filters, .adm-actions { display: none !important; }
-  .zone-rail, .cmp-wrap { overflow: visible; display: block; }
-  .zone-rail > * { display: inline-flex; vertical-align: top; width: 217px; margin: .5rem; }
-  .p-card, .zone, .cart-row, tr { break-inside: avoid; box-shadow: none; }
-  .hero, .hero-slide, .p-card, .zone, .detail, .cart-sum, .cmp th, .cmp td { background: #fff !important; color: #000 !important; border: 1px solid #888; }
-  .hero *, .p-card *, .zone *, .detail * { color: #000 !important; }
-  .cmp { min-width: 0; width: 100%; table-layout: fixed; }
-  .cmp td, .cmp th { overflow-wrap: anywhere; }
-  thead { display: table-header-group; }
-  p { orphans: 3; widows: 3; }
-}
+
 
 /* Dark mode is a semantic surface override; saved brand palette stays unchanged. */
 .color-toggle { background: var(--cream); color: var(--ink); border: 1px solid var(--line-strong); border-radius: var(--r-control); padding: .5rem .75rem; min-height: 2.75rem; font: inherit; cursor: pointer; }
@@ -1789,9 +1865,7 @@ html { scroll-padding-top: calc(var(--header-height) + 1rem); }
 :root[data-color-mode="dark"] :is(.hero-sub, .hero-stat dd) { color: #d5e3d8; }
 :root[data-color-mode="dark"] .hero-compact-inner { color: #f4f6ef; }
 :root[data-color-mode="dark"] :is(.tone-mint,.tone-sand,.tone-peach,.tone-sage,.tone-lime) { background: #263e33; color: #f4f6ef; }
-@media print {
-  :root[data-color-mode] { --paper:#fff!important; --cream:#fff!important; --sand:#eee!important; --ink:#000!important; --ink-soft:#222; --muted:#333!important; --line:#777; color-scheme:light; }
-}
+
 
 .foot-end, .p-old, .p-rev, .f-cnt, .step, .co-note, .adm-note { color: var(--muted); }
 
@@ -1820,3 +1894,47 @@ html { scroll-padding-top: calc(var(--header-height) + 1rem); }
 }
 
 .f-item.on .f-cnt { color: #fff; }
+
+/* Adversarial content: retain the fixed rail frame without letting long names cover actions. */
+.zone-rail .p-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; flex-shrink: 0; }
+.zone-rail .p-link { overflow-y: auto; overflow-x: hidden; }
+.c-info, .hero-copy { min-width: 0; overflow-wrap: anywhere; }
+.search-btn { max-width: 100%; overflow-wrap: anywhere; }
+
+
+
+/* All print rules are centralized here. */
+@media print {
+
+  :root { color-scheme: light; }
+  html, body, .shop, .sh-main { background: #fff !important; color: #000 !important; min-height: 0; width: 100%; max-width: none; padding: 0; }
+  .sh-head, .sh-foot, .skip-link, .hero-arrow, .hero-dots, .hero-pause, .hero-count, .rail-nav, .p-foot, .filters, .adm-actions { display: none !important; }
+  .zone-rail, .cmp-wrap { overflow: visible; display: block; }
+  .zone-rail .p-card { height: auto; }
+  .zone-rail .p-link { overflow: visible; }
+  .zone-rail .p-name { -webkit-line-clamp: unset; display: block; overflow: visible; }
+  .zone-rail > * { display: inline-flex; vertical-align: top; width: 217px; margin: .5rem; }
+  .p-card, .zone, .cart-row, tr { break-inside: avoid; box-shadow: none; }
+  .hero, .hero-slide, .p-card, .zone, .detail, .cart-sum, .cmp th, .cmp td { background: #fff !important; color: #000 !important; border: 1px solid #888; }
+  .hero *, .p-card *, .zone *, .detail * { color: #000 !important; }
+  .cmp { min-width: 0; width: 100%; table-layout: fixed; }
+  .cmp td, .cmp th { overflow-wrap: anywhere; }
+  thead { display: table-header-group; }
+  p { orphans: 3; widows: 3; }
+
+  :root[data-color-mode] { --paper:#fff!important; --cream:#fff!important; --sand:#eee!important; --ink:#000!important; --ink-soft:#222; --muted:#333!important; --line:#777; color-scheme:light; }
+
+  .zone-rail .p-link { overflow: visible; }
+  .zone-rail .p-name { -webkit-line-clamp: unset; display: block; overflow: visible; }
+
+  /* Compact print flow: zones may paginate; individual products stay intact. */
+  .zone { break-inside: auto; }
+  .zone-head { break-after: avoid; }
+  .zone::after, .hero-art, .hero-cta { display: none !important; }
+  .hero { break-inside: avoid; padding: 1rem !important; box-shadow: none; }
+  .hero-slide { padding: 0 !important; min-height: 0; }
+  .zone-rail { display: grid; grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .5rem; padding: 0; }
+  .zone-rail > * { width: auto; margin: 0; }
+  .zone-rail .p-media { height: 96px; }
+  .zone-rail .p-glyph { width: 48px; height: 48px; }
+}

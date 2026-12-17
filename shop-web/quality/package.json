@@ -5,7 +5,12 @@
   "scripts": {
     "test": "node guard.mjs && node check.mjs",
     "test:flows": "node flows.mjs",
-    "test:palettes": "node palettes.mjs"
+    "test:palettes": "node palettes.mjs",
+    "test:stress": "node stress.mjs",
+    "test:budget": "node budget.mjs",
+    "test:performance": "node performance.mjs",
+    "test:zoom": "node zoom.mjs",
+    "test:context": "node browser-context.mjs"
   },
   "devDependencies": {
     "playwright": "1.66.0",
