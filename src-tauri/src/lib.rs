@@ -5,6 +5,8 @@
 //! - این crate               : فرمان‌های `invoke` بین React و Rust + راه‌اندازی پنجره
 
 // منطق دامنه در crate مستقل `gacc-core` است تا تست‌ها بدون Tauri اجرا شوند.
+mod startup_layout;
+
 use gacc_core::{catalog, db};
 pub use gacc_core::AuditEntry;
 
@@ -165,6 +167,13 @@ pub fn run() {
             app.manage(AppState {
                 db: Mutex::new(conn),
             });
+
+            // Apply work-area constraints natively before depending on frontend startup.
+            if let Some(window) = app.get_webview_window("main") {
+                if let Err(error) = startup_layout::fit(&window) {
+                    eprintln!("[layout] native initial work-area fit failed: {error}");
+                }
+            }
 
             // پنجره در conf با visible:true می‌آید (هیچ‌وقت پنجرهٔ نامرئی نداریم).
             // این تایمر لایهٔ دفاعی است: اگر سیستم پنجره را پشت بقیه باز کند یا
