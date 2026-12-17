@@ -1,0 +1,857 @@
+{
+  "repository": "majidn0uri/GAcc-DotNet",
+  "runId": 50143509367,
+  "sourceCommit": "8248afd391c7208d971bd1cab3245a40c07daba7",
+  "url": "https://github.com/majidn0uri/GAcc-DotNet/actions/runs/50143509367",
+  "artifactPayloadSha256": "f29865bcfd1e7f20534f28a3f72d3e33c3eb933aef3563307e2c7f293795190d",
+  "result": {
+    "passed": true,
+    "runtime": "Windows WPF displayed window",
+    "contexts": 30,
+    "failedContexts": 0,
+    "cases": [
+      {
+        "code": "BGT-AGR-01",
+        "tab": "fields",
+        "requestedWidth": 1280,
+        "requestedHeight": 800,
+        "actualWidth": 1044,
+        "actualHeight": 788,
+        "sidebarCollapsed": true,
+        "zone": {
+          "X": 17,
+          "Y": 122.5,
+          "Width": 936,
+          "Height": 612.5,
+          "Right": 953,
+          "Bottom": 735
+        },
+        "target": {
+          "X": 58,
+          "Y": 252.5,
+          "Width": 871,
+          "Height": 163.88,
+          "Right": 929,
+          "Bottom": 416.38
+        },
+        "dpiX": 1,
+        "dpiY": 1,
+        "errors": []
+      },
+      {
+        "code": "BGT-AGR-01",
+        "tab": "rows",
+        "requestedWidth": 1280,
+        "requestedHeight": 800,
+        "actualWidth": 1044,
+        "actualHeight": 788,
+        "sidebarCollapsed": true,
+        "zone": {
+          "X": 17,
+          "Y": 122.5,
+          "Width": 936,
+          "Height": 612.5,
+          "Right": 953,
+          "Bottom": 735
+        },
+        "target": {
+          "X": 58,
+          "Y": 509.38,
+          "Width": 871,
+          "Height": 218.37333333333333,
+          "Right": 929,
+          "Bottom": 727.7533333333333
+        },
+        "dpiX": 1,
+        "dpiY": 1,
+        "errors": []
+      },
+      {
+        "code": "BGT-AGR-01",
+        "tab": "fields",
+        "requestedWidth": 1050,
+        "requestedHeight": 760,
+        "actualWidth": 1044,
+        "actualHeight": 760,
+        "sidebarCollapsed": true,
+        "zone": {
+          "X": 17,
+          "Y": 122.5,
+          "Width": 936,
+          "Height": 584.5,
+          "Right": 953,
+          "Bottom": 707
+        },
+        "target": {
+          "X": 58,
+          "Y": 252.5,
+          "Width": 871,
+          "Height": 163.88,
+          "Right": 929,
+          "Bottom": 416.38
+        },
+        "dpiX": 1,
+        "dpiY": 1,
+        "errors": []
+      },
+      {
+        "code": "BGT-AGR-01",
+        "tab": "rows",
+        "requestedWidth": 1050,
+        "requestedHeight": 760,
+        "actualWidth": 1044,
+        "actualHeight": 760,
+        "sidebarCollapsed": true,
+        "zone": {
+          "X": 17,
+          "Y": 122.5,
+          "Width": 936,
+          "Height": 584.5,
+          "Right": 953,
+          "Bottom": 707
+        },
+        "target": {
+          "X": 58,
+          "Y": 485.62666666666667,
+          "Width": 871,
+          "Height": 218.37333333333333,
+          "Right": 929,
+          "Bottom": 704
+        },
+        "dpiX": 1,
+        "dpiY": 1,
+        "errors": []
+      },
+      {
+        "code": "BGT-AGR-01",
+        "tab": "fields",
+        "requestedWidth": 1049,
+        "requestedHeight": 760,
+        "actualWidth": 1044,
+        "actualHeight": 760,
+        "sidebarCollapsed": true,
+        "zone": {
+          "X": 17,
+          "Y": 122.5,
+          "Width": 936,
+          "Height": 584.5,
+          "Right": 953,
+          "Bottom": 707
+        },
+        "target": {
+          "X": 58,
+          "Y": 236.5,
+          "Width": 871,
+          "Height": 163.88,
+          "Right": 929,
+          "Bottom": 400.38
+        },
+        "dpiX": 1,
+        "dpiY": 1,
+        "errors": []
+      },
+      {
+        "code": "BGT-AGR-01",
+        "tab": "rows",
+        "requestedWidth": 1049,
+        "requestedHeight": 760,
+        "actualWidth": 1044,
+        "actualHeight": 760,
+        "sidebarCollapsed": true,
+        "zone": {
+          "X": 17,
+          "Y": 122.5,
+          "Width": 936,
+          "Height": 584.5,
+          "Right": 953,
+          "Bottom": 707
+        },
+        "target": {
+          "X": 58,
+          "Y": 485.62666666666667,
+          "Width": 871,
+          "Height": 218.37333333333333,
+          "Right": 929,
+          "Bottom": 704
+        },
+        "dpiX": 1,
+        "dpiY": 1,
+        "errors": []
+      },
+      {
+        "code": "BGT-AGR-01",
+        "tab": "fields",
+        "requestedWidth": 900,
+        "requestedHeight": 560,
+        "actualWidth": 900,
+        "actualHeight": 560,
+        "sidebarCollapsed": true,
+        "zone": {
+          "X": 17,
+          "Y": 122.5,
+          "Width": 792,
+          "Height": 384.5,
+          "Right": 809,
+          "Bottom": 507
+        },
+        "target": {
+          "X": 58,
+          "Y": 228.74666666666667,
+          "Width": 727,
+          "Height": 218.50666666666666,
+          "Right": 785,
+          "Bottom": 447.25333333333333
+        },
+        "dpiX": 1,
+        "dpiY": 1,
+        "errors": []
+      },
+      {
+        "code": "BGT-AGR-01",
+        "tab": "rows",
+        "requestedWidth": 900,
+        "requestedHeight": 560,
+        "actualWidth": 900,
+        "actualHeight": 560,
+        "sidebarCollapsed": true,
+        "zone": {
+          "X": 17,
+          "Y": 122.5,
+          "Width": 792,
+          "Height": 384.5,
+          "Right": 809,
+          "Bottom": 507
+        },
+        "target": {
+          "X": 58,
+          "Y": 285.62666666666667,
+          "Width": 727,
+          "Height": 218.37333333333333,
+          "Right": 785,
+          "Bottom": 504
+        },
+        "dpiX": 1,
+        "dpiY": 1,
+        "errors": []
+      },
+      {
+        "code": "BGT-AGR-01",
+        "tab": "fields",
+        "requestedWidth": 1280,
+        "requestedHeight": 560,
+        "actualWidth": 1044,
+        "actualHeight": 560,
+        "sidebarCollapsed": true,
+        "zone": {
+          "X": 17,
+          "Y": 122.5,
+          "Width": 936,
+          "Height": 384.5,
+          "Right": 953,
+          "Bottom": 507
+        },
+        "target": {
+          "X": 58,
+          "Y": 233.86666666666667,
+          "Width": 871,
+          "Height": 163.88,
+          "Right": 929,
+          "Bottom": 397.74666666666667
+        },
+        "dpiX": 1,
+        "dpiY": 1,
+        "errors": []
+      },
+      {
+        "code": "BGT-AGR-01",
+        "tab": "rows",
+        "requestedWidth": 1280,
+        "requestedHeight": 560,
+        "actualWidth": 1044,
+        "actualHeight": 560,
+        "sidebarCollapsed": true,
+        "zone": {
+          "X": 17,
+          "Y": 122.5,
+          "Width": 936,
+          "Height": 384.5,
+          "Right": 953,
+          "Bottom": 507
+        },
+        "target": {
+          "X": 58,
+          "Y": 285.62666666666667,
+          "Width": 871,
+          "Height": 218.37333333333333,
+          "Right": 929,
+          "Bottom": 504
+        },
+        "dpiX": 1,
+        "dpiY": 1,
+        "errors": []
+      },
+      {
+        "code": "BGT-AGR-03",
+        "tab": "fields",
+        "requestedWidth": 1280,
+        "requestedHeight": 800,
+        "actualWidth": 1044,
+        "actualHeight": 788,
+        "sidebarCollapsed": true,
+        "zone": {
+          "X": 17,
+          "Y": 122.5,
+          "Width": 936,
+          "Height": 612.5,
+          "Right": 953,
+          "Bottom": 735
+        },
+        "target": {
+          "X": 58,
+          "Y": 236.5,
+          "Width": 871,
+          "Height": 163.88,
+          "Right": 929,
+          "Bottom": 400.38
+        },
+        "dpiX": 1,
+        "dpiY": 1,
+        "errors": []
+      },
+      {
+        "code": "BGT-AGR-03",
+        "tab": "rows",
+        "requestedWidth": 1280,
+        "requestedHeight": 800,
+        "actualWidth": 1044,
+        "actualHeight": 788,
+        "sidebarCollapsed": true,
+        "zone": {
+          "X": 17,
+          "Y": 122.5,
+          "Width": 936,
+          "Height": 612.5,
+          "Right": 953,
+          "Bottom": 735
+        },
+        "target": {
+          "X": 58,
+          "Y": 493.38,
+          "Width": 871,
+          "Height": 218.37333333333333,
+          "Right": 929,
+          "Bottom": 711.7533333333333
+        },
+        "dpiX": 1,
+        "dpiY": 1,
+        "errors": []
+      },
+      {
+        "code": "BGT-AGR-03",
+        "tab": "fields",
+        "requestedWidth": 1050,
+        "requestedHeight": 760,
+        "actualWidth": 1044,
+        "actualHeight": 760,
+        "sidebarCollapsed": true,
+        "zone": {
+          "X": 17,
+          "Y": 122.5,
+          "Width": 936,
+          "Height": 584.5,
+          "Right": 953,
+          "Bottom": 707
+        },
+        "target": {
+          "X": 58,
+          "Y": 236.5,
+          "Width": 871,
+          "Height": 163.88,
+          "Right": 929,
+          "Bottom": 400.38
+        },
+        "dpiX": 1,
+        "dpiY": 1,
+        "errors": []
+      },
+      {
+        "code": "BGT-AGR-03",
+        "tab": "rows",
+        "requestedWidth": 1050,
+        "requestedHeight": 760,
+        "actualWidth": 1044,
+        "actualHeight": 760,
+        "sidebarCollapsed": true,
+        "zone": {
+          "X": 17,
+          "Y": 122.5,
+          "Width": 936,
+          "Height": 584.5,
+          "Right": 953,
+          "Bottom": 707
+        },
+        "target": {
+          "X": 58,
+          "Y": 485.62666666666667,
+          "Width": 871,
+          "Height": 218.37333333333333,
+          "Right": 929,
+          "Bottom": 704
+        },
+        "dpiX": 1,
+        "dpiY": 1,
+        "errors": []
+      },
+      {
+        "code": "BGT-AGR-03",
+        "tab": "fields",
+        "requestedWidth": 1049,
+        "requestedHeight": 760,
+        "actualWidth": 1044,
+        "actualHeight": 760,
+        "sidebarCollapsed": true,
+        "zone": {
+          "X": 17,
+          "Y": 122.5,
+          "Width": 936,
+          "Height": 584.5,
+          "Right": 953,
+          "Bottom": 707
+        },
+        "target": {
+          "X": 58,
+          "Y": 236.5,
+          "Width": 871,
+          "Height": 163.88,
+          "Right": 929,
+          "Bottom": 400.38
+        },
+        "dpiX": 1,
+        "dpiY": 1,
+        "errors": []
+      },
+      {
+        "code": "BGT-AGR-03",
+        "tab": "rows",
+        "requestedWidth": 1049,
+        "requestedHeight": 760,
+        "actualWidth": 1044,
+        "actualHeight": 760,
+        "sidebarCollapsed": true,
+        "zone": {
+          "X": 17,
+          "Y": 122.5,
+          "Width": 936,
+          "Height": 584.5,
+          "Right": 953,
+          "Bottom": 707
+        },
+        "target": {
+          "X": 58,
+          "Y": 485.62666666666667,
+          "Width": 871,
+          "Height": 218.37333333333333,
+          "Right": 929,
+          "Bottom": 704
+        },
+        "dpiX": 1,
+        "dpiY": 1,
+        "errors": []
+      },
+      {
+        "code": "BGT-AGR-03",
+        "tab": "fields",
+        "requestedWidth": 900,
+        "requestedHeight": 560,
+        "actualWidth": 900,
+        "actualHeight": 560,
+        "sidebarCollapsed": true,
+        "zone": {
+          "X": 17,
+          "Y": 122.5,
+          "Width": 792,
+          "Height": 384.5,
+          "Right": 809,
+          "Bottom": 507
+        },
+        "target": {
+          "X": 58,
+          "Y": 228.74666666666667,
+          "Width": 727,
+          "Height": 218.50666666666666,
+          "Right": 785,
+          "Bottom": 447.25333333333333
+        },
+        "dpiX": 1,
+        "dpiY": 1,
+        "errors": []
+      },
+      {
+        "code": "BGT-AGR-03",
+        "tab": "rows",
+        "requestedWidth": 900,
+        "requestedHeight": 560,
+        "actualWidth": 900,
+        "actualHeight": 560,
+        "sidebarCollapsed": true,
+        "zone": {
+          "X": 17,
+          "Y": 122.5,
+          "Width": 792,
+          "Height": 384.5,
+          "Right": 809,
+          "Bottom": 507
+        },
+        "target": {
+          "X": 58,
+          "Y": 285.62666666666667,
+          "Width": 727,
+          "Height": 218.37333333333333,
+          "Right": 785,
+          "Bottom": 504
+        },
+        "dpiX": 1,
+        "dpiY": 1,
+        "errors": []
+      },
+      {
+        "code": "BGT-AGR-03",
+        "tab": "fields",
+        "requestedWidth": 1280,
+        "requestedHeight": 560,
+        "actualWidth": 1044,
+        "actualHeight": 560,
+        "sidebarCollapsed": true,
+        "zone": {
+          "X": 17,
+          "Y": 122.5,
+          "Width": 936,
+          "Height": 384.5,
+          "Right": 953,
+          "Bottom": 507
+        },
+        "target": {
+          "X": 58,
+          "Y": 233.86666666666667,
+          "Width": 871,
+          "Height": 163.88,
+          "Right": 929,
+          "Bottom": 397.74666666666667
+        },
+        "dpiX": 1,
+        "dpiY": 1,
+        "errors": []
+      },
+      {
+        "code": "BGT-AGR-03",
+        "tab": "rows",
+        "requestedWidth": 1280,
+        "requestedHeight": 560,
+        "actualWidth": 1044,
+        "actualHeight": 560,
+        "sidebarCollapsed": true,
+        "zone": {
+          "X": 17,
+          "Y": 122.5,
+          "Width": 936,
+          "Height": 384.5,
+          "Right": 953,
+          "Bottom": 507
+        },
+        "target": {
+          "X": 58,
+          "Y": 285.62666666666667,
+          "Width": 871,
+          "Height": 218.37333333333333,
+          "Right": 929,
+          "Bottom": 504
+        },
+        "dpiX": 1,
+        "dpiY": 1,
+        "errors": []
+      },
+      {
+        "code": "BGT-AGR-19",
+        "tab": "fields",
+        "requestedWidth": 1280,
+        "requestedHeight": 800,
+        "actualWidth": 1044,
+        "actualHeight": 788,
+        "sidebarCollapsed": true,
+        "zone": {
+          "X": 17,
+          "Y": 122.5,
+          "Width": 936,
+          "Height": 612.5,
+          "Right": 953,
+          "Bottom": 735
+        },
+        "target": {
+          "X": 58,
+          "Y": 236.5,
+          "Width": 871,
+          "Height": 163.88,
+          "Right": 929,
+          "Bottom": 400.38
+        },
+        "dpiX": 1,
+        "dpiY": 1,
+        "errors": []
+      },
+      {
+        "code": "BGT-AGR-19",
+        "tab": "rows",
+        "requestedWidth": 1280,
+        "requestedHeight": 800,
+        "actualWidth": 1044,
+        "actualHeight": 788,
+        "sidebarCollapsed": true,
+        "zone": {
+          "X": 17,
+          "Y": 122.5,
+          "Width": 936,
+          "Height": 612.5,
+          "Right": 953,
+          "Bottom": 735
+        },
+        "target": {
+          "X": 58,
+          "Y": 493.38,
+          "Width": 871,
+          "Height": 218.37333333333333,
+          "Right": 929,
+          "Bottom": 711.7533333333333
+        },
+        "dpiX": 1,
+        "dpiY": 1,
+        "errors": []
+      },
+      {
+        "code": "BGT-AGR-19",
+        "tab": "fields",
+        "requestedWidth": 1050,
+        "requestedHeight": 760,
+        "actualWidth": 1044,
+        "actualHeight": 760,
+        "sidebarCollapsed": true,
+        "zone": {
+          "X": 17,
+          "Y": 122.5,
+          "Width": 936,
+          "Height": 584.5,
+          "Right": 953,
+          "Bottom": 707
+        },
+        "target": {
+          "X": 58,
+          "Y": 236.5,
+          "Width": 871,
+          "Height": 163.88,
+          "Right": 929,
+          "Bottom": 400.38
+        },
+        "dpiX": 1,
+        "dpiY": 1,
+        "errors": []
+      },
+      {
+        "code": "BGT-AGR-19",
+        "tab": "rows",
+        "requestedWidth": 1050,
+        "requestedHeight": 760,
+        "actualWidth": 1044,
+        "actualHeight": 760,
+        "sidebarCollapsed": true,
+        "zone": {
+          "X": 17,
+          "Y": 122.5,
+          "Width": 936,
+          "Height": 584.5,
+          "Right": 953,
+          "Bottom": 707
+        },
+        "target": {
+          "X": 58,
+          "Y": 485.62666666666667,
+          "Width": 871,
+          "Height": 218.37333333333333,
+          "Right": 929,
+          "Bottom": 704
+        },
+        "dpiX": 1,
+        "dpiY": 1,
+        "errors": []
+      },
+      {
+        "code": "BGT-AGR-19",
+        "tab": "fields",
+        "requestedWidth": 1049,
+        "requestedHeight": 760,
+        "actualWidth": 1044,
+        "actualHeight": 760,
+        "sidebarCollapsed": true,
+        "zone": {
+          "X": 17,
+          "Y": 122.5,
+          "Width": 936,
+          "Height": 584.5,
+          "Right": 953,
+          "Bottom": 707
+        },
+        "target": {
+          "X": 58,
+          "Y": 236.5,
+          "Width": 871,
+          "Height": 163.88,
+          "Right": 929,
+          "Bottom": 400.38
+        },
+        "dpiX": 1,
+        "dpiY": 1,
+        "errors": []
+      },
+      {
+        "code": "BGT-AGR-19",
+        "tab": "rows",
+        "requestedWidth": 1049,
+        "requestedHeight": 760,
+        "actualWidth": 1044,
+        "actualHeight": 760,
+        "sidebarCollapsed": true,
+        "zone": {
+          "X": 17,
+          "Y": 122.5,
+          "Width": 936,
+          "Height": 584.5,
+          "Right": 953,
+          "Bottom": 707
+        },
+        "target": {
+          "X": 58,
+          "Y": 485.62666666666667,
+          "Width": 871,
+          "Height": 218.37333333333333,
+          "Right": 929,
+          "Bottom": 704
+        },
+        "dpiX": 1,
+        "dpiY": 1,
+        "errors": []
+      },
+      {
+        "code": "BGT-AGR-19",
+        "tab": "fields",
+        "requestedWidth": 900,
+        "requestedHeight": 560,
+        "actualWidth": 900,
+        "actualHeight": 560,
+        "sidebarCollapsed": true,
+        "zone": {
+          "X": 17,
+          "Y": 122.5,
+          "Width": 792,
+          "Height": 384.5,
+          "Right": 809,
+          "Bottom": 507
+        },
+        "target": {
+          "X": 58,
+          "Y": 228.74666666666667,
+          "Width": 727,
+          "Height": 218.50666666666666,
+          "Right": 785,
+          "Bottom": 447.25333333333333
+        },
+        "dpiX": 1,
+        "dpiY": 1,
+        "errors": []
+      },
+      {
+        "code": "BGT-AGR-19",
+        "tab": "rows",
+        "requestedWidth": 900,
+        "requestedHeight": 560,
+        "actualWidth": 900,
+        "actualHeight": 560,
+        "sidebarCollapsed": true,
+        "zone": {
+          "X": 17,
+          "Y": 122.5,
+          "Width": 792,
+          "Height": 384.5,
+          "Right": 809,
+          "Bottom": 507
+        },
+        "target": {
+          "X": 58,
+          "Y": 285.62666666666667,
+          "Width": 727,
+          "Height": 218.37333333333333,
+          "Right": 785,
+          "Bottom": 504
+        },
+        "dpiX": 1,
+        "dpiY": 1,
+        "errors": []
+      },
+      {
+        "code": "BGT-AGR-19",
+        "tab": "fields",
+        "requestedWidth": 1280,
+        "requestedHeight": 560,
+        "actualWidth": 1044,
+        "actualHeight": 560,
+        "sidebarCollapsed": true,
+        "zone": {
+          "X": 17,
+          "Y": 122.5,
+          "Width": 936,
+          "Height": 384.5,
+          "Right": 953,
+          "Bottom": 507
+        },
+        "target": {
+          "X": 58,
+          "Y": 233.86666666666667,
+          "Width": 871,
+          "Height": 163.88,
+          "Right": 929,
+          "Bottom": 397.74666666666667
+        },
+        "dpiX": 1,
+        "dpiY": 1,
+        "errors": []
+      },
+      {
+        "code": "BGT-AGR-19",
+        "tab": "rows",
+        "requestedWidth": 1280,
+        "requestedHeight": 560,
+        "actualWidth": 1044,
+        "actualHeight": 560,
+        "sidebarCollapsed": true,
+        "zone": {
+          "X": 17,
+          "Y": 122.5,
+          "Width": 936,
+          "Height": 384.5,
+          "Right": 953,
+          "Bottom": 507
+        },
+        "target": {
+          "X": 58,
+          "Y": 285.62666666666667,
+          "Width": 871,
+          "Height": 218.37333333333333,
+          "Right": 929,
+          "Bottom": 504
+        },
+        "dpiX": 1,
+        "dpiY": 1,
+        "errors": []
+      }
+    ],
+    "physicalDpiTransitions": "not-tested",
+    "multiMonitor": "not-tested"
+  }
+}

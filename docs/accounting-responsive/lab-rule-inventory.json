@@ -230,11 +230,14 @@
     "source": "native-adaptive-lab.html",
     "section": "desktop",
     "heading": "دسکتاپ: مقیاس، DPI و کنترلِ اندازه",
-    "status": "pending-individual-review",
+    "status": "partially-covered-phase7",
     "react": "pending",
     "blazor": "pending",
-    "tauri-native": "pending",
-    "wpf": "pending"
+    "tauri-native": "Windows release build passed; startup smoke result pending",
+    "wpf": "Windows panel264 and full-window30 passed for scoped criteria; physicalDPI/AT pending",
+    "criteria": [
+      "AC-TAURI-BUILD-01"
+    ]
   },
   {
     "id": "native-adaptive-lab-022",
@@ -263,13 +266,14 @@
     "source": "native-adaptive-lab.html",
     "section": "desktop",
     "heading": "کوچک‌ترین پنجرهٔ ممکن: چه چیزی اول می‌شکند",
-    "status": "partially-covered-phase6",
+    "status": "partially-covered-phase7",
     "react": "pending",
     "blazor": "pending",
-    "tauri-native": "pure policy and mocked IPC passed; native runtime pending",
-    "wpf": "policy passed;264-context panel harness cross-built, runtime pending",
+    "tauri-native": "Windows release build passed; startup smoke result pending",
+    "wpf": "Windows panel264 and full-window30 passed for scoped criteria; physicalDPI/AT pending",
     "criteria": [
-      "AC-NATIVE-POLICY-01"
+      "AC-NATIVE-POLICY-01",
+      "AC-WINDOW-01"
     ]
   },
   {
@@ -1190,15 +1194,16 @@
     "source": "native-adaptive-lab.html",
     "section": "patterns",
     "heading": "فرم‌ها: از ستونِ واحد تا چندستونه",
-    "status": "partially-covered-phase6",
+    "status": "partially-covered-phase7",
     "react": "subset implemented; phase4-criteria.json",
     "blazor": "subset implemented; phase4-criteria.json",
-    "tauri-native": "pure policy and mocked IPC passed; native runtime pending",
-    "wpf": "policy passed;264-context panel harness cross-built, runtime pending",
+    "tauri-native": "Windows release build passed; startup smoke result pending",
+    "wpf": "Windows panel264 and full-window30 passed for scoped criteria; physicalDPI/AT pending",
     "criteria": [
       "AC-FORM-01",
       "AC-TEXT-01",
-      "AC-WPF-PANEL-01"
+      "AC-WPF-PANEL-01",
+      "AC-WINDOW-01"
     ]
   },
   {
@@ -1242,13 +1247,14 @@
     "source": "native-adaptive-lab.html",
     "section": "testing",
     "heading": "ماتریسِ چهارمحوره: اندازه × مقیاس × متن × جهت",
-    "status": "partially-covered-phase6",
+    "status": "partially-covered-phase7",
     "react": "pending",
     "blazor": "pending",
-    "tauri-native": "pure policy and mocked IPC passed; native runtime pending",
-    "wpf": "policy passed;264-context panel harness cross-built, runtime pending",
+    "tauri-native": "Windows release build passed; startup smoke result pending",
+    "wpf": "Windows panel264 and full-window30 passed for scoped criteria; physicalDPI/AT pending",
     "criteria": [
-      "AC-WPF-PANEL-01"
+      "AC-WPF-PANEL-01",
+      "AC-WPF-PANEL-02"
     ]
   },
   {
@@ -1322,11 +1328,14 @@
     "source": "native-adaptive-lab.html",
     "section": "testing",
     "heading": "پروتکلِ تستِ مقیاس: مسیرِ حیاتی در بیشینه",
-    "status": "pending-individual-review",
+    "status": "partially-covered-phase7",
     "react": "pending",
     "blazor": "pending",
-    "tauri-native": "pending",
-    "wpf": "pending"
+    "tauri-native": "Windows release build passed; startup smoke result pending",
+    "wpf": "Windows panel264 and full-window30 passed for scoped criteria; physicalDPI/AT pending",
+    "criteria": [
+      "AC-WINDOW-01"
+    ]
   },
   {
     "id": "native-adaptive-lab-119",
