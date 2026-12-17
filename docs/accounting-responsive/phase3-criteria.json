@@ -1,31 +1,31 @@
 [
   {
     "id": "AC-DRAWER-01",
-    "source": [
-      "native-adaptive-lab-046",
-      "responsive-pro-lab-162"
-    ],
     "criterion": "Closed mobile drawer excluded from focus; opening focuses inside; forward and backward Tab stay within; Escape closes and restores trigger focus.",
     "status": "passed Chromium for React and Blazor at390x844",
-    "limits": "Screen-reader and native AT pending"
+    "limits": "Screen-reader and native AT pending",
+    "sources": [
+      "native-adaptive-lab-046",
+      "responsive-pro-lab-162"
+    ]
   },
   {
     "id": "AC-STATE-01",
-    "source": [
-      "responsive-pro-lab-180"
-    ],
     "criterion": "Sidebar search survives close/reopen and mobile→desktop→mobile transition; React tablet menu opens, Blazor tablet sidebar expands with keyboard focus.",
     "status": "passed Chromium",
-    "limits": "All group expansion combinations and navigation/session lifecycle not exhaustively tested"
+    "limits": "All group expansion combinations and navigation/session lifecycle not exhaustively tested",
+    "sources": [
+      "responsive-pro-lab-180"
+    ]
   },
   {
     "id": "AC-ZOOM-01",
-    "source": [
-      "responsive-pro-lab-180",
-      "native-adaptive-lab-083"
-    ],
     "criterion": "Real chrome.tabs.setZoom 1x/2x/4x: no document width overflow and rows grid remains nonzero and intersects form viewport.",
     "status": "12 contexts passed: BGT-AGR-01,2stacks,2tabs,3zoom factors",
-    "limits": "Not independent200% text scaling, OS DPI, physical pinch zoom or full control-clipping certification"
+    "limits": "Not independent200% text scaling, OS DPI, physical pinch zoom or full control-clipping certification",
+    "sources": [
+      "responsive-pro-lab-180",
+      "native-adaptive-lab-083"
+    ]
   }
 ]
