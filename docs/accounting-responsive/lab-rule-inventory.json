@@ -166,22 +166,28 @@
     "source": "native-adaptive-lab.html",
     "section": "basics",
     "heading": "محدودهٔ دید: اندازه‌ای که با بزرگ‌نمایی عوض نمی‌شود",
-    "status": "pending-individual-review",
-    "react": "pending",
-    "blazor": "pending",
+    "status": "partially-verified-audit1-fixes",
+    "react": "Audit1 scoped font preference/grid fixes passed; see audit-part1-fixes.md",
+    "blazor": "Audit1 scoped font preference/grid checks passed; see audit-part1-fixes.md",
     "tauri-native": "pending",
-    "wpf": "pending"
+    "wpf": "pending",
+    "criteria": [
+      "AC-AUDIT1-GRID-01"
+    ]
   },
   {
     "id": "native-adaptive-lab-016",
     "source": "native-adaptive-lab.html",
     "section": "basics",
     "heading": "فهرستِ دکمه‌ها و برچسب‌ها: دردسرسازترین اندازه",
-    "status": "pending-individual-review",
-    "react": "pending",
-    "blazor": "pending",
+    "status": "partially-verified-audit1-fixes",
+    "react": "Audit1 scoped font preference/grid fixes passed; see audit-part1-fixes.md",
+    "blazor": "Audit1 scoped font preference/grid checks passed; see audit-part1-fixes.md",
     "tauri-native": "pending",
-    "wpf": "pending"
+    "wpf": "pending",
+    "criteria": [
+      "AC-AUDIT1-FONT-01"
+    ]
   },
   {
     "id": "native-adaptive-lab-017",
@@ -2614,11 +2620,14 @@
     "source": "responsive-pro-lab.html",
     "section": "units",
     "heading": "راهنمای تصمیم: کدام واحد، کجا؟",
-    "status": "pending-individual-review",
-    "react": "pending",
-    "blazor": "pending",
+    "status": "partially-verified-audit1-fixes",
+    "react": "Audit1 scoped font preference/grid fixes passed; see audit-part1-fixes.md",
+    "blazor": "Audit1 scoped font preference/grid checks passed; see audit-part1-fixes.md",
     "tauri-native": "pending",
-    "wpf": "pending"
+    "wpf": "pending",
+    "criteria": [
+      "AC-AUDIT1-FONT-01"
+    ]
   },
   {
     "id": "responsive-pro-lab-100",
@@ -2636,11 +2645,14 @@
     "source": "responsive-pro-lab.html",
     "section": "units",
     "heading": "واحدهای محتوا: rem، em، ex و ch",
-    "status": "pending-individual-review",
-    "react": "pending",
-    "blazor": "pending",
+    "status": "partially-verified-audit1-fixes",
+    "react": "Audit1 scoped font preference/grid fixes passed; see audit-part1-fixes.md",
+    "blazor": "Audit1 scoped font preference/grid checks passed; see audit-part1-fixes.md",
     "tauri-native": "pending",
-    "wpf": "pending"
+    "wpf": "pending",
+    "criteria": [
+      "AC-AUDIT1-FONT-01"
+    ]
   },
   {
     "id": "responsive-pro-lab-102",
@@ -2658,11 +2670,14 @@
     "source": "responsive-pro-lab.html",
     "section": "units",
     "heading": "خط بدون واحد: line-height",
-    "status": "pending-individual-review",
-    "react": "pending",
-    "blazor": "pending",
+    "status": "partially-verified-audit1-fixes",
+    "react": "Audit1 scoped font preference/grid fixes passed; see audit-part1-fixes.md",
+    "blazor": "Audit1 scoped font preference/grid checks passed; see audit-part1-fixes.md",
     "tauri-native": "pending",
-    "wpf": "pending"
+    "wpf": "pending",
+    "criteria": [
+      "AC-AUDIT1-FONT-01"
+    ]
   },
   {
     "id": "responsive-pro-lab-104",
@@ -2702,11 +2717,14 @@
     "source": "responsive-pro-lab.html",
     "section": "units",
     "heading": "چرخشِ صفحه: orientation سیگنالِ شکل است، نه هویتِ دستگاه",
-    "status": "pending-individual-review",
-    "react": "pending",
-    "blazor": "pending",
+    "status": "partially-verified-audit1-fixes",
+    "react": "Audit1 scoped font preference/grid fixes passed; see audit-part1-fixes.md",
+    "blazor": "Audit1 scoped font preference/grid checks passed; see audit-part1-fixes.md",
     "tauri-native": "pending",
-    "wpf": "pending"
+    "wpf": "pending",
+    "criteria": [
+      "AC-AUDIT1-GRID-01"
+    ]
   },
   {
     "id": "responsive-pro-lab-108",

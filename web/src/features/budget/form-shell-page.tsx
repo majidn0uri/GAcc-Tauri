@@ -218,7 +218,7 @@ export function FormShellPage() {
                         "data-[state=active]:bg-cream data-[state=active]:font-bold data-[state=active]:text-forest",
                         "data-[state=active]:shadow-[0_1px_2px_rgba(16,24,40,.06),inset_0_0_0_1px_color-mix(in_srgb,var(--forest)_18%,transparent)]"
                       )}
-                      style={{ padding: "0 11px", gap: 6, fontSize: 11.5, lineHeight: 1 }}
+                      style={{ padding: "0 11px", gap: 6, fontSize: "0.71875rem", lineHeight: 1 }}
                     >
                       <Icon style={{ width: 13, height: 13 }} className="flex-none opacity-70" />
                       <span className="whitespace-nowrap">{tab.label}</span>
@@ -228,7 +228,7 @@ export function FormShellPage() {
                       {tab.badge && (
                         <span
                           className="flex-none rounded-full bg-cream px-[5px] text-muted"
-                          style={{ fontSize: 10, lineHeight: 1.5 }}
+                          style={{ fontSize: "0.625rem", lineHeight: 1.5 }}
                         >
                           {tab.badge}
                         </span>
@@ -296,7 +296,7 @@ export function FormShellPage() {
                   </div>
 
                   <div className="accounting-grid-tools flex flex-wrap items-center" style={{ gap: 6, marginBottom: 8, padding: "8px 10px 0" }}>
-                    <div className="flex min-w-[180px] flex-1 items-center gap-1.5 border border-line bg-paper px-2 text-muted" style={{ height: 28, borderRadius: "var(--radius-field, 8px)", fontSize: "var(--fs-cell, 12px)" }}>
+                    <div className="flex min-w-[180px] flex-1 items-center gap-1.5 border border-line bg-paper px-2 text-muted" style={{ height: 28, borderRadius: "var(--radius-field, 8px)", fontSize: "var(--fs-cell, 0.75rem)" }}>
                       ⌕ جست‌وجو در ردیف‌ها
                     </div>
                     <Button variant="secondary" size="sm">
@@ -320,7 +320,7 @@ export function FormShellPage() {
                     <GridTable form={form} rows={rows} />
                     <div
                       className="flex flex-none flex-wrap items-center border-t border-line text-muted"
-                      style={{ gap: 12, padding: "5px 10px 7px", marginTop: 4, fontSize: "var(--fs-hint, 10px)" }}
+                      style={{ gap: 12, padding: "5px 10px 7px", marginTop: 4, fontSize: "var(--fs-hint, 0.625rem)" }}
                     >
                       <span>{toPersianDigits(rows.length)} ردیف</span>
                       <span>

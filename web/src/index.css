@@ -1,5 +1,6 @@
 @import "./themes/themes.css";
 @import "./accounting-print.css";
+@import "./accounting-typography.css";
 
 @tailwind base;
 @tailwind components;
@@ -140,7 +141,7 @@ html.is-tauri .gacc-viewport {
 .accounting-drawer-overlay { position: fixed; inset: 0; background: #152a2380; z-index: 50; }
 .accounting-drawer { position: fixed; inset-block: env(safe-area-inset-top) env(safe-area-inset-bottom); inset-inline-start: 0; inline-size: min(284px, calc(100vw - 24px)); z-index: 51; background: hsl(var(--paper)); display: flex; flex-direction: column; }
 .accounting-drawer .f-side { width: auto !important; flex: 1; margin: 8px !important; }
-.accounting-drawer-close { align-self: end; min-width: 44px; min-height: 44px; font-size: 24px; }
+.accounting-drawer-close { align-self: end; min-width: 44px; min-height: 44px; font-size: 1.5rem; }
 
 /* Phase 2: intrinsic sizing depends on the zone, not the screen class. */
 .accounting-form-zone { container: accounting-form / inline-size; min-inline-size: 0; }
@@ -179,3 +180,25 @@ html.is-tauri .gacc-viewport {
 .accounting-data-table tr, .accounting-data-table td { height: auto !important; line-height: 1.6 !important; }
 
 .accounting-field > button { color: hsl(var(--ink-soft)); }
+
+/* Grow text-bearing controls rather than scaling the shell canvas. */
+.accounting-shell { line-height: 1.5; }
+.accounting-shell :is(button, input, select, textarea) { line-height: 1.5; }
+.accounting-shell .f-side button,
+.accounting-shell .accounting-title button,
+.accounting-drawer .f-side button {
+  block-size: auto; min-block-size: max(28px, 2em);
+}
+.accounting-shell .f-side button[aria-haspopup="listbox"],
+.accounting-drawer .f-side button[aria-haspopup="listbox"] {
+  height: auto !important; min-height: 38px;
+}
+.accounting-field > label { line-height: 1.6; overflow-wrap: anywhere; }
+/* A larger font must not consume the data viewport. Let the form body scroll. */
+.f-grid-zone { flex: 1 0 auto; min-block-size: 320px; }
+.f-grid-zone > .zone-head, .accounting-grid-tools { flex-shrink: 0; }
+.f-grid-zone .accounting-grid-body { flex: 1 0 180px; min-block-size: 180px; }
+.f-grid-zone .gwrap { min-block-size: 120px; }
+.accounting-shell #form-tab-strip button {
+  line-height: 1; min-inline-size: 1em; min-block-size: 1em;
+}

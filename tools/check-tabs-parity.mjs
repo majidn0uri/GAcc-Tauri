@@ -234,7 +234,7 @@ console.log("\n── native-contract ports ──");
 
   // گرید تب: 13 / 5 / * / 5 / 15 بدون gap. اگر gap اضافه شود، ۵px از متن
   // خورده می‌شود و برچسب کوتاه («فر…») می‌شود.
-  const tabGapOk = /gap:\s*0,[\s\S]{0,120}fontSize: 11\.5/.test(stripSrc);
+  const tabGapOk = /gap:\s*0,[\s\S]{0,120}fontSize:\s*(?:11\.5|"0\.71875rem")/.test(stripSrc);
   if (!tabGapOk) fail++;
   console.log(`${tabGapOk ? "ok  " : "FAIL"}  tab grid uses spacer columns, not flex gap`);
 

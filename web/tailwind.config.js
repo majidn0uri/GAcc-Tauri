@@ -137,7 +137,7 @@ export default {
         card: "var(--shadow-card)"
       },
       fontSize: {
-        "2xs": ["10.5px", "16px"]
+        "2xs": ["0.65625rem", "1.5238095238"]
       },
       keyframes: {
         "fade-in": {
