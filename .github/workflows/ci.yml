@@ -31,14 +31,19 @@ jobs:
         run: python3 tools/check-window-frame.py
       - name: نوار تب — هر ثابت و تابع اسکرول باید با FormTabsMetrics.cs یکی باشد
         run: node tools/check-tabs-parity.mjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build --workspace web
       - name: گرید راست‌به‌چپ + قاب گرد پنجره (۱۴px با فاصله از لبه)
         run: python3 tools/check-grid-direction.py
         env:
           PLAYWRIGHT_PATH: ${{ github.workspace }}/node_modules/playwright
       - name: رنگ‌های محاسبه‌شده در مرورگر باید با اصل یکی باشند
         run: |
-          npm i -D playwright --no-save
-          npx playwright install --with-deps chromium
           node tools/check-theme-colors.mjs
 
   web:

@@ -7,8 +7,8 @@
 // منطق دامنه در crate مستقل `gacc-core` است تا تست‌ها بدون Tauri اجرا شوند.
 mod startup_layout;
 
-use gacc_core::{catalog, db};
 pub use gacc_core::AuditEntry;
+use gacc_core::{catalog, db};
 
 use serde::Serialize;
 use std::sync::Mutex;
@@ -121,7 +121,10 @@ fn save_grid_rows(
 
 /// خواندن ردیف‌های ذخیره‌شدهٔ یک فرم.
 #[tauri::command]
-fn load_grid_rows(state: State<'_, AppState>, code: String) -> Result<Vec<serde_json::Value>, String> {
+fn load_grid_rows(
+    state: State<'_, AppState>,
+    code: String,
+) -> Result<Vec<serde_json::Value>, String> {
     let conn = state.db.lock().map_err(|_| "lock poisoned".to_string())?;
     db::load_rows(&conn, &code).map_err(|e| e.to_string())
 }
@@ -132,7 +135,6 @@ fn audit_log(state: State<'_, AppState>, limit: Option<u32>) -> Result<Vec<Audit
     let conn = state.db.lock().map_err(|_| "lock poisoned".to_string())?;
     db::recent_audit(&conn, limit.unwrap_or(20).min(200)).map_err(|e| e.to_string())
 }
-
 
 /// باز کردن پایگاه‌دادهٔ محلی در مسیر دادهٔ اپ (با گزارش خطای دقیق).
 fn open_database(app: &tauri::App) -> Result<rusqlite::Connection, String> {
