@@ -230,3 +230,8 @@ html.is-tauri .gacc-viewport {
   white-space: normal; overflow-wrap: anywhere; vertical-align: top;
   line-height: 1.8; padding-inline: 6px;
 }
+
+/* Olive's dark sidebar needs its local light accent, not the page's dark forest. */
+html[data-theme="olive"] .f-side :where(button, a, input, select, textarea):focus-visible {
+  outline-color: hsl(var(--side-accent));
+}
