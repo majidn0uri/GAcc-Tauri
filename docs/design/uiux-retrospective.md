@@ -76,3 +76,11 @@ See [bounded corrections and remaining UX gaps](../accounting-responsive/web-ui-
 
 ## Form landmarks and heading navigation
 [Structural a11y repair](../accounting-responsive/web-a11y-structure.md):main/h1/h2 semantics without selected-container geometry changes.20 zero-violation axe contexts still have15 incomplete-review contexts; do not equate automated success with WCAG/manual accessibility acceptance.
+
+
+## Test focus, not only normal colors
+[Olive sidebar focus](../accounting-responsive/web-sidebar-focus.md):local light side-accent replaces dark page forest for focus outline only.4 keyboard-sequence contexts;computed paper contrast2.710→11.580. No claim of full palette or assistive-technology acceptance.
+
+
+### Confirm focus in other engines
+Existing olive focus repair verified in Firefox/WebKit as well as Chromium:12 contexts,actual focus-visible confirmed. Test now records engine/version. No inference of real Safari, hardware or full keyboard navigation acceptance.
