@@ -406,9 +406,13 @@ export function FormShellPage() {
                 </>
               )}
               <span className="flex-1" />
-              <a href="#rules" className="flex-none text-warn hover:underline">
-                همهٔ قواعد ←
-              </a>
+              <details key={form.code} className="accounting-rules">
+                <summary>همهٔ قواعد ({toPersianDigits(form.rules.length)})</summary>
+                <div className="accounting-rules-content" tabIndex={0} role="region" aria-label="متن کامل قواعد">
+                  <p>قواعد کاتالوگ؛ ارزیابی نشده‌اند</p>
+                  <ol>{form.rules.map((rule, index) => <li key={index}>{rule.text}</li>)}</ol>
+                </div>
+              </details>
             </div>
           </Tabs.Root>
         </div>

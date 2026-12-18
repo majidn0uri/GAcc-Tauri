@@ -210,3 +210,13 @@ html.is-tauri .gacc-viewport {
   color: hsl(var(--ink-soft)); font-size: var(--fs-cell, .75rem);
   line-height: 1.6; white-space: normal; overflow-wrap: anywhere; user-select: text;
 }
+
+/* Native disclosure: no dead hash link, no popover overlay or custom focus trap. */
+.accounting-rules { min-inline-size: 0; flex: 0 0 auto; }
+.accounting-rules[open] { flex-basis: 100%; inline-size: 100%; }
+.accounting-rules summary { cursor: pointer; padding: 4px; min-block-size: 28px; }
+.accounting-rules summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.accounting-rules-content { max-block-size: min(12rem, 30vh); overflow: auto; padding: 4px 8px; white-space: normal; overflow-wrap: anywhere; }
+.accounting-rules-content p { margin: 0 0 6px; }
+.accounting-rules-content ol { margin: 0; padding-inline-start: 24px; list-style: decimal; }
+.accounting-rules-content li { margin-block-end: 8px; line-height: 1.8; }

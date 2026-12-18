@@ -36,3 +36,7 @@ See [bounded corrections and remaining UX gaps](../accounting-responsive/web-ui-
 
 ## Display-only base field guidance
 [Semantic field display](../accounting-responsive/web-field-display.md) replaces pretend base select/upload and readonly placeholder input widgets in accounting web. This closes only the base field-zone issue, not editing, extra tabs, accessibility task success or nested scrolling.
+
+
+## All-rules disclosure
+[Rules disclosure](../accounting-responsive/web-rules-disclosure.md) replaces missing-target hash links with native, keyboard-operable full rule lists. Rules are explicitly unassessed catalog guidance, not validation results. Screenshot review prompted a Blazor full-row wrapping fix.
