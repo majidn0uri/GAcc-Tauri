@@ -104,3 +104,7 @@ Existing olive focus repair verified in Firefox/WebKit as well as Chromium:12 co
 
 ## Preserve route/history evidence as repeatable tests
 [Drawer route and history](../accounting-responsive/drawer-route-history.md):local-only probes promoted and rerun,12route+12history contexts;history24legs. Repeated matrix,not new coverage. Closed-sidebar inert intentionally preserved;exact tab/scroll restoration not certified.
+
+
+## Read current source before treating old gaps as missing code
+[Audit2 current/historical split](../accounting-responsive/audit2-current-status.md):WPF text-size bridge already exists;old unimplemented/main-untouched snapshots are not current status.111source resource references consistent;not fresh Windows/physical-slider evidence. No duplicate native feature added.
