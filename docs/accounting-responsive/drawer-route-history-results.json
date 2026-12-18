@@ -1,0 +1,24 @@
+[
+  {
+    "suite": "drawer-route-navigation",
+    "contexts": 12,
+    "engines": [
+      "chromium",
+      "firefox",
+      "webkit"
+    ],
+    "historyLegs": 0,
+    "interpretation": "re-execution of previous bounded matrix,not additional form coverage"
+  },
+  {
+    "suite": "drawer-browser-history",
+    "contexts": 12,
+    "engines": [
+      "chromium",
+      "firefox",
+      "webkit"
+    ],
+    "historyLegs": 24,
+    "interpretation": "re-execution of previous bounded matrix,not additional form coverage"
+  }
+]
