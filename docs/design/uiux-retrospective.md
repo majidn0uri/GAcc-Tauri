@@ -48,3 +48,7 @@ See [bounded corrections and remaining UX gaps](../accounting-responsive/web-ui-
 
 ## Readable sample-history table
 [History wrapping](../accounting-responsive/web-history-wrap.md) removes nowrap/clipping and fits four columns into the React history container. 18 local contexts include injected root text factor2; not real zoom/DPI or full UX certification.
+
+
+## Extra-field display and clipping
+[Extra field correction](../accounting-responsive/web-extra-display.md) uses semantic sample guidance and actual counts. Mobile image review found Blazor grid-zone clipping; removed inappropriate grid sizing and added field-within-section geometry assertion. DOM visibility alone was insufficient.
