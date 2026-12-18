@@ -20,3 +20,27 @@
 
 ## ترتیب ادامه
 ابتدا اعتبار نمونه‌برداری فیلدها و دسترسی محتوای کامل بررسی شود؛ سپس فضای اشغال‌شدهٔ chrome در حالت عادی/متن بزرگ و affordanceهای نمایشی تعیین تکلیف شوند. بخش سوم ممیزی تا تعیین تکلیف یافته‌های عملی بخش دوم شروع نمی‌شود. تغییر حساس به سلسله‌مراتب یا حذف عملیات نیازمند شاهد/تصمیم روشن است؛ عدد ارتفاع دلخواه جای UX review را نمی‌گیرد.
+
+
+## Accounting web honesty follow-up
+See [bounded corrections and remaining UX gaps](../accounting-responsive/web-ui-honesty.md). Browser checks do not constitute full UX acceptance; title KPI mock values and other interactive-looking placeholders remain open.
+
+
+## Web title count consistency
+[Field/rule title counts](../accounting-responsive/web-title-counts.md) now use current form arrays in both web renderers. Status/version demonstration values and other consumers remain open; this is not full UX acceptance.
+
+
+## Explicit demo title
+[Demo status correction](../accounting-responsive/web-title-status.md): both web titles now say نمایشی and omit mock status/version KPIs. This supersedes the open title-status item above, not the remaining workflow/content or interactive-control backlog.
+
+
+## Display-only base field guidance
+[Semantic field display](../accounting-responsive/web-field-display.md) replaces pretend base select/upload and readonly placeholder input widgets in accounting web. This closes only the base field-zone issue, not editing, extra tabs, accessibility task success or nested scrolling.
+
+
+## All-rules disclosure
+[Rules disclosure](../accounting-responsive/web-rules-disclosure.md) replaces missing-target hash links with native, keyboard-operable full rule lists. Rules are explicitly unassessed catalog guidance, not validation results. Screenshot review prompted a Blazor full-row wrapping fix.
+
+
+## Demo documents/workflow and hidden-panel correction
+[Demo-content review](../accounting-responsive/web-demo-content.md) labels mock documents/events and repairs the Blazor sample-flow action. Screenshot review found inactive React hidden panels still consuming flex height; scoped display:none and stronger geometry checks added. Prior isVisible-only passes are not complete tab-visibility evidence. History table clipping remains open.

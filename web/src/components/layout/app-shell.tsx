@@ -8,6 +8,7 @@ import { StatusBar } from "@/components/layout/status-bar";
 import { useSession } from "@/stores/session-store";
 import { TitleBar } from "@/components/layout/title-bar";
 import { getForm } from "@/data/forms";
+import { toPersianDigits } from "@/lib/persian";
 
 /**
  * پوستهٔ مشترک اپ — هندسه عیناً از `.form-shell` نسخهٔ اصلی .NET:
@@ -108,10 +109,11 @@ export function AppShell() {
               ? `${form.code} · ${form.section}`
               : "نمای کلی سامانه"
           }
-          status={form ? "پیش‌نویس" : undefined}
-          kpis={form?.kpis?.slice(0, 3).map((k) => ({
+          status={form ? "نمایشی" : undefined}
+          kpis={form?.kpis?.filter((k) => k.label === "فیلد" || k.label === "قاعده").map((k) => ({
             label: k.label,
-            value: String(k.value),
+            value: k.label === "فیلد" ? toPersianDigits(form.fields.length) :
+              k.label === "قاعده" ? toPersianDigits(form.rules.length) : String(k.value),
             tone: (k.tone === "good" ? "good" : undefined) as "good" | undefined
           }))}
         />

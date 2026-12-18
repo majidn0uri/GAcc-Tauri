@@ -1,4 +1,4 @@
-import { CircleCheck } from "lucide-react";
+import { Info } from "lucide-react";
 import { formatJalali, toPersianDigits } from "@/lib/persian";
 
 /**
@@ -13,16 +13,16 @@ export function StatusBar({ section, fieldCount, ruleCount }: {
 }) {
   return (
     <footer
-      className="flex h-6 items-center gap-[12px] overflow-hidden border border-line bg-cream px-2 text-2xs text-muted shadow-rest"
+      className="flex min-h-6 flex-wrap items-center gap-x-3 gap-y-1 py-1 border border-line bg-cream px-2 text-2xs text-muted shadow-rest"
       style={{ margin: "0 10px 10px", borderRadius: 10 }}
     >
       <span className="flex flex-none items-center gap-1">
-        <CircleCheck className="h-3 w-3 text-forest" />
-        ذخیرهٔ خودکار محلی
+        <Info className="h-3 w-3 text-forest" />
+        {fieldCount !== undefined ? "فقط نمایش — بدون ذخیره" : "پوستهٔ نمایشی"}
       </span>
 
       {fieldCount !== undefined && (
-        <span className="hidden flex-none sm:inline">
+        <span className="flex-none">
           {toPersianDigits(fieldCount)} فیلد · {toPersianDigits(ruleCount ?? 0)} قاعده
         </span>
       )}
@@ -30,11 +30,7 @@ export function StatusBar({ section, fieldCount, ruleCount }: {
 
       <span className="flex-1" />
 
-      <span className="num hidden flex-none sm:inline">{formatJalali()}</span>
-      <span className="hidden flex-none lg:inline">
-        <kbd className="kbd">F2</kbd> ذخیره · <kbd className="kbd">F9</kbd> بازمحاسبه ·{" "}
-        <kbd className="kbd">Esc</kbd> انصراف
-      </span>
+      <span className="num flex-none">{formatJalali()}</span>
     </footer>
   );
 }

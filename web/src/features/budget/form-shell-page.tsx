@@ -3,7 +3,7 @@ import { useEffect, useMemo } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import * as Tabs from "@radix-ui/react-tabs";
 import {
-  Printer, Plus, Copy, ClipboardPaste, SlidersHorizontal, Rows3, History, Download,
+  Printer, Plus, Rows3, History,
   CheckCircle2, CircleDot, FileText, Clock3
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -249,13 +249,11 @@ export function FormShellPage() {
                     <span className="zone-code">Z1</span>
                     <b className="text-xs">کنترل‌های فرم</b>
                     <span className="text-2xs text-muted">
-                      {toPersianDigits(form.fields.length + 1)} فیلد · چیدمان تطبیقی
+                      {toPersianDigits(form.fields.length)} فیلد نمایشی
                     </span>
                     <span className="flex-1" />
-                    <Button variant="secondary" size="sm" title="نمایشی در نسخهٔ ۲">
-                      فیلدهای بیشتر (۷) ▾
-                    </Button>
                   </div>
+                  <p className="px-3 pt-2 text-2xs text-muted">راهنمای فیلدها؛ دادهٔ ثبت‌شده نیست</p>
                   <div
                     className="accounting-fields"
                     style={{
@@ -286,33 +284,14 @@ export function FormShellPage() {
                     <span className="zone-code">Z2</span>
                     <b className="text-xs">گرید ردیف‌ها</b>
                     <span className="hidden text-2xs text-muted sm:inline">
-                      زون مستقل · {toPersianDigits(form.gridColumns.length)} ستون · اسکرول فقط داخل گرید
+                      زون مستقل · {toPersianDigits(form.gridColumns.length)} ستون · پیمایش جدول
                     </span>
                     <span className="flex-1" />
-                    <Button variant="secondary" size="sm">
-                      <SlidersHorizontal className="h-3 w-3" />
-                      تنظیم ستون‌ها
-                    </Button>
                   </div>
 
                   <div className="accounting-grid-tools flex flex-wrap items-center" style={{ gap: 6, marginBottom: 8, padding: "8px 10px 0" }}>
-                    <div className="flex min-w-[180px] flex-1 items-center gap-1.5 border border-line bg-paper px-2 text-muted" style={{ height: 28, borderRadius: "var(--radius-field, 8px)", fontSize: "var(--fs-cell, 0.75rem)" }}>
-                      ⌕ جست‌وجو در ردیف‌ها
-                    </div>
-                    <Button variant="secondary" size="sm">
-                      <Plus className="h-3 w-3" /> ردیف
-                    </Button>
-                    <Button variant="secondary" size="sm">
-                      <Copy className="h-3 w-3" /> تکثیر
-                    </Button>
-                    <Button variant="secondary" size="sm">
-                      <ClipboardPaste className="h-3 w-3" /> ورود گروهی
-                    </Button>
                     <Button variant="secondary" size="sm" onClick={() => window.print()} title="چاپ نمای جاری؛ داده‌های نمایشی">
                       <Printer className="h-3 w-3" /> چاپ نما
-                    </Button>
-                    <Button variant="secondary" size="sm" title="خروجی نمونه">
-                      <Download className="h-3 w-3" /> خروجی
                     </Button>
                   </div>
 
@@ -333,24 +312,21 @@ export function FormShellPage() {
 
               {/* ---------------------------------------------------- مستندات */}
               <Tabs.Content value="docs" className="focus:outline-none">
-                <section className="zone-card accounting-form-zone" style={{ borderRadius: 12 }}>
+                <section data-demo-content="docs" className="zone-card accounting-form-zone" style={{ borderRadius: 12 }}>
                   <div className="zone-head">
                     <span className="zone-code">Z6</span>
                     <b className="text-xs">مستندات</b>
-                    <span className="text-2xs text-muted">پیوست‌های قانونی فرم</span>
+                    <span className="text-2xs text-muted">عنوان‌های نمونهٔ مستندات</span>
                   </div>
                   <div className="flex flex-wrap gap-2 p-3">
-                    <span className="flex items-center gap-1.5 rounded-full border border-forest/25 bg-mint px-2.5 py-1 text-2xs text-forest">
-                      <CheckCircle2 className="h-3 w-3" />
+                    <span className="flex items-center gap-1.5 rounded-full border border-line bg-sand px-2.5 py-1 text-2xs text-muted">
                       {form.documentTitle}
                     </span>
-                    <span className="flex items-center gap-1.5 rounded-full border border-forest/25 bg-mint px-2.5 py-1 text-2xs text-forest">
-                      <CheckCircle2 className="h-3 w-3" />
+                    <span className="flex items-center gap-1.5 rounded-full border border-line bg-sand px-2.5 py-1 text-2xs text-muted">
                       صورت‌جلسهٔ ابلاغ
                     </span>
                     <p className="w-full pt-1 text-2xs leading-6 text-muted">
-                      در نسخهٔ ۲ فهرست پیوست‌ها نمایش داده می‌شود؛ بارگذاری و امضای الکترونیک در
-                      اسلایس بعدی به هستهٔ Rust متصل می‌شود.
+                      نمونهٔ مستندات؛ فایلی بارگذاری یا تأیید نشده است.
                     </p>
                   </div>
                 </section>
@@ -358,13 +334,14 @@ export function FormShellPage() {
 
               {/* ---------------------------------------------------- گردش */}
               <Tabs.Content value="flow" className="focus:outline-none">
-                <section className="zone-card accounting-form-zone" style={{ borderRadius: 12 }}>
+                <section data-demo-content="flow" className="zone-card accounting-form-zone" style={{ borderRadius: 12 }}>
                   <div className="zone-head">
                     <span className="zone-code">Z7</span>
                     <b className="text-xs">گردش و تاریخچه</b>
                     <span className="text-2xs text-muted">وضعیت‌های مجاز و اقدام‌های هر گام</span>
                   </div>
                   <div className="p-3">
+                    <p className="mb-3 text-xs text-muted">گردش و رویدادهای نمونه؛ وضعیت یا سابقهٔ واقعی این فرم نیست.</p>
                     <ol className="space-y-2 text-xs">
                       {form.flow.map((step) => (
                         <li key={step.title} className="flex items-center gap-2">
@@ -376,11 +353,12 @@ export function FormShellPage() {
                             <Clock3 className="h-3.5 w-3.5 text-sage" />
                           )}
                           <b className="text-ink-soft">{step.title}</b>
-                          {step.current && <Badge tone="forest">وضعیت فعلی</Badge>}
+                          {step.current && <Badge tone="forest">گام نمونه</Badge>}
                         </li>
                       ))}
                     </ol>
                     <div className="mt-4">
+                      <p className="mb-2 text-xs text-muted">رویدادهای زیر ساختگی و صرفاً برای نمایش چیدمان هستند.</p>
                       <MiniTable
                         columns={["تاریخ", "کاربر", "اقدام", "وضعیت"]}
                         rows={[
@@ -427,9 +405,13 @@ export function FormShellPage() {
                 </>
               )}
               <span className="flex-1" />
-              <a href="#rules" className="flex-none text-warn hover:underline">
-                همهٔ قواعد ←
-              </a>
+              <details key={form.code} className="accounting-rules">
+                <summary>همهٔ قواعد ({toPersianDigits(form.rules.length)})</summary>
+                <div className="accounting-rules-content" tabIndex={0} role="region" aria-label="متن کامل قواعد">
+                  <p>قواعد کاتالوگ؛ ارزیابی نشده‌اند</p>
+                  <ol>{form.rules.map((rule, index) => <li key={index}>{rule.text}</li>)}</ol>
+                </div>
+              </details>
             </div>
           </Tabs.Root>
         </div>
