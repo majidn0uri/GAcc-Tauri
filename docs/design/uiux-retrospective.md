@@ -44,3 +44,7 @@ See [bounded corrections and remaining UX gaps](../accounting-responsive/web-ui-
 
 ## Demo documents/workflow and hidden-panel correction
 [Demo-content review](../accounting-responsive/web-demo-content.md) labels mock documents/events and repairs the Blazor sample-flow action. Screenshot review found inactive React hidden panels still consuming flex height; scoped display:none and stronger geometry checks added. Prior isVisible-only passes are not complete tab-visibility evidence. History table clipping remains open.
+
+
+## Readable sample-history table
+[History wrapping](../accounting-responsive/web-history-wrap.md) removes nowrap/clipping and fits four columns into the React history container. 18 local contexts include injected root text factor2; not real zoom/DPI or full UX certification.
