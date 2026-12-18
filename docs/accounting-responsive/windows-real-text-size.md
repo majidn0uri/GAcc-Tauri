@@ -1,0 +1,19 @@
+# Package 2 active: real Windows Text Size and live polling
+
+UI/UX first, labs second. Package 1 (native Contrast) is closed. **Five packages remain; package 2 is active and NOT accepted; package 3/audit3 has not started.**
+
+## Existing implementation, not duplicated
+TextSizeService already reads HKCU Software/Microsoft/Accessibility TextScaleFactor and polls on a UI DispatcherTimer every two seconds. Its diagnostic factor-injection seam is not a real Windows slider change. Product changes in this package only add read-only tick/override diagnostics; the preference reader and scaling formula are not reimplemented.
+
+## Explicit local permission and method
+The user selected automatic Settings UI with initial-value restoration. The new local harness drives the actual Windows Settings Text Size RangeValue slider and identifiable Apply Invoke pattern. It rejects brightness/volume ranges, ambiguous controls and unsupported pages; there is no registry-write, coordinate-click or SendKeys fallback. Windows Settings is required closed initially; no existing Settings/GAcc window is killed. Settings is opened on the OS-specific Text Size URI and may be maximized/scrolled to reveal identified controls.
+
+The separate WPF observer never calls SetTestFactor or Refresh. Each real OS transition must advance the existing poll counter, converge to the actual registry preference, scale persistent controls/custom tabs and a newly created control, with no layout zoom/DPI change. Targets are 125/150/200/225/100 plus original, removing adjacent duplicates. A minimum four real transitions is required. Per-step sampled convergence budget is eight seconds, with a 25-second observation timeout. These are test criteria, not measured results yet.
+
+## Safety, restoration and evidence
+Source/build/profile are isolated; optional official SDK bootstrap is hash-verified. Parent finally, a separate watchdog and an emergency restore launcher use the same Settings UI to restore the original percentage. No registry repair fallback is used. If Settings itself hangs or controls are unavailable, automatic restoration may fail; the saved percentage and manual Settings recovery instructions remain locally available. An originally missing default registry value can be materialized as DWORD=100 by Windows Settings; exact raw presence and effective percentage restoration are reported separately, never hidden by deleting the value.
+
+Output: Desktop GAcc-Text-Size-Report-*.zip with summary, real UI-step readback, WPF observer JSON, test-window-only images, privacy-limited control IDs, source fingerprints and logs. No automatic upload, real financial data, account sign-in or raw desktop/Settings account screenshots.
+
+## Delivery and validation limits
+Harness: `quality/accounting-responsive/windows-text-size/RUN-TEXT-SIZE.cmd` in DotNet, with Persian README beside it. The user receives a minimal complete source ZIP; stage/build then three builds plus seven test groups execute automatically. Local .NET build passes with zero warnings/errors; source/contract/policy checks and 24 parser/UIA-mock/process/source-guard checks pass. **No actual Windows Settings execution or native UIA recovery on the user's PC has been observed for this package yet.** GitHub Actions remains billing-blocked; no hosted-CI success is claimed. Await the user's generated report before acceptance/main integration. Contrast, physical DPI/multimonitor, full Narrator tasks and all-form clipping are not newly accepted by these preparations.

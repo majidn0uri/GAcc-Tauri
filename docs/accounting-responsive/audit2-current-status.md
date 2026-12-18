@@ -22,3 +22,7 @@ Existing DotNet docs wpf-text-size-bridge.md,wpf-folder-tab-text-size.md and Dia
 Physical Windows Text Size slider change/live polling,real fractional DPI and multi-monitor transitions,Narrator/AT and all-forms225% overlap/occlusion remain open. Native Contrast package 1 is accepted with the bounded scope linked above. New browser forced-colors fixes are emulation,not native WPF contrast acceptance. Forced-mode axe color-report mismatch remains unresolved. Recent guest/mobile route/history,spacing and color-media probes have their own bounded scopes;no global completion percentage.
 
 Read source before fixing:do not recreate an existing bridge because an old report says missing. Source retrospective does not change font/layout behavior. No product/storefront/native-runtime/catalog/financial-data changes in this documentation/guard patch. Main is routinely updated via CI-reviewed PRs;checkpoint tag remains preserved.
+
+
+## Active package 2 — real Windows Text Size, not yet accepted
+[Automatic local Settings UI harness](windows-real-text-size.md) is prepared under explicit user permission. Actual slider and Apply only; no registry-writing or injected-factor substitute. Source/build/profile isolation and UI-based recovery/watchdog are provided. Local build and 24 mock/parser/process/source checks pass, but actual Windows Settings execution, observer convergence and recovery still await the user ZIP. Five packages remain; do not close package 2 or start package 3.
