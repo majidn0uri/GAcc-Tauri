@@ -96,3 +96,7 @@ Existing olive focus repair verified in Firefox/WebKit as well as Chromium:12 co
 
 ## Recompute focus boundaries after filtering
 [Mobile search review](../accounting-responsive/mobile-search-focus.md):24local no-match/cleared scenarios pass;search focus retained and endpoints re-queried. Existing empty notice verified,not screen-reader announcement certified. No product fix needed.
+
+
+## Modal cleanup across tablet/desktop thresholds
+[Resize lifecycle](../accounting-responsive/drawer-resize-lifecycle.md):24local paths390→700/1049/1050/1280→390 pass modal cleanup,functional content focus/navigation and reopen/Escape return. Viewport-only,not DPI/hardware proof. No product change needed.
