@@ -80,3 +80,7 @@ See [bounded corrections and remaining UX gaps](../accounting-responsive/web-ui-
 
 ## Test focus, not only normal colors
 [Olive sidebar focus](../accounting-responsive/web-sidebar-focus.md):local light side-accent replaces dark page forest for focus outline only.4 keyboard-sequence contexts;computed paper contrast2.710→11.580. No claim of full palette or assistive-technology acceptance.
+
+
+### Confirm focus in other engines
+Existing olive focus repair verified in Firefox/WebKit as well as Chromium:12 contexts,actual focus-visible confirmed. Test now records engine/version. No inference of real Safari, hardware or full keyboard navigation acceptance.
