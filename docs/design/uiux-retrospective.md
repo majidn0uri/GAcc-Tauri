@@ -64,3 +64,7 @@ See [bounded corrections and remaining UX gaps](../accounting-responsive/web-ui-
 
 ## Workflow action and natural keyboard scroll review
 [Flow action review](../accounting-responsive/web-flow-navigation.md) replaces missing-target history links with actual sample flow-tab selection. Natural keyboard scrolling passed13 overflowing contexts,3 needed no scroll; no needless focus stop added. Initial bottom-position probe issue corrected without product changes.
+
+
+## Browser/native action honesty
+[Browser title action review](../accounting-responsive/browser-window-actions.md) removes browser-only no-op minimize/maximize controls while retaining native Tauri calls. Home navigation now has home semantics rather than close-window semantics. Browser tests are not native runtime proof.

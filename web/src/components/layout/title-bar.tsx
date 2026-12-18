@@ -1,5 +1,5 @@
 import { useCompactLayout } from "@/hooks/use-layout-mode";
-import { Minus, Square, X, PanelRightClose, PanelRightOpen, ArrowLeft } from "lucide-react";
+import { Minus, Square, X, PanelRightClose, PanelRightOpen, ArrowLeft, Home } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { IconTip, Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ThemePicker } from "@/components/layout/theme-picker";
@@ -36,21 +36,12 @@ export function TitleBar({
   children?: ReactNode;
 }) {
   const navigate = useNavigate();
+  const nativeWindow = isTauri();
   const preferredRail = useUI((s) => s.railCollapsed);
   const compactLayout = useCompactLayout();
   const railCollapsed = compactLayout || preferredRail;
   const toggleRail = useUI((s) => s.toggleRail);
-  /**
-   * سه آیکن کنترل پنجره — عیناً `FormWindow.xaml.cs`:
-   *
-   *     private void OnMinimize(...) => WindowState = WindowState.Minimized;
-   *     private void OnMaximize(...) => ToggleMaximize();
-   *     private void OnClose(...)    => Close();
-   *
-   * هر سه روی **پنجره** عمل می‌کنند، نه روی محتوا. نسخهٔ قبلی آیکن کوچک
-   * را به `formMinimized` وصل می‌کرد — یک بولین در استور که هیچ کامپوننتی
-   * نمی‌خواندش، پس دکمه هیچ کاری نمی‌کرد.
-   */
+  // Native controls target the Tauri window. Browser mode exposes only dashboard navigation.
   async function windowAction(action: "minimize" | "maximize" | "close") {
     if (isTauri()) {
       const { getCurrentWindow } = await import("@tauri-apps/api/window");
@@ -121,9 +112,10 @@ export function TitleBar({
       {children}
 
       {/* کنترل پنجره — تم · کوچک‌کردن · بزرگ‌نمایی · بستن (۳۰×۳۰) */}
-      <div className="flex flex-none items-center gap-0.5" role="group" aria-label="کنترل پنجرهٔ فرم">
+      <div className="flex flex-none items-center gap-0.5" role="group" aria-label={nativeWindow ? "کنترل پنجرهٔ فرم" : "نمایش و ناوبری"}>
         <ThemePicker />
 
+        {nativeWindow && <>
         <IconTip label="کوچک‌کردن">
           <button
             type="button"
@@ -146,14 +138,16 @@ export function TitleBar({
           </button>
         </IconTip>
 
-        <IconTip label="بستن">
+        </>}
+        <IconTip label={nativeWindow ? "بستن" : "بازگشت به داشبورد"} side={nativeWindow ? "bottom" : "right"}>
           <button
             type="button"
             onClick={() => void windowAction("close")}
-            aria-label="بستن"
-            className="grid h-[30px] w-[30px] place-items-center rounded-[10px] text-muted transition-colors hover:bg-danger-soft hover:text-danger"
+            aria-label={nativeWindow ? "بستن" : "بازگشت به داشبورد"}
+            className={cn("grid h-[30px] w-[30px] place-items-center rounded-[10px] text-muted transition-colors",
+              nativeWindow ? "hover:bg-danger-soft hover:text-danger" : "hover:bg-mint hover:text-forest")}
           >
-            <X className="h-3.5 w-3.5" />
+            {nativeWindow ? <X className="h-3.5 w-3.5" /> : <Home className="h-3.5 w-3.5" />}
           </button>
         </IconTip>
       </div>
