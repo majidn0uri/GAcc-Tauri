@@ -92,3 +92,7 @@ Existing olive focus repair verified in Firefox/WebKit as well as Chromium:12 co
 
 ## Explicit drawer endpoint wrap
 [Mobile focus boundaries](../accounting-responsive/mobile-drawer-boundaries.md):24local contexts forward/backward endpoint wrap and single-Escape focus return pass. Programmatic endpoints,not full keyboard discovery or screen-reader acceptance. No extra product fix required.
+
+
+## Recompute focus boundaries after filtering
+[Mobile search review](../accounting-responsive/mobile-search-focus.md):24local no-match/cleared scenarios pass;search focus retained and endpoints re-queried. Existing empty notice verified,not screen-reader announcement certified. No product fix needed.
