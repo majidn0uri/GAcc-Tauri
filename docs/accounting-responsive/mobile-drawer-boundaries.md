@@ -1,0 +1,9 @@
+# Mobile drawer focus boundaries
+
+UI/UX first,labs second. Previous eight-Tab drawer check was not full boundary-wrap proof. This new bounded test explicitly locates eligible first/last controls inside open drawer then verifies Tab from last→first and Shift+Tab from first→last. Afterwards one Escape closes and trigger receives focus. No product changes required.
+
+Local final24contexts:React/Blazor×Chromium160.0.8195.19/Firefox162.0/WebKit27.2×390/640×BGT-AGR-01/ACC-CLS-01,height900. All24 forward/backward/closure/return checks pass. Summary JSON is local evidence,not CI-generated execution. Test has no hidden second Escape fallback.
+
+Focusable eligibility:button,a[href],input,select,textarea,[tabindex];not disabled,tabIndex>=0,no inert ancestor,nonempty client rects,visibility not hidden. Probe-only data-boundary attributes mark first/last,not product code or persisted data. Initial trigger and endpoints programmatically focused. This proves bounded wrap from declared endpoints,not full natural sequential discovery,all intermediary controls,positive-tabindex ordering,screen-reader tasks,all nested menus/dynamic search states or disabled/removed endpoints. Desktop and real mobile OS/hardware not certified. Radix focus guards outside drawer not counted as eligible product controls. Browser distributions are Playwright builds,not actual Safari/Tauri WebView2. Earlier tooltip-first Escape test is separate;not replaced by this matrix.
+
+Run `node quality/accounting-responsive/mobile-drawer-boundaries-tests.cjs` with Playwright/all3engines and both Development servers. Defaults React5175,Blazor5281;GACC_REACT_PORT/GACC_BLAZOR_PORT overrides;GACC_EVIDENCE_DIR existing output dir(default cwd). Both servers required;not implicitly a single-stack CI job. Source syntax and diff checks pass. No product build rerun claimed for test/docs-only change. No storefront,native,catalog,financial data changes. Audit2 continues;audit3 not started.
