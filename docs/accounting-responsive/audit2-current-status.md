@@ -1,5 +1,8 @@
 # Current audit2 status versus historical notes
 
+## Current package acceptance — supersedes historical Contrast gaps
+[Native WPF Contrast acceptance](wpf-native-contrast.md): package 1 accepted after the source-verified user Windows run, seven test groups and independent selected-image review. Five packages remain; audit2 open, audit3 not started. Exact system settings restoration passed. GitHub hosted CI was billing-blocked; this is explicitly local Windows evidence, not a hosted-CI success. The older pending/no-native-Contrast statements below are historical and superseded for package 1 only.
+
 UI/UX first,labs second;CI is not full UX acceptance. Audit2 remains open and audit3 has not started. This is a retrospective source/status clarification,not a new text-size implementation or new native-runtime acceptance.
 
 ## WPF Text Size already exists
@@ -16,6 +19,6 @@ DotNet local source consistency guard found111DynamicResource AX.Font references
 Existing DotNet docs wpf-text-size-bridge.md,wpf-folder-tab-text-size.md and Diagnostics/TextSizeRuntimeProbe.cs/TextSizeMatrixProbe.cs describe implemented code/injected native probes. Workflow accounting-native-layout.yml includes displayed text-size-probe. Probe source/workflow presence is not fresh execution evidence. No new Windows run/artifact inspection or physical text-slider test performed in this retrospective. Previous remote successes must be read with their exact commit/artifact scopes,not elevated to physical OS validation.
 
 ## Open, not reimplemented
-Physical Windows Text Size slider change/live polling,real fractional DPI and multi-monitor transitions,Narrator/AT,actual Contrast Themes and all-forms225% overlap/occlusion remain open. New browser forced-colors fixes are emulation,not native WPF contrast acceptance. Forced-mode axe color-report mismatch remains unresolved. Recent guest/mobile route/history,spacing and color-media probes have their own bounded scopes;no global completion percentage.
+Physical Windows Text Size slider change/live polling,real fractional DPI and multi-monitor transitions,Narrator/AT and all-forms225% overlap/occlusion remain open. Native Contrast package 1 is accepted with the bounded scope linked above. New browser forced-colors fixes are emulation,not native WPF contrast acceptance. Forced-mode axe color-report mismatch remains unresolved. Recent guest/mobile route/history,spacing and color-media probes have their own bounded scopes;no global completion percentage.
 
 Read source before fixing:do not recreate an existing bridge because an old report says missing. Source retrospective does not change font/layout behavior. No product/storefront/native-runtime/catalog/financial-data changes in this documentation/guard patch. Main is routinely updated via CI-reviewed PRs;checkpoint tag remains preserved.
