@@ -100,3 +100,7 @@ Existing olive focus repair verified in Firefox/WebKit as well as Chromium:12 co
 
 ## Modal cleanup across tablet/desktop thresholds
 [Resize lifecycle](../accounting-responsive/drawer-resize-lifecycle.md):24local paths390→700/1049/1050/1280→390 pass modal cleanup,functional content focus/navigation and reopen/Escape return. Viewport-only,not DPI/hardware proof. No product change needed.
+
+
+## Preserve route/history evidence as repeatable tests
+[Drawer route and history](../accounting-responsive/drawer-route-history.md):local-only probes promoted and rerun,12route+12history contexts;history24legs. Repeated matrix,not new coverage. Closed-sidebar inert intentionally preserved;exact tab/scroll restoration not certified.
