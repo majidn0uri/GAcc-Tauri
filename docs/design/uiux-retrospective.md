@@ -60,3 +60,7 @@ See [bounded corrections and remaining UX gaps](../accounting-responsive/web-ui-
 
 ## Print continuation page identity
 [Print page context](../accounting-responsive/print-page-identity.md) repeats actual code/demo warning in tested Chromium PDFs. Fixed-position prototype failed last-page checks and was rejected; final margin-box output passes35-page extraction/position checks. Not proof for other engines or real printers.
+
+
+## Workflow action and natural keyboard scroll review
+[Flow action review](../accounting-responsive/web-flow-navigation.md) replaces missing-target history links with actual sample flow-tab selection. Natural keyboard scrolling passed13 overflowing contexts,3 needed no scroll; no needless focus stop added. Initial bottom-position probe issue corrected without product changes.
