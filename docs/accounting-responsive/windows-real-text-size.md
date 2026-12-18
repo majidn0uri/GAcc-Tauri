@@ -21,3 +21,9 @@ Harness: `quality/accounting-responsive/windows-text-size/RUN-TEXT-SIZE.cmd` in 
 
 ## Local delivery v2: Windows PowerShell 5.1 encoding correction
 The user's first run failed while parsing the helper, before the Settings slider test began. A UTF-8-without-BOM Persian Apply-label literal was decoded as the legacy Windows codepage and corrupted PowerShell quotes. This was a delivery defect, not a successful OS test. All executable PowerShell sources are now ASCII-only; Persian/Arabic labels are constructed from explicit Unicode codepoints at runtime. The actual executing PowerShell parses each private helper before dot-sourcing it. All five scripts are also checked under CP1252/CP1256 decoding in the local test suite. Forty-one local checks pass; this is still not actual Windows Settings/UIA acceptance. Await the user's v2 ZIP result; five packages remain, package 2 open.
+
+
+## نسخهٔ ۳ — کشف رابط Settings ویندوز ۱۰
+گزارش واقعی نسخهٔ ۲: پیش‌بررسی نحو و ۹ مرحلهٔ ساخت/رگرسیون گذشت؛ آزمون تغییر واقعی شروع نشد، چون هیچ slider/button کشف نشد. این نتیجه پذیرش بسته نیست. علت دقیق هنوز اثبات نشده است.
+نسخهٔ ۳ پنجرهٔ بالایی متعلق به Settings یا میزبان دارای زیرعنصر SystemSettings را بررسی می‌کند، پنجرهٔ مبهم را رد می‌کند، پیمایش محدود RawView و کشف بر اساس الگوی UIA دارد و تا ۱۵ ثانیه منتظر آماده‌شدن ارائه‌دهنده می‌ماند. اجرای کلاینت UIA در MTA است. گزارش ساختاری فقط شناسه/نوع/کلاس و مشخصات عددی بازه‌ها را ثبت می‌کند، نه نام حساب یا محتوای متن‌ها. محدوده‌های مجاز و توقف امن/بازگردانی تغییر نکرده‌اند؛ نوشتن مستقیم رجیستری اضافه نشده است.
+۴۹ بررسی محلی گذشت؛ آزمایش واقعی UIA ویندوز و پذیرش همچنان در انتظار گزارش کاربر است. ZIP جدید را در پوشهٔ تازه استخراج کنید. بستهٔ ۳ شروع نشده و پنج بسته باقی است.
