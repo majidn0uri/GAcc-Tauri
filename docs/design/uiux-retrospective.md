@@ -84,3 +84,7 @@ See [bounded corrections and remaining UX gaps](../accounting-responsive/web-ui-
 
 ### Confirm focus in other engines
 Existing olive focus repair verified in Firefox/WebKit as well as Chromium:12 contexts,actual focus-visible confirmed. Test now records engine/version. No inference of real Safari, hardware or full keyboard navigation acceptance.
+
+
+## Do not let a closed tooltip retain Escape ownership
+[Repeated mobile drawer review](../accounting-responsive/mobile-drawer-escape.md):3/30 initial failures,30/30 after state-scoped tooltip animation.3nested-layer cases confirm true open tooltip closes before drawer. No unconditional dialog Escape override or hidden retry.
