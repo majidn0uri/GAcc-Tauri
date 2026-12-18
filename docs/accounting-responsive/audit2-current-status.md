@@ -1,3 +1,5 @@
+> **LATEST / وضعیت جاری:** شواهد واقعی نسخهٔ ۵ بستهٔ ۲ پذیرفته شد: ۱۰ مرحله پاس، پنج گذار واقعی، ۴۴۰ مقایسه بدون مغایرت، بازگردانی دقیق. [گزارش پذیرش](windows-real-text-size-accepted.fa.md). کاربر انتشار/ادغام استاندارد را درخواست کرده؛ بسته فقط پس از ادغام موفق هر دو مخزن بسته می‌شود. بخش‌های pending پایین، تاریخچهٔ نسخه‌های قبلی‌اند و وضعیت فعلی نیستند. پس از ادغام بستهٔ ۲، چهار بسته باقی است؛ بستهٔ ۳ مربوط به DPI کسری و گذار واقعی بین نمایشگرهاست.
+
 # Current audit2 status versus historical notes
 
 ## Current package acceptance — supersedes historical Contrast gaps
@@ -22,3 +24,24 @@ Existing DotNet docs wpf-text-size-bridge.md,wpf-folder-tab-text-size.md and Dia
 Physical Windows Text Size slider change/live polling,real fractional DPI and multi-monitor transitions,Narrator/AT and all-forms225% overlap/occlusion remain open. Native Contrast package 1 is accepted with the bounded scope linked above. New browser forced-colors fixes are emulation,not native WPF contrast acceptance. Forced-mode axe color-report mismatch remains unresolved. Recent guest/mobile route/history,spacing and color-media probes have their own bounded scopes;no global completion percentage.
 
 Read source before fixing:do not recreate an existing bridge because an old report says missing. Source retrospective does not change font/layout behavior. No product/storefront/native-runtime/catalog/financial-data changes in this documentation/guard patch. Main is routinely updated via CI-reviewed PRs;checkpoint tag remains preserved.
+
+
+## Active package 2 — real Windows Text Size, not yet accepted
+[Automatic local Settings UI harness](windows-real-text-size.md) is prepared under explicit user permission. Actual slider and Apply only; no registry-writing or injected-factor substitute. Source/build/profile isolation and UI-based recovery/watchdog are provided. Local build and 41 mock/parser/legacy-encoding/process/source checks pass, but actual Windows Settings execution, observer convergence and recovery still await the user ZIP. Five packages remain; do not close package 2 or start package 3.
+
+
+## نسخهٔ ۳ — کشف رابط Settings ویندوز ۱۰
+گزارش واقعی نسخهٔ ۲: پیش‌بررسی نحو و ۹ مرحلهٔ ساخت/رگرسیون گذشت؛ آزمون تغییر واقعی شروع نشد، چون هیچ slider/button کشف نشد. این نتیجه پذیرش بسته نیست. علت دقیق هنوز اثبات نشده است.
+نسخهٔ ۳ پنجرهٔ بالایی متعلق به Settings یا میزبان دارای زیرعنصر SystemSettings را بررسی می‌کند، پنجرهٔ مبهم را رد می‌کند، پیمایش محدود RawView و کشف بر اساس الگوی UIA دارد و تا ۱۵ ثانیه منتظر آماده‌شدن ارائه‌دهنده می‌ماند. اجرای کلاینت UIA در MTA است. گزارش ساختاری فقط شناسه/نوع/کلاس و مشخصات عددی بازه‌ها را ثبت می‌کند، نه نام حساب یا محتوای متن‌ها. محدوده‌های مجاز و توقف امن/بازگردانی تغییر نکرده‌اند؛ نوشتن مستقیم رجیستری اضافه نشده است.
+۴۹ بررسی محلی گذشت؛ آزمایش واقعی UIA ویندوز و پذیرش همچنان در انتظار گزارش کاربر است. ZIP جدید را در پوشهٔ تازه استخراج کنید. بستهٔ ۳ شروع نشده و پنج بسته باقی است.
+
+
+## نسخهٔ ۴ — اصلاح بزرگ‌نمایی دوبارهٔ فونت ارث‌بری‌شده
+گزارش واقعی اجرای `20261219-023451-4f55dbdd` با ۸۶ هش منبع مطابق commit `0a9eaa7` بررسی شد: ۹ مرحله پاس، تغییر UIA واقعی ۱۰۰ به ۱۲۵ موفق، polling فعال، ۸۸ هدف پایدار و یک مغایرت (۱۳٫۷۵ موردانتظار، ۱۷٫۵ واقعی). بازگردانی مؤثر ویندوز و فونت‌ها تأیید شد؛ ایجاد DWORD پیش‌فرض ۱۰۰ توسط خود Windows پنهان نشده است. تصویر مرحلهٔ ۱۲۵ بررسی شد، نه همهٔ تصاویر/فرم‌ها.
+مسیر معیوب production: `AX.Font.SystemMessage = SystemFonts.MessageFontSize * factor`. مقدار SystemFonts می‌تواند پس از تغییر واقعی ویندوز قبلاً بزرگ شده باشد؛ ۱۱ به ۱۴ گرد می‌شود و ضرب دوباره در ۱٫۲۵ نتیجهٔ ۱۷٫۵ می‌دهد. آزمون تزریقی قبلی این مسیر OS را تحریک نمی‌کرد.
+اصلاح: snapshot یک‌بارهٔ فونت پیام در ابتدای نشست، نرمال‌سازی نسبت به ترجیح واقعی همان زمان، اعمال ضریب فقط بر مبنای ثابت. نسبت‌ها و بازگشت به اندازهٔ اولیه برای شروع‌های غیر۱۰۰ نیز حفظ می‌شوند؛ گردکردن فونت سیستم در شروع نشست حفظ می‌شود. کلاس production `MessageFontBaseline` در PolicyChecks با ۲۸ گذار، بازگشت، ورودی نامعتبر و رگرسیون ۱۱→۱۳٫۷۵ آزمایش شد. Observer هیچ هدفی را حذف نکرده و تلرانس/معیار صفر مغایرت شل نشده است؛ مسیر بصری، منبع مقدار و اندازهٔ فونت سیستم برای تشخیص دقیق‌تر افزوده شد، بدون محتوای متن‌ها.
+ساخت WPF: صفر خطا/هشدار؛ ۵۲ تست harness، PolicyChecks، source guard و contract محلی پاس. این‌ها اجرای واقعی UIA ویندوز نیستند. نسخهٔ ۴ باید همهٔ گذارها و بازگردانی را در ویندوز طی کند؛ بستهٔ ۲ هنوز پذیرفته نشده، main بدون تغییر و بستهٔ ۳ شروع نشده است.
+
+
+## نسخهٔ ۵: بازبینی پیش از اجرای مجدد
+اصلاح double scaling حفظ شد؛ gate هر ۹ رگرسیون، اندازه‌گیری latency، disarm watchdog و finished زودهنگام اصلاح شد. ۶۳ تست harness و ۱۵۸۷۶ حالت محاسباتی پاس. جزئیات در [بازبینی نسخهٔ ۵](package2-review-v5.fa.md). پذیرش native در انتظار اجرای کاربر؛ main بدون تغییر.

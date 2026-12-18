@@ -1,0 +1,19 @@
+{
+  "sourceEntriesVerified": 87,
+  "sourceCommit": "267e6303e2bee5f419e32d0a9e4b238fb8f750d9",
+  "manifestDigestMatches": true,
+  "nativeTransitions": [
+    125,
+    150,
+    200,
+    225,
+    100
+  ],
+  "fontComparisons": 440,
+  "maxConvergenceUpperBoundMs": 1954.2419000000004,
+  "screenshotsReviewed": 7,
+  "scopedNativeEvidenceAccepted": true,
+  "fullUXAccepted": false,
+  "acceptanceScope": "Real Windows Text Size only, not all UX/AT/multimonitor",
+  "rawUserArtifactsCommitted": false
+}
