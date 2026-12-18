@@ -25,4 +25,4 @@ Read source before fixing:do not recreate an existing bridge because an old repo
 
 
 ## Active package 2 — real Windows Text Size, not yet accepted
-[Automatic local Settings UI harness](windows-real-text-size.md) is prepared under explicit user permission. Actual slider and Apply only; no registry-writing or injected-factor substitute. Source/build/profile isolation and UI-based recovery/watchdog are provided. Local build and 24 mock/parser/process/source checks pass, but actual Windows Settings execution, observer convergence and recovery still await the user ZIP. Five packages remain; do not close package 2 or start package 3.
+[Automatic local Settings UI harness](windows-real-text-size.md) is prepared under explicit user permission. Actual slider and Apply only; no registry-writing or injected-factor substitute. Source/build/profile isolation and UI-based recovery/watchdog are provided. Local build and 41 mock/parser/legacy-encoding/process/source checks pass, but actual Windows Settings execution, observer convergence and recovery still await the user ZIP. Five packages remain; do not close package 2 or start package 3.
