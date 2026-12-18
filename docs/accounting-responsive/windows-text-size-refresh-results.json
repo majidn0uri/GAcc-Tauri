@@ -1,0 +1,126 @@
+{
+  "run": {
+    "id": 50363535685,
+    "html_url": "https://github.com/majidn0uri/GAcc-DotNet/actions/runs/50363535685",
+    "head_sha": "abc771b87e599d7fa75ce538785149be8e5def1f",
+    "event": "workflow_dispatch",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-18T18:43:24Z",
+    "jobs": [
+      {
+        "id": 155371579078,
+        "name": "wpf-populated-grid",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 155371579519,
+        "name": "wpf-text-focus-matrix",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 155371579574,
+        "name": "wpf-window",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 155371579637,
+        "name": "wpf-panel",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 155371579673,
+        "name": "policy",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 155371579712,
+        "name": "wpf-text-size",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "sourceSha": "abc771b87e599d7fa75ce538785149be8e5def1f",
+  "artifactPassed": {
+    "accounting-wpf-text-size": true,
+    "accounting-wpf-text-focus-matrix": true,
+    "accounting-wpf-panel": true,
+    "accounting-wpf-populated-grid": true,
+    "accounting-policy": true,
+    "accounting-wpf-window": true
+  },
+  "textSize": {
+    "actualWindowsFactor": 1,
+    "textTargets": 75,
+    "factorCases": [
+      {
+        "factor": 1.5,
+        "comparisons": 75,
+        "mismatches": 0,
+        "fixedHeightTextRisks": 0
+      },
+      {
+        "factor": 2,
+        "comparisons": 75,
+        "mismatches": 0,
+        "fixedHeightTextRisks": 0
+      },
+      {
+        "factor": 2.25,
+        "comparisons": 75,
+        "mismatches": 0,
+        "fixedHeightTextRisks": 0
+      },
+      {
+        "factor": 1,
+        "comparisons": 75,
+        "mismatches": 0,
+        "fixedHeightTextRisks": 0
+      }
+    ],
+    "catalogueTextCount": 26,
+    "catalogueMismatches": 0,
+    "notTested": [
+      "Real OS settings change",
+      "Full clipping/overlap",
+      "Narrator",
+      "Multi-monitor",
+      "All forms/menus"
+    ]
+  },
+  "textFocus": {
+    "contexts": 48,
+    "failedContexts": 0,
+    "focusStops": 576,
+    "scope": "48prefix contexts;6narrow225%contexts also traverse forward/backward until repeated state/boundary or512limit",
+    "notTested": [
+      "Physical keyboard/OS slider",
+      "Full focus route/task completion",
+      "Every form/dialog",
+      "All overlap/clipping",
+      "Narrator/Contrast/multi-monitor"
+    ]
+  },
+  "windowContexts": 54,
+  "panelContexts": 264,
+  "populatedGrid": {
+    "contexts": 12,
+    "failedContexts": 0,
+    "fixture": "12synthetic TEST rows per context, memory only; restored in finally; no database/OS writes",
+    "input": "WPF routed KeyDown events on actual focused cells; arrows: routed WPF; tabRoutes: MoveFocus; nativeTabRoutes: Win32 SendInput Tab/ShiftTab on all12contexts (3forms x2widths x2text factors); not physical hardware",
+    "notTested": [
+      "Financial edit/save",
+      "Physical keyboard/OS TextSize",
+      "Narrator",
+      "Full clipping/occlusion",
+      "All forms"
+    ]
+  },
+  "meaning": "Remote displayed WPF runner/injected factors;not physical OS slider/hardware/AT acceptance"
+}

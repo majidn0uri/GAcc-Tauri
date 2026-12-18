@@ -108,3 +108,7 @@ Existing olive focus repair verified in Firefox/WebKit as well as Chromium:12 co
 
 ## Read current source before treating old gaps as missing code
 [Audit2 current/historical split](../accounting-responsive/audit2-current-status.md):WPF text-size bridge already exists;old unimplemented/main-untouched snapshots are not current status.111source resource references consistent;not fresh Windows/physical-slider evidence. No duplicate native feature added.
+
+
+## Read native artifacts,not only green workflow state
+[Fresh Windows verification](../accounting-responsive/windows-text-size-refresh.md):6jobs and6artifactJSONs pass on source abc771b,75text targets×4factor cases;bounded native-runner evidence. No physical OS slider/AT/global UX claim.
