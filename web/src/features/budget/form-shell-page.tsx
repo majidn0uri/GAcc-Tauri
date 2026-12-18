@@ -374,20 +374,21 @@ export function FormShellPage() {
 
               {/* ---------------------------------------------------- فیلدهای تکمیلی */}
               <Tabs.Content value="extra" className="focus:outline-none">
-                <section className="zone-card accounting-form-zone" style={{ borderRadius: 12 }}>
+                <section data-demo-content="extra" className="zone-card accounting-form-zone" style={{ borderRadius: 12 }}>
                   <div className="zone-head">
                     <span className="zone-code">Z8</span>
                     <b className="text-xs">فیلدهای تکمیلی</b>
-                    <span className="text-2xs text-muted">۷ فیلد غیرضروری — در نسخهٔ ۲ خالی</span>
+                    <span className="text-2xs text-muted">{toPersianDigits(EXTRA_FIELDS.length)} فیلد نمایشی</span>
                   </div>
-                  <div className="grid grid-cols-12 gap-3 p-3">
+                  <p className="px-3 pt-2 text-2xs text-muted">نمونهٔ فیلدهای تکمیلی؛ داده‌ای ثبت نشده است.</p>
+                  <div className="accounting-fields p-3">
                     {EXTRA_FIELDS.map((label) => (
-                      <div key={label} className="col-span-6 min-w-0 sm:col-span-4 md:col-span-3">
-                        <label className="field-label">{label}</label>
-                        <div className="flex h-9 items-center rounded-lg border border-line bg-paper px-3 text-xs text-muted/50">
+                      <dl key={label} className="accounting-field m-0 flex min-w-0 flex-col gap-1">
+                        <dt className="text-2xs text-muted leading-relaxed [overflow-wrap:anywhere]">{label}</dt>
+                        <dd className="accounting-field-preview">
                           —
-                        </div>
-                      </div>
+                        </dd>
+                      </dl>
                     ))}
                   </div>
                 </section>
