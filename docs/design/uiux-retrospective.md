@@ -88,3 +88,7 @@ Existing olive focus repair verified in Firefox/WebKit as well as Chromium:12 co
 
 ## Do not let a closed tooltip retain Escape ownership
 [Repeated mobile drawer review](../accounting-responsive/mobile-drawer-escape.md):3/30 initial failures,30/30 after state-scoped tooltip animation.3nested-layer cases confirm true open tooltip closes before drawer. No unconditional dialog Escape override or hidden retry.
+
+
+## Explicit drawer endpoint wrap
+[Mobile focus boundaries](../accounting-responsive/mobile-drawer-boundaries.md):24local contexts forward/backward endpoint wrap and single-Escape focus return pass. Programmatic endpoints,not full keyboard discovery or screen-reader acceptance. No extra product fix required.
