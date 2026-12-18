@@ -68,3 +68,7 @@ See [bounded corrections and remaining UX gaps](../accounting-responsive/web-ui-
 
 ## Browser/native action honesty
 [Browser title action review](../accounting-responsive/browser-window-actions.md) removes browser-only no-op minimize/maximize controls while retaining native Tauri calls. Home navigation now has home semantics rather than close-window semantics. Browser tests are not native runtime proof.
+
+
+## Cross-engine confirmation without unnecessary UI change
+[Three-engine scroll review](../accounting-responsive/cross-engine-scroll.md):72 wheel contexts and39 overflowing natural-keyboard contexts pass,9 no-overflow cases not counted. No defect found in this bounded matrix; no product UI modified. Browser automation is not Safari/device/hardware or full accessibility certification.

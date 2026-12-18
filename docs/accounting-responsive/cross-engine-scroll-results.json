@@ -1,0 +1,35 @@
+[
+  {
+    "engine": "chromium",
+    "version": "160.0.8195.19",
+    "wheelContexts": 24,
+    "wheelBoundaryPasses": 16,
+    "wheelMiddlePasses": 8,
+    "keyboardContexts": 16,
+    "keyboardOverflowPasses": 13,
+    "keyboardNoOverflowNotCounted": 3,
+    "productChangeRequired": false
+  },
+  {
+    "engine": "firefox",
+    "version": "162.0",
+    "wheelContexts": 24,
+    "wheelBoundaryPasses": 16,
+    "wheelMiddlePasses": 8,
+    "keyboardContexts": 16,
+    "keyboardOverflowPasses": 13,
+    "keyboardNoOverflowNotCounted": 3,
+    "productChangeRequired": false
+  },
+  {
+    "engine": "webkit",
+    "version": "27.2",
+    "wheelContexts": 24,
+    "wheelBoundaryPasses": 16,
+    "wheelMiddlePasses": 8,
+    "keyboardContexts": 16,
+    "keyboardOverflowPasses": 13,
+    "keyboardNoOverflowNotCounted": 3,
+    "productChangeRequired": false
+  }
+]

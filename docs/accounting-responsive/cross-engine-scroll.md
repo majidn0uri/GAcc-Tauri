@@ -1,0 +1,13 @@
+# Cross-engine scroll verification, no product changes
+
+UI/UX first, labs second. Do not change a working interface just to produce a fix. Re-executed the declared browser-wheel fixture and natural keyboard-content test in Chromium, Firefox and WebKit. Both test files now accept GACC_ENGINE (strict allowlist; default chromium) and record engine/version per context. Runtime logic and product UI unchanged. Per-engine aggregate in cross-engine-scroll-results.json is local evidence, not a CI-generated artifact.
+
+## Final results
+Each engine:24/24 wheel contexts pass (16 boundary handoffs,8 inner-capacity cases). Each engine:16 natural keyboard contexts,13 overflow down/up passes,3 no-overflow cases not counted as scroll success. Total120 contexts:72 wheel pass;39 keyboard-overflow pass;9 keyboard-no-overflow not counted. Versions recorded from browser.version():Chromium160.0.8195.19,Firefox162.0,WebKit27.2.
+
+Wheel uses the previously documented DOM-only80-row/grid140px/spacer capacity fixture on2forms×2widths×3modes×2stacks. Playwright browser-wheel automation is not real mouse/touchpad/inertia evidence. Keyboard uses natural model layout on2forms×2widths×2tabs×2stacks,height640; initial focus seeded programmatically on active tab, then Tab/PageUp/PageDown. This is not manual focus-discovery or complete accessibility task proof. Scope matches web-wheel-chaining.md and web-flow-navigation.md; no desktop-viewports or real-data certification added.
+
+## Reproduce
+Both React5175 and Blazor5281 Development servers running, Playwright and all3 browser engines installed. For each engine set GACC_ENGINE to chromium/firefox/webkit and GACC_EVIDENCE_DIR to a separate existing output directory, then run `node quality/accounting-responsive/web-wheel-chaining-tests.cjs` and `node quality/accounting-responsive/web-keyboard-content-tests.cjs`. Port overrides remain GACC_REACT_PORT/GACC_BLAZOR_PORT. Output filenames are shared across engines, so separate directories are required to avoid overwriting evidence. BEFORE=1 is observational on wheel test, not acceptance. Both scripts require both servers; they are not implicitly full cross-stack CI jobs.
+
+Playwright's browser distributions are not installed Chrome, Firefox ESR, actual Apple Safari, Android/iOS WebViews, Tauri WebView2 or native WPF. PDF margin-box/printing was NOT tested in Firefox/WebKit and the previous Chromium-only PDF limit remains. Screen readers, hardware input, fractional DPI/zoom, all forms and manual task acceptance remain open. No storefront, native code, financial data or UI behavior changed. Audit2 ongoing; audit3 not started.
