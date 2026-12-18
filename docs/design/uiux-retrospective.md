@@ -52,3 +52,7 @@ See [bounded corrections and remaining UX gaps](../accounting-responsive/web-ui-
 
 ## Extra-field display and clipping
 [Extra field correction](../accounting-responsive/web-extra-display.md) uses semantic sample guidance and actual counts. Mobile image review found Blazor grid-zone clipping; removed inappropriate grid sizing and added field-within-section geometry assertion. DOM visibility alone was insufficient.
+
+
+## Vertical wheel boundary handoff in accounting web
+[Browser wheel boundary review](../accounting-responsive/web-wheel-chaining.md):16 failing synthetic boundary contexts fixed by allowing native vertical chaining while retaining horizontal containment;8 inner-capacity cases retained. Browser automation with explicit DOM fixtures is not hardware or real-data UX certification.
