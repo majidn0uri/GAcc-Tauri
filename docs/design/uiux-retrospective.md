@@ -116,3 +116,7 @@ Existing olive focus repair verified in Firefox/WebKit as well as Chromium:12 co
 
 ## A green summary is not native Contrast acceptance
 [Package 1 native Windows verification](../accounting-responsive/wpf-native-contrast.md): source-hash-verified user execution, all seven test groups, exact restoration and eight independently reviewed images close the bounded Contrast package. Earlier green CI images exposed a real form/dashboard bleed; that was repaired and the supplied images confirm the repaired layout. Hosted CI's billing block is not hidden or mislabeled as success. Five packages remain; no Narrator/DPI/physical Text Size or zero-clipping claim. Raw user artifacts stay out of Git.
+
+
+## Audit2 package 2: verified real Windows Text Size
+Source-verified local Windows10 v5 evidence: 87/87 source hashes, ten stages pass, five real Settings slider/Apply transitions 125/150/200/225/100, 88 persistent targets per transition, 440 comparisons/zero mismatches, <=1.955s sampled convergence bound and exact original percentage/raw value/fonts restoration. All seven package2 images reviewed. Fixed production live-SystemFonts double scaling with a session-stable normalized baseline; regression gate, timing and watchdog cleanup hardened. This is not hosted-CI or all-forms clipping/Narrator/multi-monitor acceptance. Raw user reports stay outside Git. Normal Git/main publication explicitly authorized after evidence review; package2 closes only on successful merges.

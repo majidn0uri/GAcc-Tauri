@@ -1,3 +1,5 @@
+> **LATEST / وضعیت جاری:** شواهد واقعی نسخهٔ ۵ بستهٔ ۲ پذیرفته شد: ۱۰ مرحله پاس، پنج گذار واقعی، ۴۴۰ مقایسه بدون مغایرت، بازگردانی دقیق. [گزارش پذیرش](windows-real-text-size-accepted.fa.md). کاربر انتشار/ادغام استاندارد را درخواست کرده؛ بسته فقط پس از ادغام موفق هر دو مخزن بسته می‌شود. بخش‌های pending پایین، تاریخچهٔ نسخه‌های قبلی‌اند و وضعیت فعلی نیستند. پس از ادغام بستهٔ ۲، چهار بسته باقی است؛ بستهٔ ۳ مربوط به DPI کسری و گذار واقعی بین نمایشگرهاست.
+
 # Package 2 active: real Windows Text Size and live polling
 
 UI/UX first, labs second. Package 1 (native Contrast) is closed. **Five packages remain; package 2 is active and NOT accepted; package 3/audit3 has not started.**
