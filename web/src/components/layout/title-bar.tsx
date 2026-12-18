@@ -20,6 +20,7 @@ type Kpi = { label: string; value: string; tone?: "good" | "warn" };
  */
 export function TitleBar({
   title,
+  titleIsHeading = false,
   subtitle,
   status,
   kpis,
@@ -30,11 +31,13 @@ export function TitleBar({
   onToggleSidebar?: () => void;
   sidebarOpen?: boolean;
   title: string;
+  titleIsHeading?: boolean;
   subtitle?: string;
   status?: string;
   kpis?: Kpi[];
   children?: ReactNode;
 }) {
+  const TitleTag = titleIsHeading ? "h1" : "div";
   const navigate = useNavigate();
   const nativeWindow = isTauri();
   const preferredRail = useUI((s) => s.railCollapsed);
@@ -80,7 +83,7 @@ export function TitleBar({
 
       {/* شناسهٔ فرم */}
       <div className="min-w-0 leading-tight">
-        <div className="truncate text-[0.8125rem] font-bold text-ink">{title}</div>
+        <TitleTag className="m-0 truncate text-[0.8125rem] font-bold text-ink">{title}</TitleTag>
         {subtitle && <div className="truncate text-2xs text-muted">{subtitle}</div>}
       </div>
 

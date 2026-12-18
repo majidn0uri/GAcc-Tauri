@@ -248,7 +248,7 @@ export function FormShellPage() {
                 <section className="zone-card accounting-form-zone" style={{ borderRadius: 12 }}>
                   <div className="zone-head">
                     <span className="zone-code">Z1</span>
-                    <b className="text-xs">کنترل‌های فرم</b>
+                    <h2 className="m-0 text-xs font-bold">کنترل‌های فرم</h2>
                     <span className="text-2xs text-muted">
                       {toPersianDigits(form.fields.length)} فیلد نمایشی
                     </span>
@@ -283,7 +283,7 @@ export function FormShellPage() {
                 >
                   <div className="zone-head">
                     <span className="zone-code">Z2</span>
-                    <b className="text-xs">گرید ردیف‌ها</b>
+                    <h2 className="m-0 text-xs font-bold">گرید ردیف‌ها</h2>
                     <span className="hidden text-2xs text-muted sm:inline">
                       زون مستقل · {toPersianDigits(form.gridColumns.length)} ستون · پیمایش جدول
                     </span>
@@ -316,7 +316,7 @@ export function FormShellPage() {
                 <section data-demo-content="docs" className="zone-card accounting-form-zone" style={{ borderRadius: 12 }}>
                   <div className="zone-head">
                     <span className="zone-code">Z6</span>
-                    <b className="text-xs">مستندات</b>
+                    <h2 className="m-0 text-xs font-bold">مستندات</h2>
                     <span className="text-2xs text-muted">عنوان‌های نمونهٔ مستندات</span>
                   </div>
                   <div className="flex flex-wrap gap-2 p-3">
@@ -338,7 +338,7 @@ export function FormShellPage() {
                 <section data-demo-content="flow" className="zone-card accounting-form-zone" style={{ borderRadius: 12 }}>
                   <div className="zone-head">
                     <span className="zone-code">Z7</span>
-                    <b className="text-xs">گردش و تاریخچه</b>
+                    <h2 className="m-0 text-xs font-bold">گردش و تاریخچه</h2>
                     <span className="text-2xs text-muted">وضعیت‌های مجاز و اقدام‌های هر گام</span>
                   </div>
                   <div className="p-3">
@@ -378,7 +378,7 @@ export function FormShellPage() {
                 <section data-demo-content="extra" className="zone-card accounting-form-zone" style={{ borderRadius: 12 }}>
                   <div className="zone-head">
                     <span className="zone-code">Z8</span>
-                    <b className="text-xs">فیلدهای تکمیلی</b>
+                    <h2 className="m-0 text-xs font-bold">فیلدهای تکمیلی</h2>
                     <span className="text-2xs text-muted">{toPersianDigits(EXTRA_FIELDS.length)} فیلد نمایشی</span>
                   </div>
                   <p className="px-3 pt-2 text-2xs text-muted">نمونهٔ فیلدهای تکمیلی؛ داده‌ای ثبت نشده است.</p>
