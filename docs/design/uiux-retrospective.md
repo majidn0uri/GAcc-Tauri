@@ -24,3 +24,7 @@
 
 ## Accounting web honesty follow-up
 See [bounded corrections and remaining UX gaps](../accounting-responsive/web-ui-honesty.md). Browser checks do not constitute full UX acceptance; title KPI mock values and other interactive-looking placeholders remain open.
+
+
+## Web title count consistency
+[Field/rule title counts](../accounting-responsive/web-title-counts.md) now use current form arrays in both web renderers. Status/version demonstration values and other consumers remain open; this is not full UX acceptance.
