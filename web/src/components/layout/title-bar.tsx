@@ -96,8 +96,8 @@ export function TitleBar({
       {status && (
         <>
           <span className="mx-1 h-4 w-px flex-none bg-line" aria-hidden="true" />
-          <span className="hidden flex-none items-center gap-1 rounded-full bg-mint px-2 py-0.5 text-2xs font-medium text-forest sm:flex">
-            <span className="h-1.5 w-1.5 rounded-full bg-forest" aria-hidden="true" />
+          <span className="flex flex-none items-center gap-1 rounded-full bg-sand px-2 py-0.5 text-2xs font-medium text-muted">
+            <span className="h-1.5 w-1.5 rounded-full bg-muted" aria-hidden="true" />
             {status}
           </span>
         </>

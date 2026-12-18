@@ -28,3 +28,7 @@ See [bounded corrections and remaining UX gaps](../accounting-responsive/web-ui-
 
 ## Web title count consistency
 [Field/rule title counts](../accounting-responsive/web-title-counts.md) now use current form arrays in both web renderers. Status/version demonstration values and other consumers remain open; this is not full UX acceptance.
+
+
+## Explicit demo title
+[Demo status correction](../accounting-responsive/web-title-status.md): both web titles now say نمایشی and omit mock status/version KPIs. This supersedes the open title-status item above, not the remaining workflow/content or interactive-control backlog.

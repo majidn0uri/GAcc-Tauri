@@ -109,8 +109,8 @@ export function AppShell() {
               ? `${form.code} · ${form.section}`
               : "نمای کلی سامانه"
           }
-          status={form ? "پیش‌نویس" : undefined}
-          kpis={form?.kpis?.slice(0, 3).map((k) => ({
+          status={form ? "نمایشی" : undefined}
+          kpis={form?.kpis?.filter((k) => k.label === "فیلد" || k.label === "قاعده").map((k) => ({
             label: k.label,
             value: k.label === "فیلد" ? toPersianDigits(form.fields.length) :
               k.label === "قاعده" ? toPersianDigits(form.rules.length) : String(k.value),
