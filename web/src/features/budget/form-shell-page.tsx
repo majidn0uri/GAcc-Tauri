@@ -312,24 +312,21 @@ export function FormShellPage() {
 
               {/* ---------------------------------------------------- مستندات */}
               <Tabs.Content value="docs" className="focus:outline-none">
-                <section className="zone-card accounting-form-zone" style={{ borderRadius: 12 }}>
+                <section data-demo-content="docs" className="zone-card accounting-form-zone" style={{ borderRadius: 12 }}>
                   <div className="zone-head">
                     <span className="zone-code">Z6</span>
                     <b className="text-xs">مستندات</b>
-                    <span className="text-2xs text-muted">پیوست‌های قانونی فرم</span>
+                    <span className="text-2xs text-muted">عنوان‌های نمونهٔ مستندات</span>
                   </div>
                   <div className="flex flex-wrap gap-2 p-3">
-                    <span className="flex items-center gap-1.5 rounded-full border border-forest/25 bg-mint px-2.5 py-1 text-2xs text-forest">
-                      <CheckCircle2 className="h-3 w-3" />
+                    <span className="flex items-center gap-1.5 rounded-full border border-line bg-sand px-2.5 py-1 text-2xs text-muted">
                       {form.documentTitle}
                     </span>
-                    <span className="flex items-center gap-1.5 rounded-full border border-forest/25 bg-mint px-2.5 py-1 text-2xs text-forest">
-                      <CheckCircle2 className="h-3 w-3" />
+                    <span className="flex items-center gap-1.5 rounded-full border border-line bg-sand px-2.5 py-1 text-2xs text-muted">
                       صورت‌جلسهٔ ابلاغ
                     </span>
                     <p className="w-full pt-1 text-2xs leading-6 text-muted">
-                      در نسخهٔ ۲ فهرست پیوست‌ها نمایش داده می‌شود؛ بارگذاری و امضای الکترونیک در
-                      اسلایس بعدی به هستهٔ Rust متصل می‌شود.
+                      نمونهٔ مستندات؛ فایلی بارگذاری یا تأیید نشده است.
                     </p>
                   </div>
                 </section>
@@ -337,13 +334,14 @@ export function FormShellPage() {
 
               {/* ---------------------------------------------------- گردش */}
               <Tabs.Content value="flow" className="focus:outline-none">
-                <section className="zone-card accounting-form-zone" style={{ borderRadius: 12 }}>
+                <section data-demo-content="flow" className="zone-card accounting-form-zone" style={{ borderRadius: 12 }}>
                   <div className="zone-head">
                     <span className="zone-code">Z7</span>
                     <b className="text-xs">گردش و تاریخچه</b>
                     <span className="text-2xs text-muted">وضعیت‌های مجاز و اقدام‌های هر گام</span>
                   </div>
                   <div className="p-3">
+                    <p className="mb-3 text-xs text-muted">گردش و رویدادهای نمونه؛ وضعیت یا سابقهٔ واقعی این فرم نیست.</p>
                     <ol className="space-y-2 text-xs">
                       {form.flow.map((step) => (
                         <li key={step.title} className="flex items-center gap-2">
@@ -355,11 +353,12 @@ export function FormShellPage() {
                             <Clock3 className="h-3.5 w-3.5 text-sage" />
                           )}
                           <b className="text-ink-soft">{step.title}</b>
-                          {step.current && <Badge tone="forest">وضعیت فعلی</Badge>}
+                          {step.current && <Badge tone="forest">گام نمونه</Badge>}
                         </li>
                       ))}
                     </ol>
                     <div className="mt-4">
+                      <p className="mb-2 text-xs text-muted">رویدادهای زیر ساختگی و صرفاً برای نمایش چیدمان هستند.</p>
                       <MiniTable
                         columns={["تاریخ", "کاربر", "اقدام", "وضعیت"]}
                         rows={[

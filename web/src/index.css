@@ -220,3 +220,6 @@ html.is-tauri .gacc-viewport {
 .accounting-rules-content p { margin: 0 0 6px; }
 .accounting-rules-content ol { margin: 0; padding-inline-start: 24px; list-style: decimal; }
 .accounting-rules-content li { margin-block-end: 8px; line-height: 1.8; }
+
+/* Utility display:flex must not override Radix's hidden inactive panels. */
+.zshell > [role="tabpanel"][hidden] { display: none !important; }

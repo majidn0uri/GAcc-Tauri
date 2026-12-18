@@ -40,3 +40,7 @@ See [bounded corrections and remaining UX gaps](../accounting-responsive/web-ui-
 
 ## All-rules disclosure
 [Rules disclosure](../accounting-responsive/web-rules-disclosure.md) replaces missing-target hash links with native, keyboard-operable full rule lists. Rules are explicitly unassessed catalog guidance, not validation results. Screenshot review prompted a Blazor full-row wrapping fix.
+
+
+## Demo documents/workflow and hidden-panel correction
+[Demo-content review](../accounting-responsive/web-demo-content.md) labels mock documents/events and repairs the Blazor sample-flow action. Screenshot review found inactive React hidden panels still consuming flex height; scoped display:none and stronger geometry checks added. Prior isVisible-only passes are not complete tab-visibility evidence. History table clipping remains open.
