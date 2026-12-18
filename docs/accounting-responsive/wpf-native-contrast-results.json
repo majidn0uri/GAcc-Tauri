@@ -1,0 +1,159 @@
+{
+  "package": 1,
+  "status": "accepted-with-bounded-scope",
+  "execution": "user-authorized-local-Windows-not-GitHub-Actions",
+  "runId": "20261219-012731-966a0a37",
+  "deliveredCodeCommit": "a4dc38d616e6e07e12beb9642e24de42a51de86f",
+  "reportedGitCommit": "unavailable",
+  "sourceIdentity": {
+    "method": "SHA256 of each manifest entry, compared with delivered source",
+    "entries": 85,
+    "byteExactMatches": 85,
+    "lineEndingOnlyMatches": 0,
+    "mismatches": 0,
+    "manifestDigestMatchesSummary": true,
+    "manifestSha256": "3D41770FFA837C3D9FDB126CE1CCED1EF22C5E7272037FD6CD2A92A357B53F15"
+  },
+  "inputZipSha256": "e9b1586578a9e6843b2664e84e7d23d0e296d4ab914a4ea6ec995eae77603b10",
+  "platform": {
+    "windowsVersion": "10.0.19045.0",
+    "architecture": "X64"
+  },
+  "wrapper": {
+    "passed": true,
+    "stages": 10,
+    "builds": 3,
+    "testGroups": 7,
+    "timeouts": 0,
+    "buildWarnings": 0,
+    "buildErrors": 0
+  },
+  "contrast": {
+    "passed": true,
+    "errors": [],
+    "formCases": 8,
+    "palettesEnteredAndExited": 9,
+    "paletteChecks": [
+      {
+        "palette": "Forest",
+        "entered": true,
+        "exited": true
+      },
+      {
+        "palette": "Olive",
+        "entered": true,
+        "exited": true
+      },
+      {
+        "palette": "Sunrise",
+        "entered": true,
+        "exited": true
+      },
+      {
+        "palette": "Aftercare",
+        "entered": true,
+        "exited": true
+      },
+      {
+        "palette": "Spectra",
+        "entered": true,
+        "exited": true
+      },
+      {
+        "palette": "Retro",
+        "entered": true,
+        "exited": true
+      },
+      {
+        "palette": "Binder",
+        "entered": true,
+        "exited": true
+      },
+      {
+        "palette": "Moor",
+        "entered": true,
+        "exited": true
+      },
+      {
+        "palette": "Onedark",
+        "entered": true,
+        "exited": true
+      }
+    ],
+    "renderedTextContexts": 20,
+    "renderedTextObservations": 1431,
+    "renderedPaintFailures": 0,
+    "minimumNominalTextContrast": 14.371254724906635,
+    "contrastMetricLimit": "foreground vs first opaque ancestor; excludes opacity/overlay/clipping; not whole-app WCAG certification"
+  },
+  "restoration": {
+    "passed": true,
+    "flagsMatch": true,
+    "all31ColorsMatch": true,
+    "storedPreferencesMatch": true,
+    "schemeReadbackExact": true,
+    "schemeReadbackEquivalent": true,
+    "wpfSessionRestored": true,
+    "savedPalettePreferenceUnchanged": true
+  },
+  "regression": {
+    "policy": {
+      "passed": true,
+      "widthVectors": 14,
+      "workAreaVectors": 40,
+      "sweepCases": 586
+    },
+    "panel": {
+      "passed": true,
+      "panelContexts": 264
+    },
+    "window": {
+      "passed": true,
+      "contexts": 54,
+      "failedContexts": 0
+    },
+    "textSize": {
+      "passed": true,
+      "resourceBackedTextCount": 88,
+      "catalogueTextCount": 26,
+      "catalogueMismatches": 0,
+      "actualWindowsFactor": 1
+    },
+    "textFocus": {
+      "passed": true,
+      "contexts": 48,
+      "failedContexts": 0,
+      "focusStops": 576
+    },
+    "populatedGrid": {
+      "passed": true,
+      "contexts": 12,
+      "failedContexts": 0
+    }
+  },
+  "visualReview": {
+    "reviewedImages": [
+      "Olive-dashboard.png",
+      "Olive-settings.png",
+      "Onedark-BGT-AGR-01-grid.png",
+      "Olive-login.png",
+      "Olive-BGT-AGR-01-640.png",
+      "Onedark-theme-menu.png",
+      "restored-Olive.png",
+      "restored-Onedark.png"
+    ],
+    "reviewedImageCount": 8,
+    "providedContrastImages": 22,
+    "findings": "Dashboard/settings visible without old form bleed; selected grid readable; login/menu readable; normal Olive/Onedark restored; narrow tab/title truncation remains in separate clipping package."
+  },
+  "notAcceptedByThisPackage": [
+    "Real Windows Text Size slider/live polling",
+    "Fractional DPI and physical multi-monitor changes",
+    "Narrator and complete keyboard user tasks",
+    "All-form large-text clipping/overlap",
+    "All Windows Contrast profiles or global WCAG certification"
+  ],
+  "remainingPackagesAfterPublication": 5,
+  "privacy": "Sanitized aggregate only. Raw ZIP, screenshots, registry snapshots and machine-local logs not committed.",
+  "ciStatus": "GitHub Actions was billing/spending-limit blocked; local full-suite results are not described as green GitHub CI."
+}

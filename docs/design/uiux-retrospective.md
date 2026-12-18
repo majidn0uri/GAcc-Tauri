@@ -112,3 +112,7 @@ Existing olive focus repair verified in Firefox/WebKit as well as Chromium:12 co
 
 ## Read native artifacts,not only green workflow state
 [Fresh Windows verification](../accounting-responsive/windows-text-size-refresh.md):6jobs and6artifactJSONs pass on source abc771b,75text targets×4factor cases;bounded native-runner evidence. No physical OS slider/AT/global UX claim.
+
+
+## A green summary is not native Contrast acceptance
+[Package 1 native Windows verification](../accounting-responsive/wpf-native-contrast.md): source-hash-verified user execution, all seven test groups, exact restoration and eight independently reviewed images close the bounded Contrast package. Earlier green CI images exposed a real form/dashboard bleed; that was repaired and the supplied images confirm the repaired layout. Hosted CI's billing block is not hidden or mislabeled as success. Five packages remain; no Narrator/DPI/physical Text Size or zero-clipping claim. Raw user artifacts stay out of Git.
