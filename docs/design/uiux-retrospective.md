@@ -56,3 +56,7 @@ See [bounded corrections and remaining UX gaps](../accounting-responsive/web-ui-
 
 ## Vertical wheel boundary handoff in accounting web
 [Browser wheel boundary review](../accounting-responsive/web-wheel-chaining.md):16 failing synthetic boundary contexts fixed by allowing native vertical chaining while retaining horizontal containment;8 inner-capacity cases retained. Browser automation with explicit DOM fixtures is not hardware or real-data UX certification.
+
+
+## Print continuation page identity
+[Print page context](../accounting-responsive/print-page-identity.md) repeats actual code/demo warning in tested Chromium PDFs. Fixed-position prototype failed last-page checks and was rejected; final margin-box output passes35-page extraction/position checks. Not proof for other engines or real printers.

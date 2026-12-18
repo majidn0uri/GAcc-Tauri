@@ -5,6 +5,7 @@ import { statusLabel } from "@/data/demo";
 export function AccountingPrintReport({ form, rows, activeTab }: { form: FormShellModel; rows: GridRow[]; activeTab: string }) {
   const supported = activeTab === "fields" || activeTab === "rows";
   return <article className="accounting-print-report" aria-label="گزارش چاپی نمای جاری">
+    <style data-print-context>{`@media print { @page accounting-report { @top-right { content: ${JSON.stringify(form.code)} " · نمایشی — سند مالی تأییدشده نیست"; } } }`}</style>
     <h1>{form.title}</h1>
     <p><bdi>{form.code}</bdi> · {form.section} · {form.tabs.find(tab => tab.key === activeTab)?.label ?? activeTab}</p>
     <p className="print-notice">نسخهٔ نمایشی — سند مالی تأییدشده نیست. فقط داده‌های موجود در مدل همین نما چاپ می‌شوند.</p>

@@ -1,0 +1,15 @@
+# Print page identity and demo warning
+
+UI/UX first; labs second. Existing report already had a first-page demo warning, but continuation pages had neither form code nor demo status. Add per-report named-page CSS content using the actual form code plus Persian demo/not-approved warning. CSS @page accounting-report @top-right margin box repeats in tested Chromium PDF. Increase top margin from12mm to18mm to reserve space; content does not overlay table rows. Original first-page explanation remains. Code is serialized as a CSS string in React (catalog codes are ASCII) and hex-escaped before MarkupString CSS in Blazor; no raw code inserted as CSS markup there. Reports remain hidden on screen; print does not mutate route/model.
+
+## Before/after evidence
+8 Chromium print contexts: both stacks ×BGT-AGR-01/ACC-CLS-01 ×fields/rows. Four rows reports use DOM-only120-row pagination fixtures; four fields reports use natural catalog fields. Before: four1-page field PDFs and four7/8-page row PDFs; code only on first page in each multipage PDF (26 continuation pages without identity). After:8 PDFs,35 pages; every page has actual form code and extractable Persian demo marker within reserved top margin. All120 unique row markers appear exactly once in each fixture PDF; screen-hidden/print-visible/state preservation and no pageerrors asserted. Page2 images reviewed in both stacks. The DOM fixture intentionally leaves natural caption count untouched and is not financial data or a natural report-size test.
+
+An initial position:fixed negative-top prototype failed final-page verification (identity omitted there and appeared near lower page edge elsewhere). It was rejected, not accepted because CSS computed fixed. Final named-page margin-box PDFs pass page-by-page PyMuPDF extraction and top-margin bounds assertions. The failed last-page image is retained in workspace evidence.
+
+Regression: tools/status36 and wheel-chaining24 pass again. Both builds and source-contract checks pass locally; PDF/browser suites are not automatically certified by existing CI success. 35-page proof is Chromium only: Firefox/WebKit pagination/margin-box support, real printers/drivers, physical paper/margins, arbitrary long field-only documents, all forms, zoom/DPI and screen-reader PDF tagging remain unverified. Existing first-page warning remains a fallback, but repeated context is not claimed for engines without margin-box support.
+
+## Reproduce
+React5175/Blazor5281 Development servers, Playwright/Chromium installed; run `node quality/accounting-responsive/print-page-identity-tests.cjs`, then with Python PyMuPDF installed run `python quality/accounting-responsive/verify-print-page-identity.py`. Set GACC_EVIDENCE_DIR to existing evidence dir for both commands(default cwd), optional GACC_REACT_PORT/GACC_BLAZOR_PORT. BEFORE=1 captures baseline observations only and does not validate final margin identity.
+
+No native WPF, storefront, shared catalog, approval status or financial writes changed. Audit2 ongoing; audit3 not started.
