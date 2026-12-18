@@ -20,3 +20,7 @@
 
 ## ترتیب ادامه
 ابتدا اعتبار نمونه‌برداری فیلدها و دسترسی محتوای کامل بررسی شود؛ سپس فضای اشغال‌شدهٔ chrome در حالت عادی/متن بزرگ و affordanceهای نمایشی تعیین تکلیف شوند. بخش سوم ممیزی تا تعیین تکلیف یافته‌های عملی بخش دوم شروع نمی‌شود. تغییر حساس به سلسله‌مراتب یا حذف عملیات نیازمند شاهد/تصمیم روشن است؛ عدد ارتفاع دلخواه جای UX review را نمی‌گیرد.
+
+
+## Accounting web honesty follow-up
+See [bounded corrections and remaining UX gaps](../accounting-responsive/web-ui-honesty.md). Browser checks do not constitute full UX acceptance; title KPI mock values and other interactive-looking placeholders remain open.

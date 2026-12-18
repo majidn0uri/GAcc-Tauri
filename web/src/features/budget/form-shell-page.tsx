@@ -3,7 +3,7 @@ import { useEffect, useMemo } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import * as Tabs from "@radix-ui/react-tabs";
 import {
-  Printer, Plus, Copy, ClipboardPaste, SlidersHorizontal, Rows3, History, Download,
+  Printer, Plus, Rows3, History,
   CheckCircle2, CircleDot, FileText, Clock3
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -249,12 +249,9 @@ export function FormShellPage() {
                     <span className="zone-code">Z1</span>
                     <b className="text-xs">کنترل‌های فرم</b>
                     <span className="text-2xs text-muted">
-                      {toPersianDigits(form.fields.length + 1)} فیلد · چیدمان تطبیقی
+                      {toPersianDigits(form.fields.length)} فیلد · چیدمان تطبیقی
                     </span>
                     <span className="flex-1" />
-                    <Button variant="secondary" size="sm" title="نمایشی در نسخهٔ ۲">
-                      فیلدهای بیشتر (۷) ▾
-                    </Button>
                   </div>
                   <div
                     className="accounting-fields"
@@ -286,33 +283,14 @@ export function FormShellPage() {
                     <span className="zone-code">Z2</span>
                     <b className="text-xs">گرید ردیف‌ها</b>
                     <span className="hidden text-2xs text-muted sm:inline">
-                      زون مستقل · {toPersianDigits(form.gridColumns.length)} ستون · اسکرول فقط داخل گرید
+                      زون مستقل · {toPersianDigits(form.gridColumns.length)} ستون · پیمایش جدول
                     </span>
                     <span className="flex-1" />
-                    <Button variant="secondary" size="sm">
-                      <SlidersHorizontal className="h-3 w-3" />
-                      تنظیم ستون‌ها
-                    </Button>
                   </div>
 
                   <div className="accounting-grid-tools flex flex-wrap items-center" style={{ gap: 6, marginBottom: 8, padding: "8px 10px 0" }}>
-                    <div className="flex min-w-[180px] flex-1 items-center gap-1.5 border border-line bg-paper px-2 text-muted" style={{ height: 28, borderRadius: "var(--radius-field, 8px)", fontSize: "var(--fs-cell, 0.75rem)" }}>
-                      ⌕ جست‌وجو در ردیف‌ها
-                    </div>
-                    <Button variant="secondary" size="sm">
-                      <Plus className="h-3 w-3" /> ردیف
-                    </Button>
-                    <Button variant="secondary" size="sm">
-                      <Copy className="h-3 w-3" /> تکثیر
-                    </Button>
-                    <Button variant="secondary" size="sm">
-                      <ClipboardPaste className="h-3 w-3" /> ورود گروهی
-                    </Button>
                     <Button variant="secondary" size="sm" onClick={() => window.print()} title="چاپ نمای جاری؛ داده‌های نمایشی">
                       <Printer className="h-3 w-3" /> چاپ نما
-                    </Button>
-                    <Button variant="secondary" size="sm" title="خروجی نمونه">
-                      <Download className="h-3 w-3" /> خروجی
                     </Button>
                   </div>
 
