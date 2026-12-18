@@ -223,3 +223,10 @@ html.is-tauri .gacc-viewport {
 
 /* Utility display:flex must not override Radix's hidden inactive panels. */
 .zshell > [role="tabpanel"][hidden] { display: none !important; }
+
+/* Four sample-history columns fit the container; text must remain readable, not clipped. */
+.accounting-history-table { min-inline-size: 0; }
+.accounting-history-table :is(th, td) {
+  white-space: normal; overflow-wrap: anywhere; vertical-align: top;
+  line-height: 1.8; padding-inline: 6px;
+}

@@ -225,12 +225,13 @@ export function StatusBadge({ status }: { status: GridRow["status"] }) {
 /* ------------------------------------------------------------- جدول کلید/مقدار */
 export function MiniTable({ columns, rows }: { columns: string[]; rows: string[][] }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-line">
-      <table className="w-full border-collapse text-xs">
+    <div className="accounting-history-table rounded-xl border border-line">
+      <table className="w-full table-fixed border-collapse text-xs">
+        <caption className="sr-only">رویدادهای نمونه؛ سابقهٔ واقعی نیست</caption>
         <thead>
           <tr className="border-b border-line bg-sand/50 text-right text-2xs text-muted">
             {columns.map((c) => (
-              <th key={c} className="px-3 py-1.5 font-medium">
+              <th scope="col" key={c} className="px-3 py-1.5 font-medium">
                 {c}
               </th>
             ))}
@@ -240,7 +241,7 @@ export function MiniTable({ columns, rows }: { columns: string[]; rows: string[]
           {rows.map((row, i) => (
             <tr key={i} className="border-b border-line/60 last:border-0 hover:bg-mint/25">
               {row.map((cell, j) => (
-                <td key={j} className={cn("truncate px-3 py-1.5 text-ink-soft", j > 0 && "num")}>
+                <td key={j} className={cn("px-3 py-1.5 text-ink-soft", j > 0 && "num")}>
                   {cell}
                 </td>
               ))}
