@@ -181,9 +181,10 @@ export function FormShellPage() {
               </span>
             ))}
             <span className="flex-1" />
-            <a href="#history" className="text-muted hover:text-forest">
-              تاریخچه
-            </a>
+            <button type="button" onClick={() => selectTab("flow")}
+              className="rounded px-1 py-1 text-muted underline underline-offset-2 hover:text-forest focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+              گردش و تاریخچهٔ نمونه
+            </button>
           </div>
 
           {/* بدنهٔ تب‌ها — Tabs.Root بدون قاب خودش، چون قاب Z0 را والدش کشیده است */}

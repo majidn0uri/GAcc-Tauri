@@ -1,0 +1,14 @@
+# Workflow strip action and natural keyboard-content review
+
+UI/UX first; labs second. Top-strip history links pointed to #history, with no matching target in either renderer. Replace with native button invoking existing flow-tab selection, labeled “گردش و تاریخچهٔ نمونه”. No financial audit history or new navigation framework is implied. Visible focus treatment retained/added. Trigger keeps focus after activation; no automatic focus jump. React's existing selectTab updates its query/state; Blazor's existing SelectTab updates component state. This does not introduce URL parity between stacks.
+
+## Local before/after
+16 Chromium contexts: React/Blazor × BGT-AGR-01,ACC-CLS-01 ×390/1280 widths,height720 ×mouse/Enter activation. Before16 links with zero targets. After16 pass: no dead hash links, exactly one new trigger, real flow panel visible, flow tab active, no URL hash, focus remains on trigger, no pageerrors. Mobile focus images reviewed. The Blazor metadata-card flow action remains separate and retains its label. Prior demo-content24 and tools/status36 regressions pass again. Both builds and source-contract checks pass locally; not proof of all tasks or CI execution of these new browser suites.
+
+## Natural keyboard scroll review (no product change needed)
+16 Chromium contexts:2stacks×2forms×390/640,height640×fields/extra. Actual form/catalog data only, no DOM row/spacer fixture. Programmatically seed focus on active tab, use Tab to reach next focusable element, PageUp to establish top, then PageDown/PageUp.13 contexts have actual overflow and pass down/up;3 have no overflow and are not counted as successful scrolling. No extra tabindex or generic region focus stop added because existing keyboard route works in these contexts. Initial exploratory “down did not move” observations in4 Blazor extra contexts were at the bottom already: Tab had scrolled its next action into view. Starting with keyboard PageUp corrected the probe; this was not a product defect. Does not certify manual focus discovery, full labels/occlusion, all widths, screen readers or hardware input.
+
+## Reproduce
+React5175 and Blazor5281 Development servers, Playwright/Chromium installed. Run `node quality/accounting-responsive/web-flow-navigation-tests.cjs` and `node quality/accounting-responsive/web-keyboard-content-tests.cjs`. GACC_REACT_PORT/GACC_BLAZOR_PORT override ports, GACC_EVIDENCE_DIR selects existing output dir(default cwd). BEFORE=1 is observational for navigation test.
+
+No storefront, native WPF, shared catalog or financial writes changed. Existing workflow steps are sample chrome; real history remains unimplemented. Hardware wheel/touchpad, other browser engines, native DPI/zoom, real printer behavior and complete manual accessibility remain open. Audit2 ongoing; audit3 not started.
