@@ -9,6 +9,9 @@ Source revisions223fde4,f5c95b6,34b35c5 already added bridge/custom-tab follow-u
 
 DotNet local source consistency guard found111DynamicResource AX.Font references,14declared AX keys,no missing referenced key and no numeric literal XAML FontSize in application XAML(excludes bin/obj). Checks startup hookup,base multiplication and diagnostic finally restoration seam at source level. This is regex/XML/source consistency,not proof all rendered WPF text/all C# fonts/FlowDocuments/fonts from third-party templates scale. Run python quality/accounting-responsive/wpf-text-size-source-check.py in DotNet. This script is not a WPF runtime test and reads no OS registry.
 
+## Fresh runtime evidence update
+[Displayed Windows refresh](windows-text-size-refresh.md):run50363535685 on DotNet source abc771b,6jobs/artifact JSONs pass. This is fresh injected-preference runtime evidence,not physical OS slider or full accessibility acceptance. Original source-retrospective wording below describes its earlier scope.
+
 ## Evidence hierarchy
 Existing DotNet docs wpf-text-size-bridge.md,wpf-folder-tab-text-size.md and Diagnostics/TextSizeRuntimeProbe.cs/TextSizeMatrixProbe.cs describe implemented code/injected native probes. Workflow accounting-native-layout.yml includes displayed text-size-probe. Probe source/workflow presence is not fresh execution evidence. No new Windows run/artifact inspection or physical text-slider test performed in this retrospective. Previous remote successes must be read with their exact commit/artifact scopes,not elevated to physical OS validation.
 
