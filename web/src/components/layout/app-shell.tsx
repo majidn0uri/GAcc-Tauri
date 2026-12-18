@@ -104,6 +104,7 @@ export function AppShell() {
           onToggleSidebar={compactLayout ? () => setDrawerOpen(true) : undefined}
           sidebarOpen={drawerOpen}
           title={form ? form.title : "داشبورد مدیریتی"}
+          titleIsHeading={!!form}
           subtitle={
             form
               ? `${form.code} · ${form.section}`
@@ -119,9 +120,9 @@ export function AppShell() {
         />
       </div>
 
-      <div style={{ gridArea: "tabzone" }} className="min-h-0 min-w-0">
+      <main style={{ gridArea: "tabzone" }} className="min-h-0 min-w-0">
         <Outlet />
-      </div>
+      </main>
 
       <div style={{ gridArea: "sbar" }}>
         <StatusBar
