@@ -50,7 +50,7 @@ export function GridTable({ form, rows }: { form: FormShellModel; rows: GridRow[
       // `direction:rtl` صریح: ترتیب ستون‌ها باید از **راست به چپ** باشد مثل نسخهٔ
       // .NET. ریشهٔ برنامه و <html> هر دو rtl هستند، ولی این تضمین می‌کند اگر
       // یک Provider/قاب بالادست جهت را عوض کند، گرید همچنان راست‌به‌چپ بماند.
-      style={{ overscrollBehavior: "contain", direction: "rtl" }}
+      style={{ overscrollBehaviorX: "contain", overscrollBehaviorY: "auto", direction: "rtl" }}
     >
       <table
         className="accounting-data-table w-full border-collapse"
