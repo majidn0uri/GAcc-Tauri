@@ -32,3 +32,7 @@ See [bounded corrections and remaining UX gaps](../accounting-responsive/web-ui-
 
 ## Explicit demo title
 [Demo status correction](../accounting-responsive/web-title-status.md): both web titles now say نمایشی and omit mock status/version KPIs. This supersedes the open title-status item above, not the remaining workflow/content or interactive-control backlog.
+
+
+## Display-only base field guidance
+[Semantic field display](../accounting-responsive/web-field-display.md) replaces pretend base select/upload and readonly placeholder input widgets in accounting web. This closes only the base field-zone issue, not editing, extra tabs, accessibility task success or nested scrolling.

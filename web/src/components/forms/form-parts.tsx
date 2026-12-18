@@ -1,66 +1,22 @@
-import { useEffect, useRef, useState, useId } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
-  ArrowLeftRight, CalendarDays, ChevronDown, Paperclip, Upload, Hash, Type, ListFilter
+  ArrowLeftRight
 } from "lucide-react";
-import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/misc";
 import { statusLabel } from "@/data/demo";
 import type { FormField, FormShellModel, GridRow } from "@/types/models";
 import { cn } from "@/lib/utils";
 
 /* ------------------------------------------------------------- فیلد فرم */
-const KIND_ICON = { number: Hash, text: Type, select: ListFilter, date: CalendarDays, upload: Upload } as const;
-
+/** Display catalog guidance, not editable or persisted record values. */
 export function FieldControl({ field, span = 4 }: { field: FormField; span?: number }) {
-  const Icon = KIND_ICON[field.kind];
-  const controlId = useId();
   return (
-    <div style={{ gridColumn: `span ${span} / span ${span}` }} className="accounting-field flex min-w-0 flex-col gap-[3px]">
-      <label htmlFor={controlId} className="text-muted" style={{ fontSize: "var(--fs-hint, 0.625rem)" }}>
+    <dl style={{ gridColumn: `span ${span} / span ${span}`, margin: 0 }} className="accounting-field flex min-w-0 flex-col gap-[3px]">
+      <dt className="text-muted" style={{ fontSize: "var(--fs-hint, 0.625rem)", lineHeight: 1.6, overflowWrap: "anywhere" }}>
         {field.label}
-        {field.required && <span className="req">*</span>}
-      </label>
-      {field.kind === "select" ? (
-        <button
-          id={controlId}
-          type="button"
-          className="flex w-full items-center gap-2 border border-line bg-paper px-2 text-start text-sage transition-colors hover:border-line-strong"
-          style={{ height: 28, borderRadius: "var(--radius-field, 8px)", fontSize: "var(--fs-cell, 0.75rem)" }}
-        >
-          <Icon className="h-3.5 w-3.5 flex-none text-sage" />
-          <span className="flex-1 truncate">{field.placeholder}</span>
-          <ChevronDown className="h-3.5 w-3.5 flex-none text-sage" />
-        </button>
-      ) : field.kind === "upload" ? (
-        <button
-          id={controlId}
-          type="button"
-          className="flex w-full items-center justify-center gap-2 border border-dashed border-line-strong/60 bg-mint/40 text-forest transition-colors hover:bg-mint"
-          style={{ height: 28, borderRadius: "var(--radius-field, 8px)", fontSize: "var(--fs-cell, 0.75rem)" }}
-        >
-          <Paperclip className="h-3.5 w-3.5" />
-          {field.placeholder}
-        </button>
-      ) : (
-        <div className="relative">
-          <Input
-            id={controlId}
-            aria-required={field.required || undefined}
-            dir={field.kind === "number" || field.kind === "date" ? "ltr" : "rtl"}
-            className={cn(
-              // `.fld .inp` نسخهٔ اصلی: ارتفاع ۲۸px · شعاع radius-field · پس‌زمینهٔ paper
-              "h-7 border-line bg-paper px-2 py-0 shadow-none focus-visible:ring-1",
-              field.kind === "number" && "text-left num"
-            )}
-            style={{ borderRadius: "var(--radius-field, 8px)", fontSize: "var(--fs-cell, 0.75rem)" }}
-            placeholder={field.placeholder === "—" ? "" : field.placeholder}
-            inputMode={field.kind === "number" ? "decimal" : undefined}
-            readOnly
-          />
-          <Icon className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-sage/80" />
-        </div>
-      )}
-    </div>
+      </dt>
+      <dd className="accounting-field-preview">{field.placeholder || "—"}</dd>
+    </dl>
   );
 }
 

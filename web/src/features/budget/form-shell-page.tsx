@@ -249,10 +249,11 @@ export function FormShellPage() {
                     <span className="zone-code">Z1</span>
                     <b className="text-xs">کنترل‌های فرم</b>
                     <span className="text-2xs text-muted">
-                      {toPersianDigits(form.fields.length)} فیلد · چیدمان تطبیقی
+                      {toPersianDigits(form.fields.length)} فیلد نمایشی
                     </span>
                     <span className="flex-1" />
                   </div>
+                  <p className="px-3 pt-2 text-2xs text-muted">راهنمای فیلدها؛ دادهٔ ثبت‌شده نیست</p>
                   <div
                     className="accounting-fields"
                     style={{
