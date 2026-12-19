@@ -29,3 +29,17 @@
 حداقل دو نمایشگر مستقل، دو DPI متمایز، حداقل دو گذار DPI واقعی و دست‌کم یک DPI کسری لازم است؛ در Duplicate یا DPI یکسان، نتیجه blocked/fail می‌شود، نه پذیرش کاذب. هیچ تغییر OS configuration انجام نمی‌شود. سناریوی drag/touch فعال در لحظهٔ تغییر DPI، همهٔ فرم‌ها/گلیف‌ها/منوها و Narrator هنوز خارج از دامنهٔ این ابزارند؛ اصلاح source مربوط به آزادسازی capture را نباید با صرف حرکت پنجره آزموده‌شده تلقی کرد.
 
 ساخت Desktop/WpfPanelChecks صفر خطا/هشدار؛ ۳۷ تست parser/encoding/process/source-contract، PolicyChecks، contract و font source guard محلی پاس. این تست‌های محلی اجرای native ویندوز نیستند. ZIP گزارش تازه لازم است. شواهد قدیمی f7f6de8 فقط همان revision و تک‌نمایشگر را تأیید می‌کنند. این مرحله محلی ثبت می‌شود، نه merge. بستهٔ ۳ باز و ۴ بسته باقی است؛ packageComplete در JSON عمداً false است تا بازبینی مستقل انجام شود.
+
+
+## نسخهٔ چندنمایشگری ۲ — اصلاح workarea در خود برنامه
+گزارش `20261219-100033-a1fcfad8` با ۸۸/۸۸ منبع مطابق `32a9b2c` و digest مطابق بررسی شد. پنج مرحلهٔ ساخت/رگرسیون پاس؛ دو گذار واقعی DPI96→168→96 و دو پیام واقعی، native/WPF مطابق، تب‌ها و maximize پاس، بازگردانی نهایی موقعیت/اندازه/DPI موفق. شکست فقط در مرحلهٔ نمایشگر ۱۷۵٪ برای normal/restore workarea بود: rect=(2064,81)-(4920,1181)، ابعاد۲۸۵۶×۱۱۰۰ در workarea=(1920,0)-(3840,1080). تصویر normal نمایشگر دوم بررسی شد (نه هر شش تصویر).
+
+یافته: fit فقط در startup بود. اندازهٔ فیزیکی پیشنهادی probe هنگام گذار توسط WPF نسبت به DPI جدید تغییر می‌کرد و کنترل production برای نگه‌داشتن normal/restore در فضای مقصد وجود نداشت. نسخهٔ۲ در FormWindow پس از OnDpiChanged، یک fit coalesced در ApplicationIdle پس از اعمال پاسخ WPF زمان‌بندی می‌کند؛ هنگام StateChanged به Normal هم همان بررسی انجام می‌شود. Maximize همچنان از guard قبلی پیروی می‌کند؛ native WM_DPICHANGED دستکاری/handled نشده است.
+
+MinWidth/MinHeight از حداقل طراحی و ظرفیت منطقی مقصد محاسبه می‌شوند؛ مختصات global همواره physical می‌مانند، فقط اندازهٔ پنجره به DIP تبدیل می‌شود. DpiWindowPlacement.Fit همان مستطیل مناسب را دست‌نخورده نگه می‌دارد و فقط overflow را کوچک/جابه‌جا می‌کند؛ origin منفی پشتیبانی شده است. شمارندهٔ فقط‌خواندنی production در JSON probe ثبت می‌شود؛ خود probe متد fit را صدا نمی‌زند و Place/توالی حرکت، tolerance=4px، Inside، دو DPI متفاوت، دو رویداد واقعی و شروط maximize/restore آن نسبت به نسخهٔ۱ شل یا تغییر نکرده‌اند.
+
+summary قبلاً crossMonitorTested را فقط در صورت قبولی کل probe true می‌کرد؛ اکنون وقوع واقعی گذار مستقل از خطای هندسه ثبت می‌شود و علت BLOCKED/جزئیات خطا در summary نیز حفظ می‌شود. false بودن summary قبلی به معنای عدم وقوع گذار در JSON تفصیلی نبود.
+
+اعتبارسنجی محلی: Desktop/WpfPanelChecks صفر خطا/هشدار، ۴۵ تست parser/encoding/process/source-contract، ۳۶۰۰ حالت clamp production با origin منفی/نمایشگر کوچک/اندازه‌های مختلف و idempotence، رگرسیون rect گزارش‌شده، و invalid input/overflow پاس. PolicyChecks قبلی و source/contract guard پاس. این‌ها اجرای واقعی Windows نیستند؛ نسخهٔ۲ باید روی همان100/175 با گزارش و تصاویر بازآزمایی شود. نیازی به تغییر Scale یا Text Size نیست. هیچ تنظیم OS تغییر نمی‌کند.
+
+بستهٔ۳ هنوز باز؛ چهار بسته باقی؛ بستهٔ۴ شروع نشده؛ تغییرات این مرحله محلی و نه main هستند.
