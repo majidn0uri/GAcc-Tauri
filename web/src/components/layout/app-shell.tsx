@@ -84,6 +84,11 @@ export function AppShell() {
           <Dialog.Portal>
             <Dialog.Overlay className="accounting-drawer-overlay" />
             <Dialog.Content id="accounting-drawer" className="accounting-drawer" aria-describedby={undefined}
+              onEscapeKeyDown={(event) => {
+                // The inner unit list handles its own Escape before the enclosing modal.
+                const unit = document.querySelector<HTMLButtonElement>("#accounting-drawer button[aria-haspopup='listbox'][aria-expanded='true']");
+                if (unit?.parentElement?.contains(document.activeElement)) event.preventDefault();
+              }}
               onCloseAutoFocus={(event) => {
                 event.preventDefault();
                 const trigger = document.getElementById("accounting-sidebar-trigger") as HTMLButtonElement | null;

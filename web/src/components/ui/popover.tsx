@@ -11,7 +11,7 @@ const PopoverContent = React.forwardRef<
       ref={ref}
       sideOffset={sideOffset}
       className={cn(
-        "z-50 min-w-[10rem] overflow-hidden rounded-xl border border-line bg-popover p-1.5 text-popover-foreground shadow-card animate-menu-in",
+        "z-50 min-w-[10rem] max-w-[calc(100vw-1rem)] max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto rounded-xl border border-line bg-popover p-1.5 text-popover-foreground shadow-card animate-menu-in",
         className
       )}
       {...props}
