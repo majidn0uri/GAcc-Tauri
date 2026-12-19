@@ -8,7 +8,7 @@ export function NotFoundPage() {
   return (
     <div className="grid min-h-dvh place-items-center bg-paper p-4">
       <PageTitle>صفحه پیدا نشد</PageTitle>
-      <div className="zone-card max-w-md p-6 text-center">
+      <div className="zone-card w-full min-w-0 max-w-md p-6 text-center">
         <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-mint text-forest">
           <Compass className="h-6 w-6" />
         </span>
@@ -16,9 +16,9 @@ export function NotFoundPage() {
         <p className="mt-1 text-xs leading-6 text-muted">
           نشانی واردشده وجود ندارد؛ شاید فرمی بسته شده یا مسیر جابه‌جا شده است.
         </p>
-        <div className="mt-4 flex justify-center gap-2">
-          <Button onClick={() => navigate("/")}>بازگشت به داشبورد</Button>
-          <Button variant="secondary" onClick={() => navigate("/forms/BGT-AGR-01")}>
+        <div className="mt-4 flex flex-wrap justify-center gap-2">
+          <Button className="h-auto whitespace-normal" onClick={() => navigate("/")}>بازگشت به داشبورد</Button>
+          <Button className="h-auto whitespace-normal" variant="secondary" onClick={() => navigate("/forms/BGT-AGR-01")}>
             پوستهٔ فرم
           </Button>
         </div>

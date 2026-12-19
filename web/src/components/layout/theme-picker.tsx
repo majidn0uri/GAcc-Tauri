@@ -57,12 +57,12 @@ export function ThemePicker() {
               role="menuitemradio"
               title={t.name}
             >
-              <span className="grid h-4 w-4 place-items-center">
+              <span className="grid h-4 w-4 shrink-0 place-items-center">
                 {selected && <Check className="h-3.5 w-3.5 text-forest" />}
               </span>
-              <span className="flex-1 text-ink-soft">{themeLabel(t)}</span>
+              <span className="min-w-0 flex-1 whitespace-normal break-words text-ink-soft">{themeLabel(t)}</span>
               <span
-                className="flex overflow-hidden rounded border border-black/10"
+                className="flex shrink-0 overflow-hidden rounded border border-black/10"
                 aria-hidden="true"
               >
                 {t.colors.map((c, i) => (

@@ -1,6 +1,6 @@
 import { useSidebarState } from "@/stores/sidebar-state";
 import { useCompactLayout } from "@/hooks/use-layout-mode";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   BookOpen,
@@ -45,6 +45,7 @@ export function Sidebar({ section, expanded = false }: { section?: string; expan
   const groups = getForm(forms[0]?.code).groups;
 
   const [unitMenuOpen, setUnitMenuOpen] = useState(false);
+  const unitTrigger = useRef<HTMLButtonElement>(null);
   const savedState = useSidebarState((state) => state.sections[currentUnit.sectionKey]);
   const updateState = useSidebarState((state) => state.update);
   const initialState = { search: "", openGroups: groups.filter((g) => g.expanded).map((g) => g.title) };
@@ -106,7 +107,12 @@ export function Sidebar({ section, expanded = false }: { section?: string; expan
             </button>
           </IconTip>
         ) : (
-          <div className="relative">
+          <div className="relative" onKeyDownCapture={(event) => {
+            if (event.key === "Escape" && unitMenuOpen) {
+              event.preventDefault(); event.stopPropagation();
+              setUnitMenuOpen(false); unitTrigger.current?.focus();
+            }
+          }}>
             {/* کمبوی واحد — عیناً `UnitSelector` در FormWindow.xaml:
                 Height=38 · Padding=6,5 · CornerRadius=11 ·
                 BorderBrush=SideLine 1px · Background=SideCream ·
@@ -117,6 +123,8 @@ export function Sidebar({ section, expanded = false }: { section?: string; expan
             <button
               type="button"
               onClick={() => setUnitMenuOpen((v) => !v)}
+              ref={unitTrigger}
+              aria-label={`انتخاب واحد — ${currentUnit.title}`}
               aria-haspopup="listbox"
               aria-expanded={unitMenuOpen}
               className={cn(
@@ -164,7 +172,7 @@ export function Sidebar({ section, expanded = false }: { section?: string; expan
               <div
                 role="listbox"
                 aria-label="واحدها"
-                className="absolute inset-x-0 top-full z-30 mt-1 rounded-xl border border-sidebar-line bg-sidebar-menu p-1 shadow-card animate-menu-in"
+                className="absolute inset-x-0 top-full z-30 mt-1 max-h-[min(18rem,45dvh)] overflow-y-auto rounded-xl border border-sidebar-line bg-sidebar-menu p-1 shadow-card animate-menu-in"
               >
                 {UNITS.map((unit) => {
                   const active = unit.sectionKey === currentUnit.sectionKey;
@@ -179,11 +187,11 @@ export function Sidebar({ section, expanded = false }: { section?: string; expan
                         navigate(`/forms/${unit.code}${location.search.includes("guest=1") ? "?guest=1" : ""}`);
                       }}
                       className={cn(
-                        "flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-xs transition-colors",
+                        "flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-xs transition-colors",
                         active ? "bg-sidebar-lime-soft text-sidebar-accent" : "text-sidebar-ink hover:bg-sidebar-hover"
                       )}
                     >
-                      <span>{unit.title}</span>
+                      <span className="min-w-0 flex-1 whitespace-normal break-words text-start">{unit.title}</span>
                       <span className="text-2xs text-sidebar-muted">{toPersianDigits(unit.count)}</span>
                     </button>
                   );
