@@ -1,0 +1,23 @@
+{
+  "sourceHashesVerified": 89,
+  "sourceCommit": "d73f56d0f8cdf5e7920a6598da01f634738c3db2",
+  "aggregateManifestDigestMatches": true,
+  "stagesPassed": 6,
+  "distinctObservedDpi": [
+    96,
+    168
+  ],
+  "actualDpiTransitions": 2,
+  "allThreeStepsPassed": true,
+  "productionClampObserved": true,
+  "originalMonitorDpiAndGeometryRestored": true,
+  "imagesReviewed": 6,
+  "scopedMultiMonitorEvidenceAccepted": true,
+  "fullUXAccepted": false,
+  "negativeOriginOrActiveDragTested": false,
+  "mainIntegrationPerformed": false,
+  "packageComplete": false,
+  "remainingPackages": 4,
+  "acceptanceScope": "Real 100/175 percent two-monitor roundtrip and workarea/maximize/restore on reported topology; not all hardware/AT/drag/clipping",
+  "rawArtifactsCommitted": false
+}
