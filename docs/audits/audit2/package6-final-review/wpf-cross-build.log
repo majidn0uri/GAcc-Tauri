@@ -1,0 +1,15 @@
+  Determining projects to restore...
+  Restored /home/user/publish/GAcc-DotNet/shared/GAcc.Forms/GAcc.Forms.csproj (in 337 ms).
+  Restored /home/user/publish/GAcc-DotNet/shared/GAcc.Auth/GAcc.Auth.csproj (in 327 ms).
+  Restored /home/user/publish/GAcc-DotNet/pc/src/GAcc.Desktop.Core/GAcc.Desktop.Core.csproj (in 9 ms).
+  Restored /home/user/publish/GAcc-DotNet/pc/src/GAcc.Desktop/GAcc.Desktop.csproj (in 19 ms).
+  GAcc.Auth -> /home/user/publish/GAcc-DotNet/shared/GAcc.Auth/bin/Release/net10.0/GAcc.Auth.dll
+  GAcc.Forms -> /home/user/publish/GAcc-DotNet/shared/GAcc.Forms/bin/Release/net10.0/GAcc.Forms.dll
+  GAcc.Desktop.Core -> /home/user/publish/GAcc-DotNet/pc/src/GAcc.Desktop.Core/bin/Release/net10.0/GAcc.Desktop.Core.dll
+  GAcc.Desktop -> /home/user/publish/GAcc-DotNet/pc/src/GAcc.Desktop/bin/Release/net10.0-windows/GAcc.Desktop.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:12.57

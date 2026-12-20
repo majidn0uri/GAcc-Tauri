@@ -1,0 +1,51 @@
+[
+  {
+    "repository": "GAcc-Tauri",
+    "check": "audit2-contract-check.py",
+    "status": "passed",
+    "exitCode": 0,
+    "scope": "source/reference integrity, not native UI acceptance"
+  },
+  {
+    "repository": "GAcc-Tauri",
+    "check": "check-traceability.py",
+    "status": "passed",
+    "exitCode": 0,
+    "scope": "source/reference integrity, not native UI acceptance"
+  },
+  {
+    "repository": "GAcc-DotNet",
+    "check": "audit2-contract-check.py",
+    "status": "passed",
+    "exitCode": 0,
+    "scope": "source/reference integrity, not native UI acceptance"
+  },
+  {
+    "repository": "GAcc-DotNet",
+    "check": "check-traceability.py",
+    "status": "passed",
+    "exitCode": 0,
+    "scope": "source/reference integrity, not native UI acceptance"
+  },
+  {
+    "repository": "GAcc-DotNet",
+    "check": "wpf-text-size-source-check.py",
+    "status": "passed",
+    "exitCode": 0,
+    "scope": "source/reference integrity, not native UI acceptance"
+  },
+  {
+    "repository": "GAcc-Tauri",
+    "check": "quality-js-syntax",
+    "fileCount": 31,
+    "status": "passed",
+    "errors": []
+  },
+  {
+    "repository": "GAcc-DotNet",
+    "check": "quality-js-syntax",
+    "fileCount": 32,
+    "status": "passed",
+    "errors": []
+  }
+]

@@ -1,0 +1,13 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  GAcc.Auth -> /home/user/publish/GAcc-DotNet/shared/GAcc.Auth/bin/Release/net10.0/GAcc.Auth.dll
+  GAcc.Forms -> /home/user/publish/GAcc-DotNet/shared/GAcc.Forms/bin/Release/net10.0/GAcc.Forms.dll
+  GAcc.Application -> /home/user/publish/GAcc-DotNet/shared/GAcc.Application/bin/Release/net10.0/GAcc.Application.dll
+  GAcc.Auth.Identity -> /home/user/publish/GAcc-DotNet/shared/GAcc.Auth.Identity/bin/Release/net10.0/GAcc.Auth.Identity.dll
+  GAcc.Web -> /home/user/publish/GAcc-DotNet/web/GAcc.Web/bin/Release/net10.0/GAcc.Web.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:14.34
