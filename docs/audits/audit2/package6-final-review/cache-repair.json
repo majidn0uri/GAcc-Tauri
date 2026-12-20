@@ -1,0 +1,10 @@
+{
+  "reason": "Snapshot-excluded build directories inside cached NuGet packages",
+  "method": "Restore missing build/ files from existing SHA512-verified nupkg only; no product edits",
+  "restoredFiles": [
+    "/home/user/.nuget/packages/microsoft.aspnetcore.app.internal.assets/10.0.16/build/Microsoft.AspNetCore.App.Internal.Assets.props",
+    "/home/user/.nuget/packages/microsoft.aspnetcore.app.internal.assets/10.0.16/build/Microsoft.AspNetCore.App.Internal.Assets.targets",
+    "/home/user/.nuget/packages/microsoft.aspnetcore.app.internal.assets/10.0.15/build/Microsoft.AspNetCore.App.Internal.Assets.props",
+    "/home/user/.nuget/packages/microsoft.aspnetcore.app.internal.assets/10.0.15/build/Microsoft.AspNetCore.App.Internal.Assets.targets"
+  ]
+}

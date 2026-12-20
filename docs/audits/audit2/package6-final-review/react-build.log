@@ -1,0 +1,30 @@
+
+> gacc@2.0.0 build
+> npm run build --workspace web
+
+
+> @gacc/web@2.0.0 build
+> node ../node_modules/typescript/bin/tsc -b && vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 2318 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/registerSW.js                 0.13 kB
+dist/manifest.webmanifest          0.56 kB
+dist/index.html                    1.09 kB │ gzip:   0.58 kB
+dist/assets/index--W6mG3WR.css    75.63 kB │ gzip:  15.12 kB
+dist/assets/core-BUhCcD2K.js       2.70 kB │ gzip:   1.11 kB
+dist/assets/window-C5Hhtie5.js    15.07 kB │ gzip:   3.78 kB
+dist/assets/vendor-B5IqPJZ6.js   263.38 kB │ gzip:  85.21 kB
+dist/assets/index-Bl9eQDlm.js    298.13 kB │ gzip:  85.34 kB
+dist/assets/echarts-B_uOLS3h.js  521.54 kB │ gzip: 175.25 kB
+✓ built in 8.67s
+
+PWA v0.21.2
+mode      generateSW
+precache  24 entries (1322.69 KiB)
+files generated
+  dist/sw.js
+  dist/workbox-9c191d2f.js

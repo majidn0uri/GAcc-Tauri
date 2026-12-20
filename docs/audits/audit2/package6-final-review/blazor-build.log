@@ -1,0 +1,15 @@
+  Determining projects to restore...
+  Restored /home/user/publish/GAcc-DotNet/shared/GAcc.Auth/GAcc.Auth.csproj (in 200 ms).
+  Restored /home/user/publish/GAcc-DotNet/shared/GAcc.Forms/GAcc.Forms.csproj (in 45 ms).
+  Restored /home/user/publish/GAcc-DotNet/shared/GAcc.Auth.Identity/GAcc.Auth.Identity.csproj (in 8 ms).
+  Restored /home/user/publish/GAcc-DotNet/shared/GAcc.Application/GAcc.Application.csproj (in 4 ms).
+  Restored /home/user/publish/GAcc-DotNet/web/GAcc.Web/GAcc.Web.csproj (in 413 ms).
+/home/user/.nuget/packages/microsoft.aspnetcore.app.internal.assets/10.0.16/buildTransitive/Microsoft.AspNetCore.App.Internal.Assets.targets(2,3): error MSB4019: The imported project "/home/user/.nuget/packages/microsoft.aspnetcore.app.internal.assets/10.0.16/build/Microsoft.AspNetCore.App.Internal.Assets.targets" was not found. Confirm that the expression in the Import declaration "$(MSBuildThisFileDirectory)../build/Microsoft.AspNetCore.App.Internal.Assets.targets", which evaluated to "/home/user/.nuget/packages/microsoft.aspnetcore.app.internal.assets/10.0.16/buildTransitive/../build/Microsoft.AspNetCore.App.Internal.Assets.targets", is correct, and that the file exists on disk. [/home/user/publish/GAcc-DotNet/web/GAcc.Web/GAcc.Web.csproj]
+
+Build FAILED.
+
+/home/user/.nuget/packages/microsoft.aspnetcore.app.internal.assets/10.0.16/buildTransitive/Microsoft.AspNetCore.App.Internal.Assets.targets(2,3): error MSB4019: The imported project "/home/user/.nuget/packages/microsoft.aspnetcore.app.internal.assets/10.0.16/build/Microsoft.AspNetCore.App.Internal.Assets.targets" was not found. Confirm that the expression in the Import declaration "$(MSBuildThisFileDirectory)../build/Microsoft.AspNetCore.App.Internal.Assets.targets", which evaluated to "/home/user/.nuget/packages/microsoft.aspnetcore.app.internal.assets/10.0.16/buildTransitive/../build/Microsoft.AspNetCore.App.Internal.Assets.targets", is correct, and that the file exists on disk. [/home/user/publish/GAcc-DotNet/web/GAcc.Web/GAcc.Web.csproj]
+    0 Warning(s)
+    1 Error(s)
+
+Time Elapsed 00:00:01.66

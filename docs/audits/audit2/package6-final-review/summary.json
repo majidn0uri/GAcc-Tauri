@@ -1,0 +1,51 @@
+{
+  "package": 6,
+  "status": "FINAL_REVIEW_REPORTED_WITH_LIMITATIONS",
+  "serverChecksComplete": true,
+  "unqualifiedAudit2ExitAccepted": false,
+  "allNativeCasesAccepted": false,
+  "package5": {
+    "status": "STOPPED_BY_USER_UNACCEPTED",
+    "decision": "بسته 5 رو رها بکن برو بعدی",
+    "latestRun": "3febaa28",
+    "rawNativeStages": [
+      "failed",
+      "failed",
+      "failed"
+    ],
+    "tauriUiCases": "five not-tested; native foreground prerequisite failed",
+    "wpf": "measurement valid but fit false; Enter, exit and log verification untested"
+  },
+  "packages1to4": "Previously closed in accepted scope; no accepted native/AT matrices repeated",
+  "narrator": "waived, NOT passed",
+  "freshChecks": {
+    "reactBuild": "passed",
+    "reactLint": {
+      "errors": 0,
+      "warnings": 3
+    },
+    "blazorBuild": "passed after local verified NuGet-cache repair; 0 warnings, 0 errors",
+    "wpfCrossBuild": "passed; 0 warnings, 0 errors; NO native runtime",
+    "sourceAndTraceabilityChecks": "5 passed",
+    "jsSyntaxChecks": {
+      "Tauri": 31,
+      "DotNet": 32,
+      "failed": 0
+    },
+    "tauriRustNativeBuild": "not rerun; React build is not Rust/native build"
+  },
+  "newWindowsRunRequested": false,
+  "acceptedUiTestsRepeated": false,
+  "productCodeEditsMade": false,
+  "gitOperationsPerformed": false,
+  "financialDbOrSupabaseUsed": false,
+  "remainingRisks": [
+    "Unaccepted WPF fatal-dialog fit/keyboard/exit/log checks",
+    "Unaccepted native Tauri large-text menu/dialog five-case matrix",
+    "Server-origin pause and all fatal-circuit/application variants not certified",
+    "Unmeasured hardware/topologies/OS versions remain outside accepted scope",
+    "3 React lint warnings, dependency deprecation notices not remediated in this review"
+  ],
+  "nextAuditPart": 3,
+  "nextAuditPartStatus": "not started; these six remediation packages are not the ten audit parts"
+}
